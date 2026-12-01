@@ -18,7 +18,8 @@ Pasos.
 
 Variables de entorno.
     MODO            real (por defecto) o ensayo. En ensayo el correo va solo a CORREO_DIEGO,
-                    lo que se guarda va a pruebas/ensayo/ y no se mira la marca de enviado.
+                    lo que se guarda va a pruebas/ensayo/ y no se mira la marca de enviado. Desde el 1 de
+                    Diciembre de 2026 el ensayo parte del historial de antes de la corrida real de esa fecha.
     FECHA           AAAA-MM-DD. Por defecto hoy en hora de Chile (TZ=America/Santiago).
     INTENTO_FINAL   1 fuerza el último intento (corridas a mano). Si no viene, es último desde las 7:00 de Chile.
     SUPABASE_URL, SUPABASE_KEY, GMAIL_USER, GMAIL_APP_PASSWORD, CORREO_ABOGADO, CORREO_DIEGO.
@@ -176,6 +177,21 @@ def correo_excel(excel: Path, salida: str, incompleto: bool) -> None:
     log(f"Correo con el Excel enviado a {len(para_todos())} destinatario(s)")
 
 
+def bajar_historial() -> None:
+    """Baja el historial. En modo ensayo usa el respaldo que guardó la corrida real de esa fecha antes de anotar sus causas
+    (respaldos/causas_ojv_antes_FECHA.xlsx). Así el ensayo ve las mismas causas nuevas que vio la corrida real y no las
+    toma como ya informadas (1 de Diciembre de 2026, el ensayo del 24 de Noviembre no tasó nada por eso). Si ese día no
+    hay respaldo, usa el historial de siempre. El modo real no cambia."""
+    if MODO != "real":
+        respaldo = f"respaldos/causas_ojv_antes_{FECHA}.xlsx"
+        if E.existe(respaldo):
+            E.bajar(respaldo, RAIZ / "causas_ojv.xlsx")
+            log(f"Ensayo con el historial de antes de la corrida real del día ({respaldo})")
+            return
+        log("Ensayo sin respaldo de la corrida real del día. Se usa el historial de siempre")
+    E.bajar("estado/causas_ojv.xlsx", RAIZ / "causas_ojv.xlsx")
+
+
 def bajar_tasaciones() -> bool:
     """Baja la memoria de tasaciones. Si falla, ese intento no tasa (para no pagar dos veces). Nunca detiene la corrida."""
     try:
@@ -324,7 +340,7 @@ def main() -> int:
     E.subir_texto(str(intentos), CONTADOR)
     log(f"Intento número {intentos} de hoy")
 
-    E.bajar("estado/causas_ojv.xlsx", RAIZ / "causas_ojv.xlsx")
+    bajar_historial()
     shutil.copy2(RAIZ / "causas_ojv.xlsx", RAIZ / "_causas_antes.xlsx")
     E.bajar("estado/ia_respuestas.zip", RAIZ / "_ia_bajado.zip")
     try:

@@ -354,7 +354,10 @@ def _clave(c):
     return f"{c.get('rol', '')}-{c.get('año', '')}|{c.get('tribunal', '')}"
 
 
-def _poner(c, texto=None, uf=None, clp=None, link=None, amarilla=False, obs=None):
+def _poner(c, texto=None, uf=None, clp=None, link=None, amarilla=False, obs=None, rol=None):
+    # rol es el rol de avalúo del SII de la propiedad encontrada en inciti (columna "Rol avalúo", pedida por Diego el 28
+    # de Noviembre de 2026). Vacío cuando no se encontró la propiedad o no se buscó.
+    c["tas_rol"] = rol
     c["tas_uf"] = uf if uf is not None else texto
     c["tas_clp"] = clp
     c["tas_link"] = link
@@ -369,12 +372,13 @@ def _desde_memoria(c, fila, hoy):
     uf = float(fila["valor_uf"]) if fila.get("valor_uf") else None
     clp = int(float(fila["valor_clp"])) if fila.get("valor_clp") else None
     link = fila.get("pdf_url") or None
+    rol = norm_rol(fila.get("rol_avaluo"))
     meses = meses_entre(d, hoy)
     if meses >= VIGENCIA_MESES and hoy > d:
-        _poner(c, uf=uf, clp=clp, link=link, amarilla=True,
+        _poner(c, uf=uf, clp=clp, link=link, amarilla=True, rol=rol,
                obs=f"Esta propiedad se tasó el {fecha_palabras(d)}, hace {meses} meses. Se recomienda volver a valorizarla.")
     else:
-        _poner(c, uf=uf, clp=clp, link=link, obs=f"Tasada el {fecha_palabras(d)} (ver informe).")
+        _poner(c, uf=uf, clp=clp, link=link, rol=rol, obs=f"Tasada el {fecha_palabras(d)} (ver informe).")
 
 
 def _datos_inciti(datos):
@@ -491,7 +495,7 @@ def _tasar_una(c, api, memoria, hoy, archivo, r, tope, inicio):
     codigo_sii = str(elegido.get("comunaCode") or codigo)
     util, total = elegido.get("util"), elegido.get("total")
     if not rol or not util:
-        _poner(c, T_NO_ENCONTRADA)
+        _poner(c, T_NO_ENCONTRADA, rol=rol)
         r["no_encontradas"] += 1
         return
     previa = buscar_en_memoria(memoria, rol=rol, codigo=codigo_sii)
@@ -501,7 +505,7 @@ def _tasar_una(c, api, memoria, hoy, archivo, r, tope, inicio):
         return
     # Tasación (se cobra cada respuesta 200)
     if r["pagadas_hoy"] >= tope or time.time() - inicio > TIEMPO_MAX:
-        _poner(c, T_TOPE)
+        _poner(c, T_TOPE, rol=rol)
         r["tope_alcanzado"] = True
         return
     tipo = tipo_sii(elegido)
@@ -521,15 +525,15 @@ def _tasar_una(c, api, memoria, hoy, archivo, r, tope, inicio):
         fila.update({"valor_uf": round(v["uf"], 2), "valor_clp": v["clp"], "uf_usada": v["uf_usada"],
                      "pdf_url": v["pdf"], "resultado": "tasada"})
         r["uf_usada"] = v["uf_usada"] or r["uf_usada"]
-        _poner(c, uf=round(v["uf"], 2), clp=v["clp"], link=v["pdf"])
+        _poner(c, uf=round(v["uf"], 2), clp=v["clp"], link=v["pdf"], rol=rol)
     elif estado == 404:
         fila["resultado"] = "sin_comparables"
         r["sin_comparables"] += 1
-        _poner(c, T_SIN_COMPARABLES)
+        _poner(c, T_SIN_COMPARABLES, rol=rol)
     else:
         fila["resultado"] = "falla"
         r["fallas"] += 1
-        _poner(c, T_FALLA)
+        _poner(c, T_FALLA, rol=rol)
     agregar_memoria(fila, archivo)
     memoria.append({k: ("" if fila.get(k) is None else str(fila.get(k))) for k in CAMPOS})
 
@@ -540,6 +544,11 @@ def _tasar_una(c, api, memoria, hoy, archivo, r, tope, inicio):
 
 def _uf(x):
     return f"{x:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def _precio(x):
+    """Precio por tasación en UF con hasta 4 decimales y coma, por ejemplo 0,0371."""
+    return f"{x:.4f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
 def _pesos(x):
@@ -568,7 +577,7 @@ def texto_correo(r, uf_valor=None):
     else:
         costo = aparte_hoy * COSTO_UF
         principal += (f"Las primeras {BASE_PLAN} del mes entran en la base del plan y hoy {aparte_hoy} se cobra"
-                      f"{'n' if aparte_hoy != 1 else ''} aparte. Costo de hoy {aparte_hoy} × 0,0371 = {_uf(costo)} UF más IVA")
+                      f"{'n' if aparte_hoy != 1 else ''} aparte. Costo de hoy {aparte_hoy} × {_precio(COSTO_UF)} = {_uf(costo)} UF más IVA")
         principal += f", unos {_pesos(costo * 1.19 * uf_valor)}." if uf_valor else "."
     lineas.append(principal)
     if aparte_mes:

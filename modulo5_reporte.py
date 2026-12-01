@@ -133,6 +133,7 @@ _COLUMNAS = [
 # Columnas de la tasación de inciti (motor/tasacion.py, 24 de Noviembre de 2026). Van entre "Fs." y "Observaciones" solo si
 # la tasación corrió (las causas traen tas_uf). Sin la key de inciti el Excel queda exactamente como antes.
 _COLUMNAS_TASACION = [
+    ("Rol avalúo",      "tas_rol",            11,  None),   # pedida por Diego el 28 de Noviembre de 2026
     ("Valor venta UF",  "tas_uf",             15,  '#,##0.00'),
     ("Valor venta $",   "tas_clp",            15,  '#,##0'),
     ("Informe",         "tas_link",           12,  None),
