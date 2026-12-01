@@ -348,3 +348,343 @@ Después de V3. Decidir entre A (PC de Diego) y D (PC del abogado con su propia 
 main y origin/main en 0cf5aa7 (bitácora hasta la sección 9e). Esta bitácora tiene sin commit las secciones 9f a 13. Exploracion_PJUD/prueba_nube (script y flujo de la prueba en la nube) sin seguimiento en main. Rama prueba-ojv-nube en GitHub en 1f7f084 con la prueba. Worktree D:\Mercurio_prueba_ojv en esa rama (desde la terminal Linux aparece como prunable porque no ve D:, desde Windows está bien). Resultados de la prueba en la nube en INFORMES_REPORTES\prueba_ojv_nube. Excel del 25 y del 26 de Noviembre en INFORMES_REPORTES. Conector Gmail conectado a la Gmail del robot en la cuenta de Claude de Diego. Supabase con la corrida del 26 de Noviembre a las 5.07 (informe, captura y enviado). El robot no se tocó en toda la fase.
 
 
+## 14. V1, 10 causas seguidas en el Chrome de Diego (27 de Noviembre, 12.49 a 13.02, verificado)
+
+Contexto. Este chat es el "chat siguiente" de la sección 12. El correo del robot del 27 de Noviembre (5.06) trae solo 3 causas en la principal (verificado con el conector Gmail, adjunto guardado en INFORMES_REPORTES como "Reporte 27 de noviembre del 2026 (desde Gmail).xlsx"). Como V1 pedía 10 seguidas, Diego eligió las 10 primeras de la principal del Excel del 26, que nunca se habían revisado. Aclaración de la confusión 10 contra 13. El Excel del 25 trae 10 causas en la principal y el del 26 trae 13.
+
+Método. Igual que la sección 6 y la regla 11, con estos cambios. Pestaña nueva del grupo de Claude, ventana visible, Diego presente. Antes de cada causa se recargó home/index.php y se entró a Consulta causas. El formulario se llenó con un script en la página (los mismos menús, con pausas fijas de 2,5, 3, 1,5, 1 y 1 segundos, unos 9 segundos), que además abrió el detalle y cambió solo al cuaderno de Apremio en los ejecutivos. Los PDF se abrieron con un clic en el ícono y se leyeron en pantalla con captura y zoom, sin descargar al disco. No se abrió Litigantes.
+
+### Resultados por causa (Excel del 26 de Noviembre, tabla principal, filas 1 a 10)
+
+| # | Causa | Procedimiento | Documento que da el monto | Deuda UF | Deuda CLP | Otros PDF abiertos |
+|---|---|---|---|---|---|---|
+| 1 | C-9050-2023, 4° Civil | Ejecutivo Obligación de Dar | Mandamiento folio 1 (14/07/2023) | | $21.118.543 | |
+| 2 | C-765-2026, 8° Civil | Ejecutivo Obligación de Dar (demandante Banco Santander) | Mandamiento folio 1 (09/03/2026) | 1.810,0666 | | |
+| 3 | C-6679-2024, 8° Civil | Ejecutivo Obligación de Dar | Mandamiento folio 1 (22/04/2024) | | $49.109.773 | |
+| 4 | C-1132-2026, 9° Civil | Ley de Bancos | Bases folio 24 (07/11/2026), citan la liquidación del 16/09/2026 | 894,5450 | $36.625.123 (al 16/09/2026) | |
+| 5 | C-14570-2023, 15° Civil | Ejecutivo Obligación de Dar | Mandamiento corregido folio 4 (22/12/2023) | 1.471,3168 | $53.070.220 (al 18/08/2023) | Folio 1, decía $11.182.577 |
+| 6 | C-20293-2024, 17° Civil | Ejecutivo Obligación de Dar | Resolución "Rectifica mandamiento" folio 4 (16/12/2024) | 1.991,5724 | $75.615.523 (al 28/10/2024) | Folio 1, mismo monto |
+| 7 | C-20020-2023, 17° Civil | Ejecutivo de Desposeimiento | Mandamiento folio 3 (21/03/2024) | 1.399,4733 | $51.163.358 (al 29/11/2023) | Folio 1, mismo monto, nombraba mal al banco |
+| 8 | C-10770-2024, 18° Civil | Ejecutivo de Desposeimiento | Mandamiento folio 7 (11/06/2025) | 1.614,7295 | $60.024.081 (al 12/04/2024) | Folio 1, mismo monto, texto cortado y banco equivocado |
+| 9 | C-3719-2021, 19° Civil | Ejecutivo Obligación de Dar | Mandamiento folio 1 (26/04/2021) | | $11.778.790 | |
+| 10 | C-12810-2022, 22° Civil | Ejecutivo Obligación de Dar | Mandamiento folio 1 (05/07/2023) | 1.985,0457 | $65.809.585 (al 05/07/2022) | |
+
+Control de los montos. Donde el documento trae UF y pesos, el cociente da un valor de la UF que calza con su fecha (36.069,88 en agosto del 2023, 37.967,75 en octubre del 2024, 36.559,01 en noviembre del 2023, 37.172,84 en abril del 2024, 33.152,68 en julio del 2022 y 40.942,74 en septiembre del 2026, este último escrito en el mismo documento). Ningún PDF venía escaneado (n=13 PDF abiertos hoy, 19 en total con la sección 6).
+
+Salida. Copia del Excel del 26 con tres columnas nuevas (Deuda UF, Deuda CLP y Observación deuda) en INFORMES_REPORTES, "Reporte 26 de noviembre del 2026 (V1 con Deuda).xlsx". Las filas 11 a 13 (Buin y dos de Antofagasta) dicen que no se revisaron. El original no se tocó. No se hizo borrador en Gmail.
+
+### CAPTCHA y bloqueo
+
+0 CAPTCHA, 0 páginas de F5, 0 clics de Diego en 10 causas seguidas, 10 búsquedas y 15 PDF pedidos (13 abiertos con contenido, 1 clic que no abrió nada por caer fuera del ícono y 1 que se reemplazó en la misma pestaña). Las 10 salieron en la primera búsqueda con el rol, el año y el tribunal que leyó el Mercurio. Acumulado con la sección 6, 14 causas distintas y 0 CAPTCHA (n=14, en 2 días, la sesión más larga de 10 seguidas).
+
+### Tiempos
+
+Total. De 12.49.13 (portada de la causa 1) a 13.02.40 (cierre del PDF de la causa 10), unos 13 minutos y medio para 10 causas, en promedio 81 segundos por causa. Desde la causa 3, con el método ya armado, el promedio baja a 73 segundos (n=8).
+
+| Causa | Duración total | Qué la alargó |
+|---|---|---|
+| 1 | 2 min 10 s | Reconocer el formulario y armar el script |
+| 2 | 1 min 33 s | Un reintento porque el formulario no había cargado a los 3 s |
+| 3 | 1 min 6 s | |
+| 4 | 1 min 25 s | Ley de Bancos, PDF de 7 páginas, hubo que avanzar a la página 2 |
+| 5 | 1 min 41 s | Dos mandamientos y un clic que no abrió |
+| 6 | 1 min 24 s | Dos PDF |
+| 7 | 1 min 18 s | Dos PDF |
+| 8 | 1 min 8 s | Dos PDF |
+| 9 | 53 s | |
+| 10 | unos 50 s | |
+
+En qué se va el tiempo de una causa simple (causa 9, medida). Portada y Consulta causas 5 s. Formulario 9 s (pausas fijas puestas por Claude). Búsqueda 3,5 s. Detalle 2 s. Cambio a Apremio 2 s. Hasta aquí unos 22 segundos de máquina. Desde que se pide el PDF hasta pasar a la causa siguiente, 27 segundos, que son de Claude (captura, zoom para confirmar la cifra, anotar y cerrar).
+
+Lo que tarda el PJUD (n=9, la causa 6 no tiene tiempos finos). Búsqueda entre 2,0 y 6,0 s, promedio 3,2 s. Detalle entre 1,5 y 3,0 s, promedio 2,3 s. Cambio de cuaderno 2 s. Abrir el PDF menos de 3 s.
+
+Conclusión de tiempos (n=1 sesión). El PJUD respondió rápido y parejo, y la mayor parte del tiempo es de Claude leyendo y decidiendo, no de espera de la página. Lo que más agrega es abrir un segundo PDF cuando hay rectificación (4 de 10 causas) y los PDF largos de Ley de Bancos. Proyección para un día de 13 causas, unos 16 a 18 minutos (supuesto, 13 por 73 a 81 segundos), dentro del tope de 30 minutos propuesto para V3. La sección 9b estimaba 20 a 25 minutos para 10 causas.
+
+### Lo aprendido (se suma a la sección 11, que no se reescribe)
+
+1. El demandante no dice el procedimiento (n=10). Las 10 causas tienen un banco como demandante y solo 1 es Ley de Bancos. 7 son ejecutivos y 2 de desposeimiento. El procedimiento siempre se lee en "Proc." del detalle.
+2. Corrección a la regla del mandamiento de la sección 11 (n=4 causas con rectificación de 10). La regla decía tomar el folio con etapa Mandamiento y trámite Mandamiento buscando desde los folios bajos. En 4 de 10 causas hay una resolución "Rectifica mandamiento", y en 1 de esas 4 (C-14570-2023) el monto cambió de $11.182.577 a 1.471,3168 UF. Regla nueva propuesta. Tomar el mandamiento más reciente del cuaderno de Apremio, que puede ser un folio "Mandamiento" posterior (causas 5, 7 y 8) o la misma resolución "Rectifica mandamiento" cuando trae el texto completo (causa 6). Si hay rectificación, conviene abrir también el folio 1 para dejar constancia en la observación.
+3. Desposeimiento (n=2, primeros casos). Tiene tres cuadernos ("1 - Principal", "1 - Gestión preparatoria" y "2 - Apremio de desposeimiento"). El mandamiento está en el Apremio igual que en el ejecutivo y trae UF y pesos.
+4. Ley de Bancos (n=1 hoy, 2 en total con C-1118-2026). Las bases de remate citan la liquidación del crédito con su fecha, en UF y en pesos, y fijan el mínimo igual a esa liquidación. En C-1132-2026 hay un folio 20 "Ordena liquidar el crédito" (03/09/2026) y la liquidación se practicó el 16/09/2026, pero no aparece como folio aparte. Se tomó de las bases.
+5. Advertencia de negocio, sin decidir. El monto del mandamiento es lo que se demandó al inicio (en estas causas entre el 2021 y el 2026), sin intereses ni costas. No es la deuda de hoy. Para Ley de Bancos la liquidación es más reciente. La observación del Excel dice siempre la fecha del documento para que el abogado lo sepa. Diego decide si la columna se llama igual o se aclara.
+
+### Tropiezos de la herramienta (no del PJUD)
+
+1. Al recargar la portada, el formulario de Consulta causas a veces tarda más de 3 segundos (1 de 10). Se resolvió esperando hasta que aparezca.
+2. Al cerrar una pestaña dentro de un lote de acciones, la extensión pierde el grupo y hay que volver a pedir el contexto de pestañas.
+3. Dos clics seguidos a PDF distintos abren en la misma pestaña y queda solo el segundo. Hay que abrir de a uno.
+4. La búsqueda dentro del visor de PDF (Ctrl+F) no se ve en la captura. Se avanzó por páginas.
+5. Una salida del script fue bloqueada por el filtro de la extensión (causa 6), por eso esa causa no tiene tiempos finos. Desde la causa 7 el script limpia los textos antes de devolverlos.
+6. El navegador de Diego tiene un zoom del 90% (devicePixelRatio 0,9). Las coordenadas del script hay que dividirlas por 1,81 para hacer clic en la captura.
+
+Siguiente paso, sin decidir. V2 (tarea programada con el PC apagado) en un día hábil, solo con el visto bueno de Diego. Fijar con Diego la regla nueva del mandamiento, el nombre de la columna y los criterios de V3.
+
+## 14b. V1 queda como tanda de referencia (27 de Noviembre, 13.15, decisión de Diego)
+
+Diego pide guardar V1 como referencia. Es la primera tanda de 10 causas revisada completa y sin problemas (10 de 10 con monto, 0 CAPTCHA, 0 F5, 0 clics de Diego). Las tandas que vengan se comparan contra esta. Su registro crudo de tiempos va abajo en la sección 14d, tal como se anotó durante la prueba.
+
+## 14c. Observaciones de Diego sobre V1 (27 de Noviembre, 13.12)
+
+1. Paso redundante. Diego vio que después de cada causa se cierra el PDF, se vuelve a la portada (home/index.php), se entra otra vez a Consulta causas y se vuelve a elegir Civil y la Corte de Santiago. Pregunta si es a propósito.
+Respuesta de Claude. Fue a propósito, por la regla 2 de la sección 11 ("antes de cada causa, recargar desde home/index.php"). Esa regla salió de un solo caso (n=1, sección 6), una pestaña quieta 2 horas cuyos enlaces a PDF ya no abrían. La clave de los documentos vence a la hora (verificado en la sección 6). Entre causas seguidas, con segundos de diferencia, esa clave está fresca, así que la recarga probablemente sobra (supuesto, nunca se probó buscar 10 causas seguidas sin recargar). Lo que cuesta la recarga en V1. Unos 3 a 5 segundos de portada y Consulta causas más unos 5,5 segundos de volver a elegir Competencia y Corte, en total unos 10 segundos de 73 por causa (14%). Propuesta, sin decidir. En la próxima tanda probar una sola variable, cerrar el detalle y cambiar solo tribunal, rol y año, y recargar desde la portada solo si pasó más de media hora o si un PDF abre en blanco. Si esto está mal, el síntoma sería un PDF en blanco, un formulario que no busca o un CAPTCHA que no aparecía con la recarga.
+
+2. "Espera... cerrando sesión". Al terminar V1 Claude cerró todas sus pestañas del PJUD. Cuando Diego volvió a entrar, la página salió en blanco un momento con el aviso "Espera... cerrando sesión". Diego plantea, como teoría, que el sitio estaba guardando y vigilando lo hecho.
+Lo verificado. El sitio da una sesión aunque se entre como Invitado (botón "Invitado" arriba a la derecha en Consulta causas, verificado en la captura de Diego). Lo supuesto (confianza 70%). La sesión de Invitado quedó abierta en Chrome al cerrar la pestaña sin salir, y al volver el sitio la cerró antes de dar una nueva, que es el manejo normal de sesiones. Que el servidor registre las visitas es lo normal en cualquier sitio, y el filtro F5 ve el tráfico, pero este aviso por sí solo no prueba una vigilancia especial. Cómo salir de la duda sin riesgo. Que Diego entre como Invitado, cierre la pestaña a mano y vuelva a entrar. Si aparece el mismo aviso, es el comportamiento normal del sitio y no algo de V1.
+
+3. Diego valida el hallazgo de la rectificación del mandamiento (sección 14, punto 2) como algo que vale la pena cuidar.
+
+## 14d. Registro crudo de tiempos de V1 (tal como se anotó, no se corrige)
+
+```
+# V1 PJUD 27-11-2026 (Excel del 26, 10 primeras de la principal)
+portada 12:49:13 | consulta 12:49:25 (12 s)
+C1 4° 9050-2023 | form 12:49:52 buscar 12:49:55 resultado 12:49:59 (4.0s) | detalle 12:50:06-12:50:09 (3.0s) | Ejecutivo OD, Etapa 8 Terminada, cuadernos Principal/Apremio/Tercería posesión/Tercería prelación | apremio 67 filas | pdf 12:50:35 folio 1 Mandamiento 14/07/2023 docuS | $21.118.543 más intereses y costas | fin 12:51:23 | captcha no
+C2 8° 765-2026 | portada 12:51:23+ (form no cargó en 3s, reintento) form 12:51:43 buscar 12:51:52 resultado 12:51:54 (2.5s) | detalle 12:51:57 (2.5s) | Ejecutivo OD (dem. Banco Santander) Etapa 8 Terminada | apremio 12:51:59 (2.0s) 23 filas | pdf 12:52:04 folio 1 Mandamiento 09/03/2026 docuS | 1.810,0666 UF | fin ~12:52:25 | captcha no
+C3 8° 6679-2024 | portada 12:52:56 form 12:52:58 buscar 12:53:07 resultado 12:53:09 (2.0s) | detalle 12:53:11 (2.0s) | Ejecutivo OD Etapa 8 Terminada, cuadernos Principal/Apremio/Tercería prelación | apremio 12:53:13 (2.0s) 37 filas | pdf 12:53:20 folio 1 Mandamiento 22/04/2024 docuS | $49.109.773 | fin 12:54:02 | captcha no
+C4 9° 1132-2026 | form 12:54:05 buscar 12:54:14 resultado 12:54:16 (2.5s) | detalle 12:54:19 (2.5s) | Ley de Bancos Etapa 6, cuadernos Principal/Medida precautoria, 30 filas | folio 20 Ordena liquidar el crédito 03/09/2026, folio 24 Propone bases 07/11/2026 | pdf 12:54:37 folio 24 docuN 7 páginas, en pág 2 | mínimo = liquidación practicada 16/09/2026 = 894,5450 UF = $36.625.123 (UF $40.942,74) + $650.000 costas | fin ~12:55:20 | captcha no | nota: búsqueda ctrl+F del visor no se pudo ver en la captura, se avanzó por páginas
+C5 15° 14570-2023 | portada 12:55:27 form 12:55:30 buscar 12:55:39 resultado 12:55:42 (3.0s) | detalle 12:55:45 (2.5s) | Ejecutivo OD Etapa 2 Excepciones | apremio 12:55:47 (2.0s) 42 filas | 2 mandamientos | pdf 12:56:00 | folio 1 Mandamiento 18/12/2023 = $11.182.577 | folio 3 Resolución Rectifica mandamiento 22/12/2023 | folio 4 Resolución Mandamiento 22/12/2023 = 1.471,3168 UF = $53.070.220 al 18/08/2023 | VALE folio 4 | HALLAZGO regla folio más bajo falla cuando hay Rectifica mandamiento (n=1) | tropiezo herramienta. dos clics seguidos a PDF abren en la misma pestaña (queda el segundo), un clic a 10 px del ícono no abrió nada | fin ~12:57:00 | captcha no
+C6 17° 20293-2024 | portada 12:57:08 form ~12:57:11 (salida JS bloqueada por el filtro, sin tiempos finos) | Ejecutivo OD (cuaderno Apremio) | folio 1 Mandamiento 28/11/2024 = 1.991,5724 UF = $75.615.523 al 28/10/2024 | folio 3 escrito Rectifica demanda 16/12/2024 | folio 4 Resolución Rectifica mandamiento 16/12/2024 = mismo monto, agrega segunda deudora | pdf 12:57:45 y ~12:58:15 | fin ~12:58:35 | captcha no
+C7 17° 20020-2023 | portada 12:58:32 form 12:58:35 buscar 12:58:44 resultado 12:58:50 (6.0s, la más lenta) | detalle 12:58:52 (2.5s) | Ejecutivo de DESPOSEIMIENTO (primer caso, n=1), Etapa 2 Excepciones, cuadernos 1 Principal / 1 Gestión preparatoria / 2 Apremio de desposeimiento | apremio 12:58:54 (2.0s) 55 filas | 2 mandamientos, 1 rectifica | pdf 12:59:04 folio 3 Resolución Mandamiento 21/03/2024 = 1.399,4733 UF = $51.163.358 al 29/11/2023 | folio 1 Mandamiento 18/03/2024 mismo monto, nombraba mal al banco (Santander en vez de Banco de Chile) | folio 4 Rectifica mandamiento 21/03/2024 | fin ~12:59:40 | captcha no
+C8 18° 10770-2024 | portada 12:59:50 form 12:59:52 buscar 13:00:01 resultado 13:00:04 (2.5s) | detalle 13:00:05 (1.5s) | Ejecutivo de DESPOSEIMIENTO, Etapa 8 Terminada, cuadernos 1 Principal / 1 Gestión preparatoria / 2 Apremio de desposeimiento | apremio 13:00:07 (2.0s) 68 filas | 2 mandamientos, 1 rectifica | pdf 13:00:13 folio 7 Resolución Mandamiento 11/06/2025 = 1.614,7295 UF = $60.024.081 al 12/04/2024 | folio 1 Mandamiento 29/04/2025 mismo monto (texto cortado al inicio y banco equivocado) | fin ~13:00:50 | captcha no
+C9 19° 3719-2021 | portada 13:00:58 form 13:01:03 buscar 13:01:12 resultado 13:01:15 (3.5s) | detalle 13:01:17 (2.0s) | Ejecutivo OD Etapa 2 Excepciones, 4 cuadernos (incluye Incidente Nulidad de lo Obrado y Tercería de Prelación) | apremio 13:01:19 (2.0s) 104 filas | 1 mandamiento | pdf 13:01:24 folio 1 Mandamiento 26/04/2021 = $11.778.790 (cuantía al pie igual) | fin ~13:01:40 | captcha no
+C10 22° 12810-2022 | portada 13:01:51 form 13:01:55 buscar 13:02:04 resultado 13:02:07 (3.0s) | detalle 13:02:10 (2.5s) | Ejecutivo OD Etapa 6 Impugnación de Sentencia, cuadernos Principal/Apremio/Tercería de Pago | apremio 13:02:12 (2.0s) 66 filas | 1 mandamiento | pdf 13:02:17 folio 1 Mandamiento 05/07/2023 = 1.985,0457 UF = $65.809.585 al 05/07/2022 | captcha no
+```
+
+## 15. Tanda 2, 10 causas sin recargar la portada entre causas (27 de Noviembre, 13.22 a 13.31, verificado)
+
+Pedido de Diego (13.19). Probar sin el paso redundante de la sección 14c. Una sola variable respecto de V1. Después de cada causa se cierra el detalle con su botón "Cerrar" y se cambian solo tribunal, rol y año (y la Corte cuando cambia). La portada se cargó una sola vez, al inicio. Todo lo demás igual que V1 (mismo script con las mismas pausas, misma lectura de PDF con captura y zoom, Chrome de Diego, Diego presente).
+
+Causas. Las 10 sin revisar que no traen otra novedad, 7 de juzgados civiles de Santiago y 3 de la Corte de San Miguel. Quedan fuera las 2 de Antofagasta (Corte nunca buscada).
+
+### Resultados por causa
+
+| # | Causa (Excel) | Procedimiento | Documento | Deuda UF | Deuda CLP |
+|---|---|---|---|---|---|
+| 1 | C-17284-2025, 2° Civil (25) | Ejecutivo Obligación de Dar | Mandamiento folio 1 (31/12/2025) | 2.763,8866 | $109.570.387 (al 09/12/2025) |
+| 2 | C-8062-2025, 13° Civil (25) | Ejecutivo Obligación de Dar | Mandamiento folio 1 (19/06/2025) | 1.328,8581 | $52.094.001 (al 05/06/2025) |
+| 3 | C-12433-2025, 13° Civil (25) | Ejecutivo Obligación de Dar | Mandamiento folio 1 (11/09/2025) | 1.241,2288 | $48.897.538 (al 01/09/2025), más $1.884.045 aparte |
+| 4 | C-3331-2018, 14° Civil (25) | Ejecutivo de Desposeimiento | Mandamiento folio 1 (27/05/2020) | | $576.841.400 de capital |
+| 5 | C-10441-2018, 22° Civil (25) | Ordinario Mayor Cuantía | Ninguno (regla 11) | | |
+| 6 | C-6743-2024, 6° Civil (27) | Ejecutivo Obligación de Dar | Mandamiento folio 1 (13/05/2024) | 2.632,9715 | $97.609.651 (al 28/03/2024) |
+| 7 | C-8207-2023, 20° Civil (27) | Ejecutivo Obligación de Dar | Mandamiento folio 1 (02/06/2023) | 2.700,5334 | $97.185.851 (al 18/05/2023) |
+| 8 | C-15530-2018, 1° Civil de Puente Alto (25) | Ejecutivo Obligación de Dar | Mandamiento folio 1 (19/10/2018) | | $6.214.320 |
+| 9 | C-1176-2019, 2° Letras de Buin (26) | Ejecutivo Obligación de Dar | Mandamiento folio 1 (04/07/2019) | | $7.496.279 |
+| 10 | C-4260-2024, 2° Letras de San Bernardo (27) | Ejecutivo Obligación de Dar | Mandamiento folio 1 (03/01/2025, firmado el 29/01/2025) | 2.527,1924 | $94.387.274 (al 16/05/2024) |
+
+Control de los montos. El cociente pesos sobre UF calza con la UF de cada fecha (39.643,59 en diciembre del 2025, 39.202,08 en junio del 2025, 39.394,46 en septiembre del 2025, 37.072,05 en marzo del 2024, 35.987,65 en mayo del 2023 y 37.348,67 en mayo del 2024).
+
+CAPTCHA y bloqueo. 0 CAPTCHA, 0 F5, 0 clics de Diego. Las 10 salieron en la primera búsqueda. Acumulado 24 causas distintas sin CAPTCHA en 3 sesiones (4 del 25, 10 de V1 y 10 de esta tanda).
+
+Salidas. En INFORMES_REPORTES, "Reporte 25 de noviembre del 2026 (con Deuda).xlsx" (las 10 de ese día, incluidas las 4 de la sección 6), "Reporte 27 de noviembre del 2026 (con Deuda).xlsx" (las 3 de ese día) y la fila de C-1176-2019 agregada a "Reporte 26 de noviembre del 2026 (V1 con Deuda).xlsx". En las tres el texto largo queda ajustado y el alto de fila calculado.
+
+### Tiempos, V1 contra tanda 2
+
+| Medida | V1 (con recarga) | Tanda 2 (sin recarga) |
+|---|---|---|
+| Total de 10 causas | 13 min 27 s | 8 min 38 s |
+| Promedio por causa | 81 s | 52 s |
+| Causa simple, un solo PDF y ciclo completo | 66 y 53 s, promedio 60 s (n=2, causas 3 y 9) | 49 a 52 s, promedio 50 s (n=6) |
+| De terminar una causa a pedir la búsqueda de la siguiente | 12 a 14 s (portada, Consulta causas y formulario completo) | 2 a 3 s, 6 s cuando cambia la Corte |
+| Búsqueda del PJUD, promedio | 3,2 s (n=9) | 3,0 s (n=10) |
+| Detalle del PJUD, promedio | 2,3 s (n=9) | 2,2 s (n=10) |
+| Causas con dos PDF por rectificación | 4 | 0 |
+| Ley de Bancos (PDF largo) | 1 | 0 |
+
+Lectura de la tabla. Sin recargar se ahorran unos 10 segundos por causa, lo mismo que se estimó en 14c, y el PJUD responde igual de rápido (la búsqueda y el detalle no cambiaron). La diferencia total de casi 5 minutos no es solo por la recarga. Unos 1,5 minutos son de la recarga (10 por 10 s). El resto viene de que V1 tuvo 4 PDF extra por rectificaciones y una Ley de Bancos larga, y de que en la causa 1 de V1 se armó el script. Además Claude anotó en paralelo y tardó algo menos por causa, así que parte de la mejora es de Claude y no del PJUD (supuesto, no se puede separar con n=1 tanda).
+
+Proyección (supuesto). Un día de 13 causas tomaría unos 11 a 13 minutos sin recargar, más unos 30 segundos por cada rectificación.
+
+### Lo aprendido (se suma a la sección 11)
+
+1. No recargar funciona (n=10 seguidas). Propuesta de regla, a decidir por Diego. Cargar la portada solo al inicio, y volver a ella solo si pasó más de media hora, si un PDF abre en blanco o si el formulario no responde.
+2. Cambiar de Corte sin recargar funciona (n=1, de Santiago a San Miguel). Valores de tribunal de la Corte de San Miguel (value 91) vistos hoy. 1º Juzgado Civil de Puente Alto 364, 2º Juzgado de Letras de Buin 378, 2º Juzgado de Letras de San Bernardo 401.
+3. Rectificación del mandamiento. 0 de 10 en esta tanda. Acumulado 4 de 20 (n=20).
+4. Desposeimiento. 1 más (C-3331-2018, con 6 cuadernos numerados 0, 0.0, 1.0, 2.0, 3.0 y 4.0). Acumulado 3. El Apremio sigue llevando "Apremio" en el nombre, así que el script lo encontró igual.
+5. Primer juicio ordinario (C-10441-2018, n=1). Sin mandamiento, celda vacía por regla 11. Tiene un cuaderno "Cumplimiento incidental", donde se ejecuta la sentencia y podría haber una liquidación. No se abrió para no cambiar el método. Diego decide si se mira.
+6. Primer mandamiento con dos montos (C-12433-2025, n=1). UF con su equivalente en pesos y además $1.884.045 aparte. En el Excel van la UF y su equivalente, y la observación avisa el monto aparte sin sumarlo.
+7. Lo que dice el demandante sigue sin servir para adivinar el procedimiento. Las 10 tienen un banco como demandante y ninguna es Ley de Bancos (acumulado 20 de 20 con banco y 1 sola Ley de Bancos en V1 y la tanda 2).
+
+### Tropiezos
+
+1. El primer clic a Consulta causas no entró porque la portada seguía cargando (1 de 1 al inicio). Se repitió con más espera.
+2. Ninguna salida del script fue bloqueada esta vez.
+
+## 15b. Registro crudo de tiempos de la tanda 2 (tal como se anotó, no se corrige)
+
+```
+# Tanda 2 PJUD 27-11-2026, sin recargar portada entre causas (7 Santiago + 3 San Miguel)
+T2C1 2° 17284-2025 (Excel 25) | portada 13:22:20, primer clic a Consulta causas no entró, segundo ~13:23:00 | form 13:23:05 (competencia + corte) buscar 13:23:13 resultado 13:23:15 (2.5s) | detalle 13:23:17 (1.5s) | Ejecutivo OD Etapa 8 Terminada | apremio 13:23:19 (2.0s) 21 filas | 1 mandamiento | pdf 13:23:24 folio 1 Mandamiento 31/12/2025 docuS | 2.763,8866 UF = $109.570.387 al 09/12/2025 | fin 13:23:55 | captcha no
+T2C2 13° 8062-2025 (Excel 25) | SIN RECARGA cerrar detalle 13:23:56 form 13:23:56 buscar 13:23:58 resultado 13:24:01 (3.0s) | detalle 13:24:03 (2.0s) | Ejecutivo OD Etapa 8 Terminada | apremio 13:24:05 (2.0s) 76 filas | 1 mandamiento | pdf 13:24:11 folio 1 Mandamiento 19/06/2025 | 1.328,8581 UF = $52.094.001 al 05/06/2025 | captcha no
+T2C2 fin 13:24:45
+T2C3 13° 12433-2025 (Excel 25) | SIN RECARGA cerrar 13:24:46 form 13:24:46 buscar 13:24:48 resultado 13:24:51 (2.5s) | detalle 13:24:53 (2.0s) | Ejecutivo OD Etapa 2 Excepciones | apremio 13:24:55 (2.0s) 33 filas | 1 mandamiento | pdf 13:24:59 folio 1 Mandamiento 11/09/2025 | 1.241,2288 UF = $48.897.538 al 01/09/2025 MÁS $1.884.045 aparte (monto doble, n=1) | captcha no
+T2C3 fin 13:25:34
+T2C4 14° 3331-2018 (Excel 25) | SIN RECARGA cerrar 13:25:35 form 13:25:35 buscar 13:25:38 resultado 13:25:40 (2.0s) | detalle 13:25:42 (2.5s) | Ejecutivo de DESPOSEIMIENTO Etapa 6 Impugnación de Sentencia, 6 cuadernos (0 Medida prejudicial / 0.0 Gestión preparatoria / 1.0 Principal / 2.0 Apremio de desposeimiento / 3.0 Tercería de Dominio / 4.0 Incidente Nulidad) | apremio 13:25:44 (2.0s) 113 filas | 1 mandamiento | pdf 13:25:49 folio 1 Mandamiento 27/05/2020 | $576.841.400 por capital (local comercial) | captcha no
+T2C4 fin 13:26:23
+T2C5 22° 10441-2018 (Excel 25) | SIN RECARGA cerrar 13:26:24 form 13:26:24 buscar 13:26:27 resultado 13:26:30 (3.0s) | detalle 13:26:32 (2.5s) | ORDINARIO MAYOR CUANTÍA (primero, n=1) Etapa 10 Terminada, cuadernos Principal / Medida precautoria / Cumplimiento incidental / Incidente Nulidad, 117 filas | sin documento por regla 11, celda vacía | ojo cuaderno Cumplimiento incidental podría traer liquidación, no se abrió | fin ~13:26:45 | captcha no
+T2C5 fin 13:26:58
+T2C6 6° 6743-2024 (Excel 27) | SIN RECARGA cerrar 13:26:58 form 13:26:58 buscar 13:27:01 resultado 13:27:04 (3.5s) | detalle 13:27:06 (2.0s) | Ejecutivo OD Etapa 2 Excepciones, cuadernos Principal/Apremio/Incidente General | apremio 13:27:08 (2.0s) 43 filas | 1 mandamiento | pdf 13:27:13 folio 1 Mandamiento 13/05/2024 | 2.632,9715 UF = $97.609.651 al 28/03/2024 | captcha no
+T2C6 fin 13:27:47
+T2C7 20° 8207-2023 (Excel 27) | SIN RECARGA cerrar 13:27:48 form 13:27:48 buscar 13:27:51 resultado 13:27:53 (2.5s) | detalle 13:27:55 (2.0s) | Ejecutivo OD Etapa 2 Excepciones | apremio 13:27:57 (2.0s) 58 filas | 1 mandamiento | pdf 13:28:03 folio 1 Mandamiento 02/06/2023 (nomenclatura Ordena despachar mandamiento) | 2.700,5334 UF = $97.185.851 al 18/05/2023 | captcha no
+T2C7 fin 13:28:39
+T2C8 1° Civil Puente Alto 15530-2018 (Excel 25, Corte San Miguel) | SIN RECARGA, CAMBIO DE CORTE cerrar 13:28:40 form 13:28:40 corte 91 tribunal value 364 buscar 13:28:46 resultado 13:28:49 (3.5s) | detalle 13:28:51 (2.0s) | Ejecutivo OD Etapa 8 Terminada | apremio 13:28:53 (2.0s) 43 filas | 1 mandamiento | pdf 13:28:58 folio 1 Mandamiento 19/10/2018 | $6.214.320 | captcha no
+T2C8 fin 13:29:38
+T2C9 2° Letras Buin 1176-2019 (Excel 26, Corte San Miguel) | SIN RECARGA cerrar 13:29:39 form 13:29:39 tribunal value 378 buscar 13:29:41 resultado 13:29:45 (3.5s) | detalle 13:29:47 (2.5s) | Ejecutivo OD Etapa 8 Terminada | apremio 13:29:49 (2.0s) 126 filas | 1 mandamiento | pdf 13:29:54 folio 1 Mandamiento 04/07/2019 | $7.496.279 | captcha no
+T2C9 fin 13:30:29
+T2C10 2° Letras San Bernardo 4260-2024 (Excel 27, Corte San Miguel) | SIN RECARGA cerrar 13:30:29 form 13:30:29 tribunal value 401 buscar 13:30:32 resultado 13:30:35 (3.5s) | detalle 13:30:38 (2.5s) | Ejecutivo OD Etapa 8 Terminada | apremio 13:30:40 (2.0s) 41 filas | 1 mandamiento | pdf 13:30:44 folio 1 Mandamiento fechado 03/01/2025, firmado 29/01/2025 | $94.387.274 = 2.527,1924 UF al 16/05/2024 | fin 13:30:58 | captcha no
+```
+
+## 16. Decisiones de Diego después de V1 y la tanda 2 (27 de Noviembre, 13.46)
+
+1. Regla de recarga, fija. Corrige la regla 2 de la sección 11 (que se conserva arriba). La portada se carga solo al inicio. Se vuelve a ella solo si pasaron 30 minutos, si un PDF abre en blanco o si el formulario no responde. Base, tanda 2 (n=10 sin recarga, 0 CAPTCHA).
+2. Regla del mandamiento, fija. Corrige la fila de Ejecutivo Obligación de Dar y Desposeimiento de la sección 11 (que se conserva arriba). Se usa el mandamiento más reciente del cuaderno de Apremio. Puede ser un folio "Mandamiento" posterior o la resolución "Rectifica mandamiento" cuando trae el texto completo. Si hay rectificación, se abre también el folio 1 y se deja en la observación. Base, 4 rectificaciones en 20 causas y 1 con monto distinto.
+3. Flujo de producción. GitHub Actions corre el robot y todo termina en el informe por correo, que ya trae los datos de inciti (van por API). El PJUD entra en acción sobre ese Excel cuando el abogado prende su PC. Para entonces el Excel ya está cargado en la tarea programada de Claude, que lo saca de Gmail con el conector. Por eso el robot no necesita columnas de Deuda. Las agrega Claude después.
+4. Orden del merge. Primero inciti, porque va antes que el PJUD en la cadena. Cuando inciti funcione bien en main, se agrega el PJUD, que queda listo en esta bifurcación y solo hay que acoplarlo a la cadena de producción.
+
+## 17. Entregable del PJUD, pasos 1 a 3 (27 de Noviembre, 14.15)
+
+Diego pidió armar de corrido hasta la prueba en frío el documento que seguirá la tarea programada sin esta conversación. Las rutas del PC del abogado quedan como espacios {{...}} hasta que Diego entregue sus datos al instalar. Archivos en Exploracion_PJUD/instrucciones.
+
+1. INSTRUCCIONES_PJUD.md. El procedimiento completo en formato de skill (Gmail, lista de causas, PJUD sin recarga, documento según el procedimiento, lectura del monto, observación, Excel, entrega, mensajes al abogado, reglas que nunca se rompen y datos útiles del PJUD).
+2. pjud_pagina.js. El script de la página de la tanda 2, ahora busca la Corte y el tribunal por su nombre (iguala ° y º), aplica la regla nueva del mandamiento (el más reciente, o la rectificación si tiene fecha posterior, y devuelve el más antiguo para comparar), detecta CAPTCHA y bloqueo en cada espera y devuelve un JSON con estado. Sintaxis comprobada. Todavía no se ejecutó en el PJUD en esta versión (eso es la prueba en frío).
+3. excel_deuda.py. Agrega Deuda UF, Deuda CLP y Observación deuda a una copia, buscando las columnas por su nombre. Pruebas hechas el 27 de Noviembre. Con el Excel real del 26 y los resultados de V1 da 0 diferencias contra la copia hecha a mano. Con 3 columnas de inciti simuladas, las de Deuda quedan al final y no hay diferencias. Un resultado que no calza se avisa y termina con error. Se niega a escribir sobre el archivo de entrada. Corre igual en el PC de Diego.
+4. ejemplo_resultados_26nov.json. Los resultados de V1 más C-1176-2019 en el formato que usa excel_deuda.py.
+
+Siguiente. Prueba en frío, otra instancia de Claude sin esta conversación sigue solo el documento sobre 3 causas nuevas.
+
+## 18. Prueba en frío del entregable (27 de Noviembre, 14.18 a 14.28)
+
+Diego eligió 3 causas con respuesta conocida (C-1132-2026 Ley de Bancos, C-14570-2023 con rectificación y C-10441-2018 ordinario) más las 2 de Antofagasta. Otra instancia de Claude, sin esta conversación, siguió solo INSTRUCCIONES_PJUD.md versión 1 en el Chrome de Diego.
+
+Resultado contra lo conocido (verificado en sus resultados_26.json y resultados_25.json). Las 3 conocidas dieron exactamente lo mismo que V1 y la tanda 2. C-1132-2026 894,5450 UF y $36.625.123. C-14570-2023 1.471,3168 UF y $53.070.220, con el folio 1 comparado. C-10441-2018 sin monto por ordinario. Las 2 de Antofagasta quedaron sin revisar porque el script no encontró el tribunal por nombre. 0 CAPTCHA. Unos 4 minutos y medio de trabajo efectivo para 5 causas, más una pausa de 4 min 38 s sin causa clara entre la primera y la segunda.
+
+### Evaluación de los 16 hallazgos de la instancia (no se aceptan a ciegas)
+
+| # | Hallazgo | Peso | Decisión |
+|---|---|---|---|
+| 1 | Tribunales de Antofagasta no calzan por nombre ("1° Juzgado de Letras de Antofagasta" contra "1º Juzgado de Letras Civil de Antofagasta") | Alto, se perdieron 2 de 5 | Aceptado. pjudCausa ahora busca por número del juzgado y ciudad cuando no hay calce exacto, solo si hay un único candidato, y lo marca tribunal_aproximado. Probado en el navegador |
+| 2 | Contradicción entre 4a y 5 sobre qué va en resultados.json | Medio | Aceptado. Toda causa buscada va al JSON, "No revisada." solo para las no buscadas. Observación con indicación para el abogado |
+| 3 | Salida truncada ("[TRUNCATED]") | Medio | Aceptado. Lo esencial (estado, tipo, objetivo, comparar) va primero y desc se acortó a 40 caracteres. Se agregó qué hacer |
+| 4 | Coordenadas de comparar quedan viejas tras el scroll del objetivo | Medio, falla silenciosa posible | Aceptado. Nueva función pjudClic que calcula el clic de un folio justo antes de abrirlo. Probada en 3 folios |
+| 5 | tabs_context_mcp sin createIfEmpty falla al inicio | Bajo | Aceptado, paso 3.1 corregido |
+| 6 | tabs_context dentro del mismo browser_batch no recupera el grupo | Bajo, también me pasó a mí | Aceptado, paso 4c dice que va en llamada sola |
+| 7 | Pegar el script entero en cada causa | Medio, lento y riesgoso | Aceptado. El script se carga una vez y deja window.pjudCausa y window.pjudClic |
+| 8 | El techo del control de UF (41.000) ya está al borde | Medio | Aceptado. Se compara contra el valor de UF que cite el documento y si no, rango de 30.000 a 45.000 revisado cada año |
+| 9 | Ordinario con cuaderno de cumplimiento incidental | Decisión de Diego | Queda marcado como pendiente en las instrucciones |
+| 10 | No dice de dónde sacar la hora de cada PDF | Bajo | Aceptado, se saca de la página con new Date() |
+| 11 | excel_deuda.py ajusta también las tablas secundarias y quedan filas altas | Cosmético | Rechazado. Diego pidió el 27 de Noviembre que el texto largo de toda la hoja quede ajustado |
+| 12 | Cita una bitácora que la tarea no tendrá | Bajo | Aceptado, ahora dice que si algo no calza se detiene y avisa |
+| 13 | No dice qué hacer con "Aprueba bases" | Bajo | Aceptado como aclaración, no se abre |
+| 14 | La prueba no fue del todo fría (2 causas son los modelos 2 y 3) | Válido | Se acepta como límite. La próxima prueba usa causas nuevas del correo |
+| 15 | Pausa de 4 min 38 s sin causa | Desconocido | Pregunta para Diego, si vio algo en pantalla a las 14.20 |
+| 16 | Datos nuevos (C.A. de Antofagasta value 15, values 267, 273 y 280) | Dato | Agregado a datos útiles |
+
+### Verificación después de corregir (27 de Noviembre, 14.34 a 14.36, en el Chrome de Diego, hecha por Claude)
+
+1. El primer clic a Consulta causas no entró otra vez (2 de 3 sesiones) y el script se cargó en la portada, donde se pierde. Se agregó al paso 3 comprobar /indexN.php antes de cargar el script.
+2. C-4292-2020. Tribunal aproximado "1º Juzgado de Letras Civil de Antofagasta", Ejecutivo Obligación de Dar, etapa 8 Terminada, mandamiento folio 1 del 10/11/2020, $7.383.110 (también en palabras). pjudClic dio [123,654], calzó con la fila.
+3. C-1962-2026. Tribunal aproximado "2º Juzgado de Letras Civil de Antofagasta", Ejecutivo Obligación de Dar, etapa 8 Terminada, mandamiento folio 1 del 07/08/2026, $113.625.224.
+4. C-20020-2023. El script eligió solo objetivo folio 3 (21/03/2024) y comparar folio 1 (18/03/2024), lo mismo que se decidió a mano en V1. pjudClic dio [118,654] para el folio 1 y [118,613] para el folio 3, las dos calzan con sus filas. No se reabrieron los PDF (montos ya conocidos).
+5. 0 CAPTCHA. Acumulado 25 causas distintas sin CAPTCHA (las 2 de Antofagasta son nuevas).
+6. El Excel "Reporte 26 de noviembre del 2026 (V1 con Deuda).xlsx" queda con 13 de 13.
+
+## 18b. Reporte de la instancia de la prueba en frío (tal como lo entregó, no se corrige)
+
+La instancia no pudo guardar su reporte como archivo, lo guarda Claude aquí. Sus archivos quedaron en la nube de Claude (resultados_26.json, resultados_25.json, registro_pjud_2026-11-27.md y dos Excel de salida).
+
+Resumen de su tabla. C-1132-2026 Ley de Bancos, folio 24 Propone bases del 07/11/2026, página 2 de 7, 894,5450 UF y $36.625.123. C-14570-2023 Ejecutivo, folio 4 del 22/12/2023 con folio 1 del 18/12/2023 por $11.182.577 comparado, 1.471,3168 UF y $53.070.220. C-4292-2020 y C-1962-2026 TRIBUNAL_NO_ENCONTRADO. C-10441-2018 Ordinario Mayor Cuantía etapa 10 Terminada, sin documento.
+
+Sus tiempos. Entrada al PJUD 14:18:40 a 14:19:06 (sin aviso semanal, Consulta causas al primer clic, ANCHO 1568). C-1132 de 14:19:31 a 14:20:09 (búsqueda 1,5 s, detalle 1,5 s). Pausa sin explicación de 14:20:09 a 14:24:47. C-14570 de 14:24:47 a 14:25:41 (búsqueda 2,5 s, detalle 2,0 s, apremio 2,0 s, salida del script truncada). C-4292 14:26:06, Corte Antofagasta value 15, TRIBUNAL_NO_ENCONTRADO. C-1962 14:26:36, TRIBUNAL_NO_ENCONTRADO. C-10441 de 14:27:01 a 14:27:19. Excel 14:27:31. Total de punta a punta cerca de 9 minutos, unos 4 min 30 s efectivos.
+
+Salida de excel_deuda.py. Excel del 26, 13 causas, 4 llenas, 9 sin revisar, código 0. Excel del 25, 10 causas, 1 llena, 9 sin revisar, código 0. Sin ATENCIÓN. Columnas en K, L y M, entradas sin cambios (md5 igual).
+
+Opciones de tribunal de la C.A. de Antofagasta que vio. Juzgado de Letras Tocopilla, Juzgado de Letras y Gar. de María Elena, 1º, 2º y 3º Juzgado de Letras de Calama, Juzgado de Letras y Gar. de Taltal, 1º, 2º y 3º Juzgado de Letras Civil de Antofagasta, 4 ° Juzgado de Letras Civil de Antofagasta, Juzgado de Letras y Garantía Mejillones.
+
+Sus 16 problemas, en sus palabras resumidas. 1) Antofagasta se pierde por el nombre. 2) Las instrucciones se contradicen sobre las causas sin revisar. 3) Salida truncada en C-14570. 4) Coordenadas de comparar pueden quedar viejas. 5) tabs_context sin createIfEmpty falla. 6) Se pierde el grupo al cerrar el PDF dentro de browser_batch. 7) Hay que pegar el script entero por causa. 8) El techo del control de UF está al borde. 9) Ordinario con cuaderno de cumplimiento, duda de criterio. 10) No dice de dónde sacar la hora. 11) excel_deuda.py reajusta toda la hoja. 12) Cita una bitácora que la tarea no tiene. 13) No dice qué hacer con Aprueba bases. 14) La prueba no fue del todo fría. 15) Pausa de 4 min 38 s sin causa clara. 16) Datos nuevos, marco de captura cambió de 1568x783 a 1568x749, C.A. de Antofagasta value 15, values 267, 273 y 280.
+
+Lo que puso sin confirmación. Incluyó en resultados.json las 2 de Antofagasta con montos null. Agregó al modelo 2 la fecha del folio 1. Horas de PDF aproximadas. Escribió registro_pjud_2026-11-27.md en la carpeta de salida.
+
+## 18c. La pausa de 4 min 38 s de la prueba en frío (27 de Noviembre, 14.47)
+
+Diego no vio nada en pantalla a las 14.20 porque no estaba mirando. En ese rato navegó en Chrome viendo otras páginas y fue a la cocina (dicho por Diego). Supuesto (confianza 60%). Si navegó en la misma ventana de Chrome, la pestaña del PJUD dejó de ser la visible y la extensión pudo quedar esperando, como cuando la ventana estaba minimizada el 25 de Noviembre (sección 6). Si esto es así, durante la revisión nadie debe usar esa ventana de Chrome. Queda por confirmar en V2.
+
+## 19. V2a, primera tarea programada de verdad con el PC prendido (27 de Noviembre, 15.31 a 15.48, verificado)
+
+Tarea de una sola vez creada a las 15.18 para las 15.31 (la primera, para las 15.01, no se creó porque la tarjeta de aprobación se aprobó después de esa hora). Atada al PC de Diego, con aprobación automática y aviso al celular. Diego imitó al abogado. No vio el aviso a las 15.31 (estaba en su pieza), abrió la tarea después, copió su mensaje a este chat y escribió "sigue" en la conversación de la tarea.
+
+Lo verificado en su reporte (Exploracion_PJUD/v2a_27nov/REPORTE_V2A.md, resultados.json y salida_excel_deuda.txt).
+1. Parte A sola, sin el PC. Partió a las 15:31:49 y a las 15:32:09 tenía el correo de las 5:06, el adjunto (md5 39bc45aade8796d8f5fd21df2145e168) y la lista de 3 causas, igual que el correo. Tenía Gmail, Claude in Chrome y las herramientas del PC (las de consola diferidas).
+2. Parte B con el PC. "sigue" a las 15:43:45. Primer clic a Consulta causas entró a la primera. Las 3 causas de 15:45:06 a 15:46:52, unos 35 segundos por causa. 0 CAPTCHA. Acumulado 25 causas distintas sin CAPTCHA (estas 3 ya estaban revisadas en la tanda 2).
+3. Montos iguales a la tanda 2 en las 3 causas (C-6743-2024 2.632,9715 UF y $97.609.651, C-8207-2023 2.700,5334 UF y $97.185.851, C-4260-2024 2.527,1924 UF y $94.387.274).
+4. excel_deuda.py dijo "Tabla principal 3 causas. Llenas 3. Sin revisar 0." Salida "Reporte 27 de noviembre del 2026 (V2a con Deuda).xlsx" en INFORMES_REPORTES, sin pisar nada.
+5. Pidió una vez acceso a D:\Mercurio, porque la tarea se creó sin carpetas conectadas. Diego lo aprobó.
+6. Repitió dos veces su mensaje final (detalle menor de la tarea).
+
+Decisiones de Diego (27 de Noviembre, 16.09). Si la fecha del texto del mandamiento difiere de la firma o del PJUD, va la del texto y la firma aparte. La etapa del PJUD no se menciona en la observación. La observación de C-4260-2024 en la copia V2a quedó con la regla anterior (fecha del PJUD y etapa Terminada), se deja como la produjo la tarea.
+
+### Evaluación de los 10 puntos de la tarea
+
+| # | Punto | Peso | Decisión |
+|---|---|---|---|
+| 1 | Qué fecha usar si el texto y el PJUD difieren | Medio | Resuelto por Diego, regla en 4e y modelo 7 |
+| 2 | Etapa Terminada | Medio | Resuelto por Diego, no se menciona |
+| 3 | Mensaje 5 en una prueba sin abogado | Ninguno | Sin cambio |
+| 4 | No dice dónde corre excel_deuda.py ni cómo llega el adjunto al PC | Alto, en el PC del abogado pasaría igual | Aceptado. Paso 5.2 explica copiar adjunto y JSON al PC y correr en la consola. Disponible 3 exige crear la tarea con las carpetas conectadas |
+| 5 | navigate usó la pestaña de tabs_context | Ninguno | Confirma la corrección de 3.1, sin cambio |
+| 6 | El PDF seguía cargando al pedir tabs_context | Bajo | Aceptado, 4c.4 dice esperar y repetir |
+| 7 | Falta la hora al cerrar cada PDF | Bajo | Aceptado, 4c.2 y 4c.7 anotan hora |
+| 8 | Nombre del registro en la prueba | Ninguno | Propio de la prueba, sin cambio |
+| 9 | Falta modelo para UF y pesos sin rectificación | Bajo | Aceptado, modelo 6 |
+| 10 | La causa 4260 era un ejemplo de las instrucciones | Válido | Límite conocido, V2b usa causas nuevas |
+
+Instrucciones en versión 3. Siguiente, V2b el sábado 28 de Noviembre a las 6.37 con el PC apagado, causas nuevas y la tarea creada con D:\Mercurio conectada.
+
+## 20. V2b, la tarea con el PC apagado no corrió sola (28 de Noviembre)
+
+Lo verificado en la lista de tareas programadas. La tarea "PJUD V2b PC apagado (28 nov)", atada al PC de Diego y con D:\Mercurio conectada, tenía hora 6.37 (09:37 UTC). Su única ejecución registrada es la de las 11:27:04 (14:27:04 UTC), cuando Diego prendió el PC y presionó "ejecutar tarea manualmente". A las 6.37 no quedó ningún intento ni error. V2a (27 de Noviembre, PC prendido) sí partió sola a su hora.
+Supuesto (confianza 80%). Una tarea atada al PC no corre si el PC no está conectado a su hora, y no deja registro.
+
+Parte A de V2b (dicho por la tarea). Empezó 11:27:12 y terminó 11:27:38 (26 segundos). Correo de las 5:06 con 7 causas, todas de la Corte de Santiago (4764-2026 9°, 5949-2025 10°, 17893-2025 13°, 7704-2022 14°, 15288-2025 20°, 1097-2024 23°, 35374-2019 29°). Usó el mensaje al abogado tal como estaba escrito y además lo mandó como aviso al celular. Las herramientas del PC aparecieron a los pocos segundos porque el PC ya estaba prendido.
+
+Decisión de Diego (28 de Noviembre, 11.52). No hace falta que la tarea tome el informe antes. El abogado prende el PC, entra a la app de escritorio de Claude, va a tareas programadas y ejecuta la tarea a mano cada día. Leer el correo toma menos de medio minuto.
+
+Decisión de Diego (28 de Noviembre). La tarea definitiva, ejecutada a mano por el abogado con el PC ya prendido, sigue de corrido sin la pausa del "sigue". Al partir avisa que no se use esa ventana de Chrome y hace todo hasta dejar el Excel con Deuda.
+
+## 21. Retomada del 1 de Diciembre y tarea definitiva
+
+Lo verificado al retomar (1 de Diciembre, 10.55). La parte B de V2b nunca se hizo. La carpeta v2b_28nov está vacía y no hay Excel "(V2b con Deuda)". Las 7 causas del 28 de Noviembre quedan sin revisar. main sigue en ac8ec25 y la bitácora, instrucciones, prueba_fria_27nov y v2a_27nov siguen sin commit.
+
+Instrucciones en versión 4. Nueva sección "Cómo se usa cada día" con las decisiones del 28 de Noviembre (el abogado ejecuta la tarea a mano, sin horario, de corrido, con el mensaje 5 al empezar). En la etapa de prueba el registro del día lleva una sección "Dónde las instrucciones no alcanzaron".
+
+Tarea definitiva creada el 1 de Diciembre a las 11.10, "Deuda del PJUD para el informe del día". Sin horario (solo se ejecuta a mano), atada al PC de Diego, con D:\Mercurio conectada desde el inicio, aprobación automática y aviso al celular. Lee INSTRUCCIONES_PJUD.md y lo sigue de corrido del paso 1 al 6. Copia "(con Deuda)" en INFORMES_REPORTES sin pisar nada, registro en Exploracion_PJUD, sin entrega ni correos. Su primera ejecución a mano con el correo del día es V2c, que reemplaza la parte B de V2b como segunda prueba en frío con causas nuevas.
+
+
+## 22. V2c, primera corrida de la tarea definitiva (1 de Diciembre de 2026)
+
+Diego ejecutó a mano "Deuda del PJUD para el informe del día" a las 11:15, con Chrome a la vista. Terminó a las 11:18, cerca de 2 minutos y medio.
+- Correo del día con 1 causa, C-4438-2025 del 5° Juzgado Civil de Santiago, Ejecutivo Obligación de Dar. N calza con la tabla.
+- Sin CAPTCHA ni bloqueo. Consulta causas funcionó al primer clic. Tribunal exacto.
+- Mandamiento folio 1 del Apremio, 07/04/2025, 1 mandamiento y 0 rectificaciones.
+- Resultado Deuda UF 1.007,2768, Deuda CLP vacía, observación que explica que la cifra en pesos viene incompleta en el documento.
+- Excel en INFORMES_REPORTES "Reporte 1 de diciembre del 2026 (con Deuda).xlsx". Revisado por Claude con openpyxl, columnas y formatos correctos, alto de fila 70,5 con ajuste de texto.
+- Copias de la corrida en Exploracion_PJUD\v3_01dic\ (el nombre lo puso la instancia, corresponde a V2c, no al piloto V3).
+- Registro de la instancia en Exploracion_PJUD\registro_pjud_2026-12-01.md, con 6 puntos en "Dónde las instrucciones no alcanzaron".
+
+Verificación de Claude en el PJUD el mismo día (11:22 a 11:25), a pedido de Diego.
+- El mandamiento dice textualmente "la cantidad de 1.007,2768 U.F., en su equivalente en pesos al día 25 de marzo de 2025, a la suma de $39.146.87., más intereses y costas" (verificado con captura ampliada). La cifra en UF está bien escrita y la de pesos no.
+- No hay corrección posterior (verificado). Apremio con 23 filas, folios 1 a 24, sin "Rectifica mandamiento" ni otra resolución que corrija el monto. Principal con 9 filas, de "Ingreso demanda" a "Notificación de demanda", tampoco.
+- Dato al margen. El Apremio tiene "Presenta bases corregidas" (folios 18 y 23) aunque es un juicio ejecutivo. Hoy la regla del ejecutivo no mira bases.
+- Queda pendiente que Diego fije la regla para cuando el error viene en el propio documento.
+
+### 22b. Decisión de Diego y versión 5 de las instrucciones (1 de Diciembre de 2026, 11.30)
+
+Diego confirmó la regla recomendada para una cifra mal escrita en el propio documento. Se anota la cifra que está bien escrita, la mala queda vacía y la observación la cita tal cual y pide revisar el documento. Nunca se completa ni se corrige. Antes se busca una resolución posterior que la corrija.
+
+Peso de los 6 puntos del registro de la instancia.
+1. Cifra mal escrita. Real, era una decisión de Diego. Entra como regla en 4d y modelo 8 en 4e.
+2. Forma "la cantidad de X U.F., en su equivalente en pesos al día..., a la suma de $Y" ausente de la tabla 4d. Real y menor. Se agregó la fila.
+3. Ubicación del botón del aviso y de Consulta causas. Menor, funcionó al primer clic. Se agregó una descripción sin coordenadas fijas.
+4. Canal del mensaje 5. Real. Se fijó SendUserMessage en la conversación de la tarea, nunca por correo.
+5. Carpeta de las copias de cada día. Real, la instancia inventó "v3_01dic" y el nombre confunde con el piloto V3. Se fijó {{CARPETA_REGISTROS}}/corridas/AAAA-MM-DD, con "_2" si hay una segunda corrida el mismo día. La carpeta v3_01dic queda como está.
+6. Reloj de la hora de inicio. Menor. Se aclaró que inicio y fin de la tarea pueden salir del reloj de la sesión y el registro dice de cuál.
+
+Instrucciones en versión 5. Cambios verificados con diff contra la versión 4 (12 líneas nuevas o cambiadas, nada más).
