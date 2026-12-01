@@ -1,0 +1,10 @@
+[
+ {"rol": "1132", "anio": "2026", "tribunal": "9° Juzgado Civil de Santiago", "deuda_uf": 894.5450, "deuda_clp": 36625123,
+  "observacion": "Ley de Bancos. Liquidación del crédito hecha el 16 de septiembre del 2026, citada en las bases de remate del 7 de noviembre del 2026 (folio 24). Los pesos son a esa fecha. Aparte hay $650.000 de costas."},
+ {"rol": "14570", "anio": "2023", "tribunal": "15° Juzgado Civil de Santiago", "deuda_uf": 1471.3168, "deuda_clp": 53070220,
+  "observacion": "Mandamiento corregido del 22 de diciembre del 2023 (folio 4, cuaderno de apremio). El primero (folio 1, del 18 de diciembre del 2023) decía $11.182.577 y el tribunal lo rectificó. Los pesos son al 18 de agosto del 2023, más intereses y costas."},
+ {"rol": "4292", "anio": "2020", "tribunal": "1° Juzgado de Letras de Antofagasta", "deuda_uf": null, "deuda_clp": null,
+  "observacion": "No se encontró el tribunal en el PJUD"},
+ {"rol": "1962", "anio": "2026", "tribunal": "2° Juzgado Civil de Antofagasta", "deuda_uf": null, "deuda_clp": null,
+  "observacion": "No se encontró el tribunal en el PJUD"}
+]

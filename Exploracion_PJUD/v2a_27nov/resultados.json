@@ -1,0 +1,26 @@
+[
+ {
+  "rol": "6743",
+  "anio": "2024",
+  "tribunal": "6° Juzgado Civil de Santiago",
+  "deuda_uf": 2632.9715,
+  "deuda_clp": 97609651,
+  "observacion": "Mandamiento del 13 de mayo del 2024 (folio 1, cuaderno de apremio). Los pesos son al 28 de marzo del 2024, más intereses y costas."
+ },
+ {
+  "rol": "8207",
+  "anio": "2023",
+  "tribunal": "20° Juzgado Civil de Santiago",
+  "deuda_uf": 2700.5334,
+  "deuda_clp": 97185851,
+  "observacion": "Mandamiento del 2 de junio del 2023 (folio 1, cuaderno de apremio). Los pesos son al 18 de mayo del 2023, más intereses y costas."
+ },
+ {
+  "rol": "4260",
+  "anio": "2024",
+  "tribunal": "2° Juzgado de Letras de San Bernardo",
+  "deuda_uf": 2527.1924,
+  "deuda_clp": 94387274,
+  "observacion": "Mandamiento del 29 de enero del 2025 (folio 1, cuaderno de apremio). El texto del mandamiento lleva fecha 3 de enero del 2025. Los pesos son al 16 de mayo del 2024, más intereses, reajustes y costas. En el Poder Judicial la causa figura en la etapa Terminada."
+ }
+]
