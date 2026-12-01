@@ -185,6 +185,14 @@ revisar("Sin memoria de tasaciones no se tasa", c15["tas_uf"] == T.T_FALLA and a
 os.environ.pop("TASACION_APAGADA")
 
 # --- Texto del correo de Diego ---------------------------------------------------------------------------------------
+revisar("Plan de Diciembre, 0,0348 UF por tasación y 100 en la base", T.COSTO_UF == 0.0348 and T.BASE_PLAN == 100)
+lin = T.texto_correo({"fecha": "2026-12-02", "pagadas_hoy": 6, "mes_total": 103, "uf_usada": 41399.0})
+revisar("Correo con el plan de Diciembre", lin == ["Hoy se hicieron 6 tasaciones. En diciembre van 103. Las primeras 100 del mes "
+        "entran en la base del plan y hoy 3 se cobran aparte. Costo de hoy 3 × 0,0348 = 0,10 UF más IVA, unos $5.100.",
+        "En diciembre se cobran aparte 3 tasaciones, 0,10 UF más IVA, unos $5.100."], str(lin))
+# Las revisiones de abajo se escribieron con el plan de Noviembre (27 en la base, 0,0371 UF) y se conservan así.
+_plan = (T.COSTO_UF, T.BASE_PLAN)
+T.COSTO_UF, T.BASE_PLAN = 0.0371, 27
 lin = T.texto_correo({"fecha": "2026-11-25", "pagadas_hoy": 6, "mes_total": 30, "uf_usada": 41399.0})
 revisar("Correo con cobro aparte", lin[0] == "Hoy se hicieron 6 tasaciones. En noviembre van 30. Las primeras 27 del mes "
         "entran en la base del plan y hoy 3 se cobran aparte. Costo de hoy 3 × 0,0371 = 0,11 UF más IVA, unos $5.500.", lin[0])
@@ -192,11 +200,12 @@ revisar("Correo con el total aparte del mes", lin[1] == "En noviembre se cobran 
 lin = T.texto_correo({"fecha": "2026-11-25", "pagadas_hoy": 6, "mes_total": 10, "uf_usada": 41399.0})
 revisar("Correo dentro de la base del plan", lin == ["Hoy se hicieron 6 tasaciones. En noviembre van 10. Todas las de hoy entran "
                                                      "en la base de 27 del plan, así que hoy no hay cobro aparte."], str(lin))
+T.COSTO_UF, T.BASE_PLAN = _plan
 
-_costo = T.COSTO_UF
-T.COSTO_UF = 0.035
+_costo = (T.COSTO_UF, T.BASE_PLAN)
+T.COSTO_UF, T.BASE_PLAN = 0.035, 27
 lin = T.texto_correo({"fecha": "2026-12-05", "pagadas_hoy": 2, "mes_total": 28, "uf_usada": 40000.0})
-T.COSTO_UF = _costo
+T.COSTO_UF, T.BASE_PLAN = _costo
 revisar("El precio del correo sale de COSTO_UF y no está escrito a mano", "Costo de hoy 1 × 0,035 = 0,04 UF más IVA" in lin[0]
         and "0,0371" not in " ".join(lin), str(lin))
 revisar("Precio con hasta 4 decimales", [T._precio(x) for x in (0.0371, 0.035, 0.04, 1.0)] == ["0,0371", "0,035", "0,04", "1"])
@@ -266,7 +275,9 @@ try:
     D.E.existe = lambda remoto: (_ for _ in ()).throw(RuntimeError("caída"))
     revisar("Si no se puede bajar, ese intento no tasa", D.bajar_tasaciones() is False)
     D.TAS_RESUMEN.write_text(json.dumps({"fecha": "2026-11-25", "pagadas_hoy": 6, "mes_total": 30, "uf_usada": 41399.0}), encoding="utf-8")
+    T.COSTO_UF, T.BASE_PLAN = 0.0371, 27          # plan de Noviembre, como se escribió esta revisión
     D.correo_tasaciones()
+    T.COSTO_UF, T.BASE_PLAN = _plan
     revisar("Correo de tasaciones solo a Diego, con negrita", len(correos) == 1 and correos[0][0] == ["diego@ejemplo"]
             and "<b>Hoy se hicieron 6 tasaciones." in correos[0][3] and "unos $5.500" in correos[0][2], str(correos[:1]))
     # Historial del ensayo (1 de Diciembre de 2026). Se usa una carpeta temporal para no tocar causas_ojv.xlsx

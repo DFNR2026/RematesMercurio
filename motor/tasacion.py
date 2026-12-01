@@ -2,7 +2,7 @@
 
 Diseño y decisiones de Diego en Exploracion_tasacion/DISENO_VALOR_COMERCIAL.md (secciones 7 y 7b). Resumen.
 - Solo la tabla principal. Por cada causa con UNA casa o departamento de dirección comprobada en la RM, busca la propiedad
-  en inciti (gratis) con la regla fijada el 24 de Noviembre (versión 2) y la tasa (/get_appraisal, 0,0371 UF por respuesta
+  en inciti (gratis) con la regla fijada el 24 de Noviembre (versión 2) y la tasa (/get_appraisal, 0,0348 UF por respuesta
   200). Las Condes, Vitacura y Lo Barnechea no se tasan (decisión del abogado).
 - Cuando no hay valor, un texto corto va en la celda del valor ("Tasación no encontrada", etc.).
 - Memoria tasaciones.csv (en Supabase estado/tasaciones.csv), solo agrega filas. Una tasación de la misma causa o de la misma
@@ -29,8 +29,11 @@ RAIZ = Path(__file__).resolve().parent.parent
 ARCHIVO = RAIZ / "tasaciones.csv"              # memoria local. servidor/diario.py la baja y la sube a Supabase
 RESUMEN_HOY = RAIZ / "_tasaciones_hoy.json"    # lo lee servidor/diario.py para el correo de Diego
 BASE = "https://api.inciti.com/api/"
-COSTO_UF = 0.0371                              # por tasación (verificado en Facturación el 24 de Noviembre de 2026)
-BASE_PLAN = 27                                 # tasaciones del mes que Diego cuenta como incluidas en la base del plan
+# Plan de Diciembre de 2026 (tabla de la ejecutiva de inciti, entregada por Diego el 1 de Diciembre de 2026). Wallet de
+# UF 3,5 al mes compartido entre búsquedas e informes, Informe de Valorización UF 0,0348, el excedente al mismo valor.
+# En Noviembre era UF 0,0371 con un wallet de UF 1 (27 valorizaciones).
+COSTO_UF = 0.0348                              # por tasación
+BASE_PLAN = 100                                # tasaciones del mes que Diego cuenta como incluidas (3,5 / 0,0348 = 100,6)
 VIGENCIA_MESES = 6
 TIEMPO_MAX = 15 * 60
 ESPERA_BUSQUEDA = 0.7                          # límite de inciti, 100 consultas por minuto
@@ -560,7 +563,7 @@ def _n(n, singular, plural):
 
 
 def texto_correo(r, uf_valor=None):
-    """Las líneas del correo de Diego. Supone que nadie más usa las 27 valorizaciones de la base del plan."""
+    """Las líneas del correo de Diego. Supone que nadie más usa las valorizaciones de la base del plan (BASE_PLAN)."""
     hoy = r.get("pagadas_hoy", 0)
     mes_total = r.get("mes_total", hoy)
     antes = max(mes_total - hoy, 0)
