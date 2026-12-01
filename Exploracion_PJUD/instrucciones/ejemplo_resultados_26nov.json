@@ -1,0 +1,90 @@
+[
+ {
+  "rol": "9050",
+  "anio": "2023",
+  "tribunal": "4° Juzgado Civil de Santiago",
+  "deuda_uf": null,
+  "deuda_clp": 21118543,
+  "observacion": "Mandamiento del 14 de julio del 2023 (folio 1, cuaderno de apremio). El monto viene solo en pesos, más intereses y costas."
+ },
+ {
+  "rol": "765",
+  "anio": "2026",
+  "tribunal": "8° Juzgado Civil de Santiago",
+  "deuda_uf": 1810.0666,
+  "deuda_clp": null,
+  "observacion": "Mandamiento del 9 de marzo del 2026 (folio 1, cuaderno de apremio). El monto viene solo en UF, más intereses y costas. Aunque el demandante es un banco, es juicio ejecutivo y no Ley de Bancos."
+ },
+ {
+  "rol": "6679",
+  "anio": "2024",
+  "tribunal": "8° Juzgado Civil de Santiago",
+  "deuda_uf": null,
+  "deuda_clp": 49109773,
+  "observacion": "Mandamiento del 22 de abril del 2024 (folio 1, cuaderno de apremio). El monto viene solo en pesos, más intereses y costas."
+ },
+ {
+  "rol": "1132",
+  "anio": "2026",
+  "tribunal": "9° Juzgado Civil de Santiago",
+  "deuda_uf": 894.545,
+  "deuda_clp": 36625123,
+  "observacion": "Ley de Bancos. Liquidación del crédito hecha el 16 de septiembre del 2026, citada en las bases de remate del 7 de noviembre del 2026 (folio 24). Los pesos son a esa fecha. Aparte hay $650.000 de costas."
+ },
+ {
+  "rol": "14570",
+  "anio": "2023",
+  "tribunal": "15° Juzgado Civil de Santiago",
+  "deuda_uf": 1471.3168,
+  "deuda_clp": 53070220,
+  "observacion": "Mandamiento corregido del 22 de diciembre del 2023 (folio 4, cuaderno de apremio). El primero (folio 1) decía $11.182.577 y el tribunal lo rectificó. Los pesos son al 18 de agosto del 2023, más intereses y costas."
+ },
+ {
+  "rol": "20293",
+  "anio": "2024",
+  "tribunal": "17° Juzgado Civil de Santiago",
+  "deuda_uf": 1991.5724,
+  "deuda_clp": 75615523,
+  "observacion": "Mandamiento rectificado del 16 de diciembre del 2024 (folio 4, cuaderno de apremio), con el mismo monto que el del 28 de noviembre del 2024. Los pesos son al 28 de octubre del 2024, más intereses y costas."
+ },
+ {
+  "rol": "20020",
+  "anio": "2023",
+  "tribunal": "17° Juzgado Civil de Santiago",
+  "deuda_uf": 1399.4733,
+  "deuda_clp": 51163358,
+  "observacion": "Juicio de desposeimiento. Mandamiento del 21 de marzo del 2024 (folio 3, cuaderno de apremio), que corrige al del 18 de marzo con el mismo monto. Los pesos son al 29 de noviembre del 2023, más intereses y costas."
+ },
+ {
+  "rol": "10770",
+  "anio": "2024",
+  "tribunal": "18° Juzgado Civil de Santiago",
+  "deuda_uf": 1614.7295,
+  "deuda_clp": 60024081,
+  "observacion": "Juicio de desposeimiento. Mandamiento del 11 de junio del 2025 (folio 7, cuaderno de apremio), que corrige al del 29 de abril con el mismo monto. Los pesos son al 12 de abril del 2024, más intereses y costas."
+ },
+ {
+  "rol": "3719",
+  "anio": "2021",
+  "tribunal": "19° Juzgado Civil de Santiago",
+  "deuda_uf": null,
+  "deuda_clp": 11778790,
+  "observacion": "Mandamiento del 26 de abril del 2021 (folio 1, cuaderno de apremio). El monto viene solo en pesos, más intereses y costas."
+ },
+ {
+  "rol": "12810",
+  "anio": "2022",
+  "tribunal": "22° Juzgado Civil de Santiago",
+  "deuda_uf": 1985.0457,
+  "deuda_clp": 65809585,
+  "observacion": "Mandamiento del 5 de julio del 2023 (folio 1, cuaderno de apremio). Los pesos son al 5 de julio del 2022, más intereses y costas."
+ },
+ {
+  "rol": "1176",
+  "anio": "2019",
+  "tribunal": "2° Juzgado de Letras de Buin",
+  "deuda_uf": null,
+  "deuda_clp": 7496279,
+  "observacion": "Mandamiento del 4 de julio del 2019 (folio 1, cuaderno de apremio). El monto viene solo en pesos, más intereses y costas. Revisada el 27 de noviembre del 2026 (tanda 2)."
+ }
+]

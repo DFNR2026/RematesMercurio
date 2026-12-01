@@ -1,0 +1,199 @@
+---
+name: pjud-deuda-mercurio
+description: Completar la Deuda de cada causa del informe diario del robot Mercurio consultando la Oficina Judicial Virtual del PJUD en el Chrome del PC prendido. Úsala en la tarea programada de cada mañana o cuando pidan "completar la deuda" o "revisar el PJUD" del informe del día.
+---
+
+# Deuda del PJUD para el informe del Mercurio
+
+Versión 5 del 1 de Diciembre de 2026. Armada con las pruebas V1 y tanda 2 (20 causas seguidas sin CAPTCHA), corregida después de una prueba en frío hecha por otra instancia de Claude sobre 5 causas y después de la primera corrida de la tarea definitiva (V2c, 1 de Diciembre). Si algo de lo que ves en la página no calza con este documento, te detienes y avisas a Diego en vez de adivinar.
+
+## Para qué sirve
+
+El robot Mercurio corre cada madrugada en GitHub Actions y manda por correo un Excel con los remates del día (con los datos de inciti cuando esa parte esté activa). Este procedimiento toma ese Excel, busca cada causa de la tabla principal en la Oficina Judicial Virtual (OJV) del PJUD y agrega tres columnas a una copia, Deuda UF, Deuda CLP y Observación deuda. El robot no se toca. El PJUD bloquea a los servidores (filtro F5, verificado una vez desde GitHub), por eso esta parte se hace en el Chrome real de un PC prendido.
+
+## Cómo se usa cada día (decisión de Diego del 28 de Noviembre de 2026)
+
+1. El robot manda el informe por correo cerca de las 5 de la mañana.
+2. El abogado prende su PC, abre la app de escritorio de Claude, entra a tareas programadas y ejecuta a mano la tarea de la Deuda del PJUD. La tarea no tiene horario, porque una tarea atada al PC no corre si el PC está apagado a su hora (verificado el 28 de Noviembre).
+3. La tarea va de corrido, sin pausas ni preguntas, desde el paso 1 hasta el paso 6. Solo se detiene si aparece un CAPTCHA, un bloqueo del PJUD o falta algo de la lista de abajo.
+4. Al empezar avisa con el mensaje 5 de "Mensajes al abogado", para que nadie use esa ventana de Chrome.
+
+## Datos que se completan al instalar
+
+Estos valores cambian según el PC y la cuenta. Diego los entrega cuando arme el PC del abogado.
+
+| Dato | Valor en el PC de Diego (pruebas) | Valor en el PC del abogado |
+|---|---|---|
+| Asunto del correo del robot | Remates El Mercurio | {{ASUNTO_CORREO}} |
+| Carpeta donde queda la copia con Deuda | D:\Mercurio\INFORMES_REPORTES | {{CARPETA_SALIDA}} |
+| Carpeta de los registros de tiempo | D:\Mercurio\Exploracion_PJUD | {{CARPETA_REGISTROS}} |
+| Dónde se entrega al abogado | Por decidir después de V3 | {{ENTREGA}} |
+| Carpeta de estos archivos (instrucciones y scripts) | D:\Mercurio\Exploracion_PJUD\instrucciones | {{CARPETA_INSTRUCCIONES}} |
+
+## Lo que tiene que estar disponible
+
+1. El conector de Gmail conectado a la cuenta que recibe el informe del robot.
+2. Claude in Chrome funcionando en el PC prendido, con la ventana de Chrome visible y sin minimizar (minimizada, la extensión no saca capturas, verificado). Mientras dura la revisión nadie debe usar esa ventana de Chrome. En la prueba en frío Diego navegó en la misma ventana y el trabajo quedó detenido 4 minutos y medio (supuesto, n=1). Al empezar se avisa con el mensaje 5 de "Mensajes al abogado".
+3. La conexión al PC (app de escritorio de Claude abierta) para dejar la copia en la carpeta de salida. La tarea programada tiene que crearse con {{CARPETA_INSTRUCCIONES}} y {{CARPETA_SALIDA}} ya conectadas (o una carpeta que las contenga). Sin eso, la consola del PC responde "No folders are connected" y hay que pedir permiso a mitad de la revisión (pasó en V2a).
+4. Los dos scripts de esta carpeta, pjud_pagina.js (va dentro de la página del PJUD) y excel_deuda.py (arma la copia del Excel).
+
+Si falta cualquiera de los tres primeros, se detiene y se avisa en palabras simples qué falta (ver "Mensajes al abogado").
+
+## Reglas que nunca se rompen
+
+1. Todo en el Chrome real, a paso de persona. Nada de navegadores automatizados propios (Playwright, Selenium, Chromium), nada de ocultar la automatización.
+2. Si aparece un CAPTCHA ("no soy un robot") o la página "La URL solicitada ha sido rechazada" / "The requested URL was rejected", se detiene todo y se avisa. Nunca se resuelve un CAPTCHA por medios automáticos y nunca se reintenta después de un bloqueo. El CAPTCHA lo resuelve una persona y después dice "sigue".
+3. No se abre la pestaña Litigantes del detalle (trae RUT).
+4. No se descargan PDF al disco. Se leen en pantalla.
+5. No se anotan RUT, nombres ni domicilios de demandados, teléfonos ni correos que salgan en los documentos.
+6. El Excel original no se modifica. Siempre se trabaja sobre una copia.
+7. No se manda ningún correo sin la aprobación de una persona en ese momento. Como mucho se deja un borrador.
+8. No se inventa un monto. Si no se pudo leer o comprobar, la celda queda vacía y la observación dice por qué.
+
+## Paso 1. Traer el Excel del día desde Gmail
+
+1. Buscar con search_threads la consulta `subject:"{{ASUNTO_CORREO}}" has:attachment after:AAAA/MM/DD before:AAAA/MM/DD+1` (hoy y mañana).
+2. Abrir el hilo con get_thread, leer el texto ("Trae N causa(s) nueva(s)") y anotar N.
+3. Bajar el adjunto .xlsx con download_gmail_attachment.
+4. Si no hay correo de hoy, detenerse y avisar que el informe no llegó (el problema es del robot o del diario, no del PJUD).
+5. Si N es 0, no hay nada que revisar. Se avisa y se termina.
+
+## Paso 2. Armar la lista de causas
+
+En la hoja Remates, la tabla principal empieza en la fila 2 y termina en la primera fila sin ROL numérico. Las columnas se buscan por el nombre del encabezado de la fila 1 (ROL, Año, Corte, Tribunal), nunca por su letra, porque cuando entre inciti el Excel tendrá más columnas. Las demás tablas de la hoja (avisos sin rol, ya informadas, excluidas, descartadas) no se revisan.
+
+Se anota la cantidad de causas y se compara con N del correo. Si no calzan, se avisa y se sigue con la tabla.
+
+## Paso 3. Entrar al PJUD (una sola vez)
+
+1. tabs_context_mcp con createIfEmpty true. Eso ya crea una pestaña en el grupo de Claude, y se usa esa (no se crea otra con tabs_create_mcp).
+2. Navegar a https://oficinajudicialvirtual.pjud.cl/home/index.php y esperar unos 3 segundos.
+3. Si aparece el aviso semanal, cerrarlo con "Cerrar". Es un recuadro al centro de la portada y el botón "Cerrar" está abajo a la derecha del recuadro. Se ubica con una captura (a escala 0,5 basta).
+4. Clic en "Consulta causas", que es el botón de la fila de arriba en el lado derecho de la portada (entra como Invitado a indexN.php). Esperar 3 segundos y comprobar con javascript_tool que `location.pathname` sea /indexN.php. Si sigue en la portada, repetir el clic (el primer clic no entró en 2 de 3 sesiones porque la portada seguía cargando).
+5. Sacar una captura para conocer el ancho del marco de coordenadas (por ejemplo 1568). Ese número es el ANCHO para los clics.
+6. Solo cuando la página ya es /indexN.php, leer pjud_pagina.js completo y ejecutarlo una vez con javascript_tool. Tiene que devolver "cargado". Deja en la página las funciones window.pjudCausa y window.pjudClic. Si se carga en la portada, se pierde al cambiar de página.
+
+No se vuelve a la portada entre causas (regla fija del 27 de Noviembre). Solo se vuelve si pasaron más de 30 minutos, si un PDF abre en blanco o si el formulario no responde. Si se vuelve a la portada, hay que cargar de nuevo pjud_pagina.js (paso 3.6), porque la página olvida las funciones.
+
+## Paso 4. Por cada causa
+
+### 4a. Buscar la causa
+
+1. Revisar que las funciones sigan cargadas con `typeof window.pjudCausa`. Si no dice "function", repetir el paso 3.6.
+2. Ejecutar con javascript_tool `await window.pjudCausa({CORTE: '...', TRIB: '...', ROL: '...', ERA: '...'})` con la Corte, el tribunal, el rol y el año tal como vienen en el Excel. Devuelve un JSON.
+
+Qué hacer según el campo estado.
+
+| estado | Qué hacer |
+|---|---|
+| ok | Seguir con 4b. Si tribunal_aproximado es true, el Excel y el PJUD nombran distinto al tribunal y se usó el único candidato con el mismo número y la misma ciudad. Se sigue normal y la observación lo menciona |
+| CAPTCHA_O_BLOQUEO_... | Detener todo y avisar (regla 2) |
+| SIN_FORMULARIO | Volver a la portada (paso 3) y repetir una vez |
+| CORTE_NO_ENCONTRADA o TRIBUNAL_NO_ENCONTRADO | Sin monto. Observación "No se encontró este tribunal en la página del Poder Judicial. Hay que revisarla a mano en la Oficina Judicial Virtual." Anotar en el registro las opciones que trae el JSON |
+| SIN_RESULTADO | Sin monto. Observación "La página del Poder Judicial no muestra esta causa con este rol, año y tribunal. Hay que revisarla a mano." |
+| DETALLE_NO_CARGO | Repetir una vez. Si vuelve a fallar, sin monto, observación "El detalle de la causa no cargó en la página del Poder Judicial." |
+| SIN_CUADERNO_APREMIO o SIN_MANDAMIENTO | Sacar captura del detalle. Sin monto, observación con lo que se ve |
+| SIN_LIQUIDACION_NI_BASES | Ley de Bancos sin documento con monto todavía. Sin monto, observación que lo diga |
+
+Si la salida sale bloqueada por el filtro de la extensión ("BLOCKED") o cortada ("[TRUNCATED]"), la página igual avanzó. Lo importante viene al principio del JSON (estado, tipo, objetivo y comparar). Si falta, sacar una captura del detalle y leer el folio en pantalla (cada caso pasó 1 vez en 25 causas).
+
+### 4b. Qué documento da el monto
+
+| Procedimiento (campo proc) | Cuaderno | Documento | Qué va a Deuda |
+|---|---|---|---|
+| Ejecutivo Obligación de Dar | Apremio | El mandamiento más reciente. Si una resolución "Rectifica mandamiento" tiene fecha posterior, esa resolución (el script ya lo deja en objetivo) | La suma que manda pagar, en la moneda en que viene |
+| Ejecutivo de Desposeimiento | Apremio de desposeimiento | Igual que el ejecutivo | Igual que el ejecutivo |
+| Ley de Bancos | Principal | El escrito más reciente con la liquidación del crédito o bases corregidas. Si no hay, "Propone bases de remate" (el script lo deja en objetivo). La resolución "Aprueba bases" no se abre | La liquidación del crédito. El mínimo de las bases no es deuda salvo que las bases digan que el mínimo es la liquidación |
+| Otro (ordinario, liquidación concursal, partición, arbitral, mínima cuantía) | Ninguno | Ninguno. Pendiente de decisión de Diego si en los ordinarios se mira el cuaderno "Cumplimiento incidental" | Celda vacía. Observación con el procedimiento |
+
+Si hubo rectificación, el JSON trae también comparar (el mandamiento más antiguo). Se abre también para dejar constancia en la observación (regla fija del 27 de Noviembre). En 4 de 20 causas hubo rectificación y en 1 cambió el monto.
+
+Si objetivo no trae el monto (por ejemplo una resolución que solo ordena corregir), se abre el siguiente documento de la lista y se anota en el registro.
+
+### 4c. Abrir y leer el PDF
+
+1. Justo antes de abrir cada PDF, ejecutar `await window.pjudClic('<folio>', '<desc>', <ANCHO>)` con el folio y la descripción que trae objetivo o comparar. Devuelve [x, y]. No reutilizar coordenadas de antes, porque la tabla se mueve.
+2. Anotar la hora con `new Date().toLocaleTimeString('es-CL')` y hacer clic en esas coordenadas. Se abre una pestaña nueva (docuS.php para resoluciones, docuN.php para escritos).
+3. Abrir de a un PDF. Dos clics seguidos abren en la misma pestaña y queda solo el segundo.
+4. Esperar 2 o 3 segundos y pedir tabs_context_mcp, en una llamada sola y no dentro de browser_batch, para conocer la pestaña nueva. Si la pestaña nueva todavía no tiene título ni dirección, el PDF sigue cargando, se espera 2 segundos más y se repite. Después sacar una captura de ella.
+5. Confirmar la cifra con zoom sobre el párrafo del monto. La lectura de texto de la página no sirve para el visor de PDF.
+6. Si el PDF tiene varias páginas, avanzar con scroll (la búsqueda Ctrl+F del visor no se ve en la captura). En Ley de Bancos el monto suele estar en la cláusula del mínimo, en la página 2.
+7. Cerrar la pestaña del PDF con tabs_close_mcp, anotar la hora en la pestaña del PJUD y después pedir tabs_context_mcp en una llamada sola. Al cerrar una pestaña la extensión pierde el grupo, y si el pedido va dentro del mismo browser_batch la acción siguiente falla.
+8. Si el ícono no abrió nada, revisar en una captura que el clic cayó sobre el ícono (pasó 1 vez a 10 píxeles de distancia).
+
+### 4d. Cómo leer el monto
+
+Formas vistas en 21 causas.
+
+| Cómo lo escribe el documento | Deuda UF | Deuda CLP |
+|---|---|---|
+| "la suma de $21.118.543, más intereses y costas" | vacía | 21118543 |
+| "la suma de 1.810,0666 Unidades de Fomento" (solo UF) | 1810.0666 | vacía |
+| "U.F. 1.393,8395 equivalentes al día 05 de junio del 2020 a la suma de $40.026.219" | 1393.8395 | 40026219 |
+| "la cantidad de 1.007,2768 U.F., en su equivalente en pesos al día 25 de marzo de 2025, a la suma de $..." | 1007.2768 | la suma en pesos, si está bien escrita |
+| "$94.387.274 equivalente a 2.527,1924 Unidades de Fomento, calculadas al 16 de mayo del 2024" | 2527.1924 | 94387274 |
+| "UF 1.241,2288 equivalentes ... a $48.897.538, más la cantidad de $1.884.045" | 1241.2288 | 48897538, y la observación avisa los $1.884.045 aparte sin sumarlos |
+| "la suma de $576.841.400 por capital" | vacía | 576841400, y la observación dice que es solo capital |
+| Bases de Ley de Bancos, "mínimo ... U.F. 894,5450 ... fecha en que se practicó la liquidación ... alcanzaba la suma de $36.625.123" | 894.5450 | 36625123 |
+
+Nunca se convierte una moneda en la otra. Si el documento trae las dos, van las dos y la observación dice la fecha de la equivalencia.
+
+Control obligatorio cuando vienen las dos. Pesos dividido por UF tiene que dar el valor de la UF de esa fecha. Si el documento cita el valor de la UF, se compara contra ese valor. Si no lo cita, el resultado tiene que caer entre 30.000 y 45.000 (la UF fue de unos 33.000 en el 2022 y de unos 41.000 a fines del 2026, este rango se revisa cada año). Si no calza, se relee el documento con zoom. Si releído sigue sin calzar, se aplica la regla de la cifra mal escrita.
+
+Cifra mal escrita en el propio documento (regla fijada por Diego el 1 de Diciembre de 2026, caso C-4438-2025). Si una cifra viene mal escrita en el documento (le falta o le sobra un dígito, o no pasa el control de la UF aunque se releyó), se anota solo la cifra que está bien escrita, la mala queda vacía y la observación la cita tal cual entre comillas y pide revisar el documento. Nunca se completa ni se corrige una cifra. Antes se mira en la lista de folios si hay una resolución posterior que la corrija, y si la hay se usa esa (como con "Rectifica mandamiento").
+
+Ojo. El monto del mandamiento es lo que se demandó al inicio del juicio, sin intereses. No es la deuda de hoy. Por eso la observación siempre dice la fecha del documento.
+
+### 4e. La observación
+
+En palabras simples para el abogado, con la fecha con el mes en palabras ("14 de julio del 2023"). Si el tribunal fue aproximado, se agrega al final "El tribunal figura en el Poder Judicial como <nombre del PJUD>." Reglas fijadas por Diego el 27 de Noviembre. La fecha del documento es la que viene escrita en su texto, y si la firma o la tabla del PJUD dicen otra, se menciona aparte ("Mandamiento del 3 de enero del 2025, firmado el 29 de enero"). La etapa que muestra el PJUD ("Terminada" u otra) no se menciona, porque cambia según el cuaderno que se mira. Modelos.
+
+1. "Mandamiento del 14 de julio del 2023 (folio 1, cuaderno de apremio). El monto viene solo en pesos, más intereses y costas."
+2. "Mandamiento corregido del 22 de diciembre del 2023 (folio 4, cuaderno de apremio). El primero (folio 1, del 18 de diciembre del 2023) decía $11.182.577 y el tribunal lo rectificó. Los pesos son al 18 de agosto del 2023, más intereses y costas."
+3. "Ley de Bancos. Liquidación del crédito hecha el 16 de septiembre del 2026, citada en las bases de remate del 7 de noviembre del 2026 (folio 24). Los pesos son a esa fecha. Aparte hay $650.000 de costas."
+4. "Juicio de desposeimiento. Mandamiento del 21 de marzo del 2024 (folio 3, cuaderno de apremio), que corrige al del 18 de marzo con el mismo monto. Los pesos son al 29 de noviembre del 2023, más intereses y costas."
+5. "Juicio ordinario de mayor cuantía. Este tipo de juicio no tiene mandamiento, así que no hay monto."
+6. "Mandamiento del 13 de mayo del 2024 (folio 1, cuaderno de apremio). Los pesos son al 28 de marzo del 2024, más intereses y costas." (UF y pesos, sin rectificación)
+7. "Mandamiento del 3 de enero del 2025, firmado el 29 de enero (folio 1, cuaderno de apremio). Los pesos son al 16 de mayo del 2024, más intereses, reajustes y costas." (fecha del texto distinta de la firma)
+8. "Mandamiento del 7 de abril del 2025 (folio 1, cuaderno de apremio). El monto viene en UF. El documento también trae una cifra en pesos al 25 de marzo del 2025, pero está escrita incompleta ("$39.146.87."), así que no se anotó. Conviene revisarla en el documento. Más intereses y costas." (cifra mal escrita en el documento)
+
+### 4f. Registro de tiempos
+
+Por cada causa se anota en el registro del día (paso 6) la hora de cada paso que devuelve pjudCausa en pasos, la hora en que se pidió cada PDF, el folio abierto, el monto leído y si hubo CAPTCHA o bloqueo. La hora se saca de la página con `new Date().toLocaleTimeString('es-CL')` por javascript_tool, para que todas salgan del mismo reloj. La hora de inicio y de fin de la tarea entera (antes de abrir el PJUD y después de cerrarlo) puede salir del reloj de la sesión, y el registro dice de qué reloj salió cada una. Diego pidió guardar todo, incluidos los tiempos.
+
+## Paso 5. Armar la copia del Excel
+
+1. Escribir resultados.json con un objeto por cada causa que se buscó en el PJUD (rol, anio, tribunal tal como viene en el Excel, deuda_uf, deuda_clp, observacion). Eso incluye las que quedaron sin monto por cualquier estado del paso 4a, con montos null y su observación. Solo quedan fuera las que no se alcanzaron a buscar (por ejemplo por un CAPTCHA), y a esas el script les pone "No revisada.".
+2. Dónde se corre. El adjunto del correo queda en la nube de Claude y el script está en el PC. Se copia el adjunto y resultados.json al PC con device_commit_files, a la carpeta {{CARPETA_REGISTROS}}/corridas/AAAA-MM-DD (la fecha del correo). El adjunto se guarda como "<nombre> (correo).xlsx" y la salida del script como salida_excel_deuda.txt en la misma carpeta. Si la carpeta ya existe (una segunda corrida el mismo día), se agrega "_2" al nombre de la carpeta, y se corre el script en la consola del PC (device_bash) con `python excel_deuda.py --entrada "<copia del Excel del correo>" --resultados resultados.json --salida "{{CARPETA_SALIDA}}/<nombre> (con Deuda).xlsx"`. Antes se comprueba que el archivo de salida no exista, para no pisar nada.
+3. Revisar la salida del script. Si dice ATENCIÓN (un resultado no calzó con ninguna fila), hay un error de rol, año o tribunal y se corrige antes de entregar.
+4. Dejar la copia en {{CARPETA_SALIDA}}.
+
+## Paso 6. Entregar y registrar
+
+1. Entrega al abogado, {{ENTREGA}} (por decidir después de V3).
+2. Guardar el registro del día en {{CARPETA_REGISTROS}} como registro_pjud_AAAA-MM-DD.md, con la tabla por causa (rol, tribunal, procedimiento, documento, monto, CAPTCHA) y los tiempos de 4f. Se agrega, nunca se reescribe un registro anterior. Mientras dure la etapa de prueba (hasta terminar V3), al final del registro se agrega una sección "Dónde las instrucciones no alcanzaron" con cada punto donde hubo que adivinar, y la hora de inicio y de fin de cada paso.
+3. Cerrar todas las pestañas abiertas.
+4. Mensaje final corto. Cuántas causas, cuántas con monto, cuántas sin monto y por qué, si hubo CAPTCHA y cuánto tardó.
+
+## Mensajes al abogado
+
+En palabras simples, sin jerga, diciendo si el problema fue del diario, del programa, del PJUD o de internet, y qué puede hacer mientras tanto. Todos se mandan con SendUserMessage, como mensaje de la conversación de la tarea, que es lo que el abogado tiene a la vista. No se mandan por correo.
+
+1. CAPTCHA. "La página del Poder Judicial pidió comprobar que no es un robot. Por favor resuelva ese cuadro en Chrome y después escriba sigue."
+2. Bloqueo del PJUD. "La página del Poder Judicial no dejó seguir consultando. No es un problema de su computador. Por hoy la deuda queda incompleta. Diego lo revisará."
+3. No llegó el informe. "El informe de remates de hoy no ha llegado al correo. El problema es del programa o del diario, no del Poder Judicial. Mientras tanto puede revisar El Mercurio, sección Clasificados, código 1616."
+4. Chrome cerrado o minimizado. "Para seguir necesito que Chrome esté abierto y a la vista. Por favor ábralo y escriba sigue."
+5. Al empezar la revisión. "Voy a revisar las causas en la página del Poder Judicial. Son unos minutos. Mientras tanto, por favor no use esa ventana de Chrome. Si necesita navegar, abra otra ventana."
+
+## Tiempos de referencia
+
+Tanda 2 (sin recargar la portada), 10 causas en 8 minutos 38 segundos, unos 50 segundos por causa simple. Prueba en frío, 5 causas en unos 4 minutos y medio de trabajo efectivo. La búsqueda del PJUD tarda unos 3 segundos y el detalle unos 2. Cada PDF extra por rectificación suma unos 30 segundos. Un día de 13 causas debería tomar entre 11 y 13 minutos.
+
+## Datos útiles del PJUD (verificados el 25 y 27 de Noviembre de 2026)
+
+1. Competencia Civil es el value 3. C.A. de Santiago 90, C.A. de San Miguel 91, C.A. de Valparaíso 30, C.A. de Antofagasta 15. El script busca la Corte y el tribunal por su nombre.
+2. Juzgados civiles de Santiago, value igual a 258 más el número del juzgado (4º es 262, 22º es 280). San Miguel, 1º Civil de Puente Alto 364, 2º Letras de Buin 378, 2º Letras de San Bernardo 401.
+3. El PJUD escribe los juzgados con º (o volada), a veces con un espacio ("4 ° Juzgado"), y el Excel con ° (grado). El script los iguala.
+4. En Antofagasta el Excel dice "1° Juzgado de Letras de Antofagasta" o "2° Juzgado Civil de Antofagasta" y el PJUD "1º Juzgado de Letras Civil de Antofagasta". El script lo resuelve como tribunal aproximado.
+5. Las claves de los documentos vencen a la hora. Una pestaña quieta 2 horas abre los PDF en blanco.
+6. El navegador de Diego tiene zoom del 90 por ciento. Por eso pjudClic divide las coordenadas por la razón entre el ancho de la página y el de la captura.
