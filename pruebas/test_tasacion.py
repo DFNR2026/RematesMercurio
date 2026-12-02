@@ -229,16 +229,19 @@ M5.REPORTES_DIR = str(tmp)
 ruta = M5.generar_reporte([dict(base)], metricas={"ediciones": ["2026-11-25"]})
 ws = openpyxl.load_workbook(ruta)["Remates"]
 cab = [c.value for c in ws[1]]
-revisar("Sin tasación el Excel tiene las columnas de siempre",
-        cab == ["ROL", "Año", "Corte", "Tribunal", "Demandante", "Demandado", "Dirección", "Comuna", "Fs.", "Observaciones"], str(cab))
+revisar("Sin tasación el Excel tiene las columnas de siempre (sin Fs. y con Tipo Inmu desde el 1 de Diciembre de 2026)",
+        cab == ["ROL", "Año", "Corte", "Tribunal", "Demandante", "Demandado", "Dirección", "Tipo Inmu", "Comuna", "Observaciones"], str(cab))
 con = [dict(base, tas_rol="89-39", tas_uf=7160.45, tas_clp=296432383, tas_link="https://ejemplo/informe.pdf", tas_amarilla=False),
        dict(base, rol="2", tas_uf=T.T_NO_ENCONTRADA, tas_clp=None, tas_link=None, tas_amarilla=False),
        dict(base, rol="3", tas_uf=100.5, tas_clp=4000000, tas_link=None, tas_amarilla=True)]
 ruta = M5.generar_reporte(con, metricas={"ediciones": ["2026-11-26"]})
 ws = openpyxl.load_workbook(ruta)["Remates"]
 cab = [c.value for c in ws[1]]
-revisar("Con tasación van las cuatro columnas entre Fs. y Observaciones",
-        cab[8:] == ["Fs.", "Rol avalúo", "Valor venta UF", "Valor venta $", "Informe", "Observaciones"], str(cab))
+revisar("Con tasación van las cuatro columnas entre Comuna y Observaciones",
+        cab[7:] == ["Tipo Inmu", "Comuna", "Rol avalúo", "Valor UF", "Valor CLP", "Informe", "Observaciones"], str(cab))
+revisar("Valor UF y Valor CLP centrados en horizontal y vertical, también el texto",
+        all(ws.cell(row=i, column=c).alignment.horizontal == "center" and ws.cell(row=i, column=c).alignment.vertical == "center"
+            for i in range(2, 5) for c in (11, 12)))
 revisar("El rol avalúo va como texto", ws.cell(row=2, column=10).value in ("89-39", None, "")
         and any(ws.cell(row=i, column=10).value == "89-39" for i in range(2, 5)))
 revisar("Sin rol la celda queda vacía", sum(1 for i in range(2, 5) if ws.cell(row=i, column=10).value in (None, "")) == 2)

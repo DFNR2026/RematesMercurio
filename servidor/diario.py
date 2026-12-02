@@ -24,7 +24,7 @@ Variables de entorno.
     INTENTO_FINAL   1 fuerza el último intento (corridas a mano). Si no viene, es último desde las 7:00 de Chile.
     SUPABASE_URL, SUPABASE_KEY, GMAIL_USER, GMAIL_APP_PASSWORD, CORREO_ABOGADO, CORREO_DIEGO.
     INCITI_API_KEY  key de inciti. Sin ella no se tasa. TASACION_TOPE tope de tasaciones pagadas por intento
-                    (20 en real, 5 en ensayo si no viene).
+                    (40 en real, 5 en ensayo si no viene).
 """
 from __future__ import annotations
 import html, json, os, re, shutil, subprocess, sys, time, traceback, zipfile

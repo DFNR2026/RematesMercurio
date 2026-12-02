@@ -11,6 +11,7 @@ Output 2: Reporte_YYYY-MM-DD.xlsx con 3 pestañas y formato condicional
 """
 
 import os
+import re
 import datetime
 import logging
 
@@ -124,22 +125,112 @@ _COLUMNAS = [
     ("Tribunal",        "tribunal",           30,  None),
     ("Demandante",      "demandante",         26,  None),
     ("Demandado",       "demandado",          26,  None),
-    ("Dirección",       "direccion",          36,  None),
+    ("Dirección",       "dir_limpia",         30,  None),
+    ("Tipo Inmu",       "tipo_inmu",          30,  None),
     ("Comuna",          "comuna",             16,  None),
-    ("Fs.",             "fojas",               8,  None),
     ("Observaciones",   "observaciones",      45,  None),
 ]
+# 1 de Diciembre de 2026 (Diego). La columna Fs. sale del Excel (se sigue leyendo por dentro para el año de dominio) y la
+# Dirección se separa en una dirección limpia y "Tipo Inmu" (dividir_direccion, abajo). Solo cambia lo que se muestra.
+# Corte y Tribunal no se tocan, porque la tarea de la Deuda del PJUD los lee por su nombre y los usa tal cual.
 
-# Columnas de la tasación de inciti (motor/tasacion.py, 24 de Noviembre de 2026). Van entre "Fs." y "Observaciones" solo si
-# la tasación corrió (las causas traen tas_uf). Sin la key de inciti el Excel queda exactamente como antes.
+# Columnas de la tasación de inciti (motor/tasacion.py, 24 de Noviembre de 2026). Van entre "Comuna" y "Observaciones" solo
+# si la tasación corrió (las causas traen tas_uf). Sin la key de inciti no aparecen. Desde el 1 de Diciembre de 2026 se
+# llaman Valor UF y Valor CLP y van centradas en horizontal y vertical (Diego).
 _COLUMNAS_TASACION = [
     ("Rol avalúo",      "tas_rol",            11,  None),   # pedida por Diego el 28 de Noviembre de 2026
-    ("Valor venta UF",  "tas_uf",             15,  '#,##0.00'),
-    ("Valor venta $",   "tas_clp",            15,  '#,##0'),
+    ("Valor UF",        "tas_uf",             13,  '#,##0.00'),
+    ("Valor CLP",       "tas_clp",            15,  '#,##0'),
     ("Informe",         "tas_link",           12,  None),
 ]
 _FILL_AMARILLO = PatternFill("solid", fgColor="FFFF00")
 _FONT_LINK     = Font(size=10, color="0563C1", underline="single")
+
+
+# ─────────────────────────────────────────────────────────────────
+# Dirección limpia y Tipo Inmu (Diego, 1 de Diciembre de 2026). Solo para mostrar en el Excel. Lee el texto que arman
+# motor/direccion.py y motor/conjunto.py, y no cambia ningún dato del robot (la memoria y la tasación usan sus campos).
+# "Edificio Dublé Canning. calle Dublé Almeyda 1424, departamento 807" -> ("Dublé Almeyda 1424", "Edificio Dublé Canning DPTO 807")
+# "Avenida Domingo Tocornal 049, departamento 31" -> ("Domingo Tocornal 049", "DPTO 31")
+# "Pasaje Los Hibiscos Oriente 2723" -> ("Los Hibiscos Oriente 2723", "Pasaje")
+# El nombre de la calle va siempre completo. Calle, Avenida, Pasaje o Camino pasan a Tipo Inmu solo si no hay otro dato.
+# Lo que no parece una dirección con número (parcelas, lotes en palabras, frases largas) queda tal cual y sin Tipo Inmu.
+# ─────────────────────────────────────────────────────────────────
+_VIAS = {"calle": "Calle", "avenida": "Avenida", "av.": "Avenida", "avda.": "Avenida", "pasaje": "Pasaje",
+         "psje.": "Pasaje", "pje.": "Pasaje", "camino": "Camino"}
+_RE_VIA = re.compile(r"^(calle|avenida|av\.|avda\.|pasaje|psje\.|pje\.|camino)\s+(?:(interior)\s+)?(.+)$", re.I)
+_NUM_NOMBRE = re.compile(r"^(?:\d+|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|"
+                         r"dieciséis|dieciseis|diecisiete|dieciocho|diecinueve|veinte)\b", re.I)
+_RE_CABEZA = re.compile(r"^(condominio|edificio)\b", re.I)
+_RE_EXTRA = re.compile(r"^(estacionamientos?|bodegas?|acceso)\b", re.I)
+
+
+def _unidad_corta(u: str) -> str:
+    u = u.strip().rstrip(".")
+    if re.match(r"(?i)departamento\b", u):
+        return "DPTO" + u[len("departamento"):]
+    return u[:1].upper() + u[1:]
+
+
+def _dividir_una(texto: str) -> tuple[str, str]:
+    partes = [p.strip() for p in re.split(r"\.\s+", texto.strip()) if p.strip()]
+    cabeza, direc, extras = [], None, []
+    for p in partes:
+        if direc is None and not cabeza and _RE_CABEZA.match(p):
+            cabeza.append(p)
+        elif direc is None and not _RE_EXTRA.match(p):
+            direc = p
+        else:
+            extras.append(p)
+    if not direc:
+        return texto, ""
+    base, _, unidad = direc.partition(",")
+    base, unidad = base.strip(), unidad.strip()
+    via = None
+    m = _RE_VIA.match(base)
+    if m:
+        resto = m.group(3).strip()
+        if m.group(2):                                   # calle o pasaje interior de un condominio
+            via, base = f"{_VIAS[m.group(1).lower()]} interior", resto
+        elif _NUM_NOMBRE.match(resto):                   # "Pasaje 9 Rodolfo Oroz", "Pasaje Seis Araucana", el número es el nombre
+            via = _VIAS[m.group(1).lower()]
+        else:
+            via, base = _VIAS[m.group(1).lower()], resto
+    if not re.search(r"\d", base) or len(base) > 70 or (base[:1].islower() and not via):
+        return texto, ""                                 # no es una dirección con número, va tal cual
+    tipo = " ".join(cabeza + ([_unidad_corta(unidad)] if unidad else []))
+    if via and via.endswith("interior"):
+        tipo = " ".join(x for x in (tipo, via) if x)
+    if extras:
+        tipo = ". ".join(x for x in [tipo] + extras if x)
+    if not tipo and via:
+        tipo = via
+    return base, tipo
+
+
+def dividir_direccion(texto) -> tuple[str, str]:
+    """Separa el texto de la columna Dirección en (dirección limpia, Tipo Inmu). Varias propiedades van con " / "."""
+    if not texto or not isinstance(texto, str):
+        return texto or "", ""
+    dirs, tipos = [], []
+    for parte in texto.split(" / "):
+        d, t = _dividir_una(parte)
+        dirs.append(d)
+        tipos.append(t)
+    if len(set(dirs)) == 1:
+        dirs = dirs[:1]                                  # la misma dirección con varias unidades se muestra una vez
+    if not any(tipos):
+        tipos = []
+    return " / ".join(dirs), " / ".join(tipos)
+
+
+def _con_direccion_dividida(filas: list[dict]) -> list[dict]:
+    """Copia de las filas con dir_limpia y tipo_inmu para el Excel. No toca los diccionarios del robot."""
+    out = []
+    for f in filas:
+        d, t = dividir_direccion(f.get("direccion"))
+        out.append({**f, "dir_limpia": d, "tipo_inmu": t})
+    return out
 
 
 def _columnas_para(causas: list[dict]) -> list:
@@ -159,6 +250,7 @@ def _escribir_hoja_datos(wb: openpyxl.Workbook, causas: list[dict], nombre: str,
     ws = wb.create_sheet(nombre)
     excluidos = excluidos or []
     descartados = descartados or []
+    causas = _con_direccion_dividida(causas)           # Dirección limpia y Tipo Inmu (1 de Diciembre de 2026)
     columnas = _columnas_para(causas)
 
     # ── Fila de encabezados ──
@@ -196,8 +288,8 @@ def _escribir_hoja_datos(wb: openpyxl.Workbook, causas: list[dict], nombre: str,
                 cell.number_format = fmt_num
             # Tasación. Un texto en la celda del valor va a la izquierda. El informe es un enlace. Una tasación de más
             # de 6 meses va en amarillo (decisiones de Diego del 24 de Noviembre de 2026).
-            if campo in ("tas_uf", "tas_clp") and isinstance(valor, str):
-                cell.alignment = _ALIGN_LEFT
+            if campo in ("tas_uf", "tas_clp"):
+                cell.alignment = _ALIGN_CENTER             # Valor UF y Valor CLP centrados, números y textos (Diego)
             if campo in ("tas_uf", "tas_clp") and causa.get("tas_amarilla"):
                 cell.fill = _FILL_AMARILLO
             if campo == "tas_link" and valor:
@@ -220,18 +312,18 @@ def _escribir_hoja_datos(wb: openpyxl.Workbook, causas: list[dict], nombre: str,
     cell_sr = ws.cell(row=inicio_sr, column=1, value="AVISOS SIN NÚMERO DE ROL (revisar en el diario)")
     cell_sr.font = Font(bold=True, color="FFFFFF", size=11)
     cell_sr.fill = PatternFill("solid", fgColor="B8860B")
-    ws.merge_cells(start_row=inicio_sr, start_column=1, end_row=inicio_sr, end_column=6)
+    ws.merge_cells(start_row=inicio_sr, start_column=1, end_row=inicio_sr, end_column=7)
     ws.row_dimensions[inicio_sr].height = 20
-    for ci, h in enumerate(["Tribunal", "Carátula", "Dirección", "Comuna", "Página", "Motivo"], 1):
+    for ci, h in enumerate(["Tribunal", "Carátula", "Dirección", "Tipo Inmu", "Comuna", "Página", "Motivo"], 1):
         cell = ws.cell(row=inicio_sr + 1, column=ci, value=h)
         cell.font = Font(bold=True, color="FFFFFF", size=10)
         cell.fill = PatternFill("solid", fgColor="1F4E79")
         cell.alignment = _ALIGN_CENTER
         cell.border = _BORDER_THIN
     if sin_rol:
-        for fi, s in enumerate(sin_rol):
+        for fi, s in enumerate(_con_direccion_dividida(sin_rol)):
             r_s = inicio_sr + 2 + fi
-            for ci, campo in enumerate(["tribunal", "caratula", "direccion", "comuna", "pagina", "motivo"], 1):
+            for ci, campo in enumerate(["tribunal", "caratula", "dir_limpia", "tipo_inmu", "comuna", "pagina", "motivo"], 1):
                 c = ws.cell(row=r_s, column=ci, value=s.get(campo, "") or "")
                 c.font = _FONT_BODY
                 c.border = _BORDER_THIN
@@ -239,7 +331,7 @@ def _escribir_hoja_datos(wb: openpyxl.Workbook, causas: list[dict], nombre: str,
     else:
         c = ws.cell(row=inicio_sr + 2, column=1, value="Sin avisos sin rol en esta edición")
         c.font = _FONT_BODY
-        ws.merge_cells(start_row=inicio_sr + 2, start_column=1, end_row=inicio_sr + 2, end_column=6)
+        ws.merge_cells(start_row=inicio_sr + 2, start_column=1, end_row=inicio_sr + 2, end_column=7)
         fin_sr = inicio_sr + 3
 
     # ── Ya informadas en los últimos 4 días (regla del 20 de Octubre de 2026). Van después de los avisos sin rol y antes
@@ -249,18 +341,18 @@ def _escribir_hoja_datos(wb: openpyxl.Workbook, causas: list[dict], nombre: str,
     cell_ya = ws.cell(row=inicio_ya, column=1, value="YA INFORMADAS EN LOS ÚLTIMOS 4 DÍAS")
     cell_ya.font = Font(bold=True, color="FFFFFF", size=11)
     cell_ya.fill = PatternFill("solid", fgColor="595959")
-    ws.merge_cells(start_row=inicio_ya, start_column=1, end_row=inicio_ya, end_column=5)
+    ws.merge_cells(start_row=inicio_ya, start_column=1, end_row=inicio_ya, end_column=6)
     ws.row_dimensions[inicio_ya].height = 20
-    for ci, h in enumerate(["Tribunal", "ROL", "Año", "Dirección", "Publicado en El Mercurio"], 1):
+    for ci, h in enumerate(["Tribunal", "ROL", "Año", "Dirección", "Tipo Inmu", "Publicado en El Mercurio"], 1):
         cell = ws.cell(row=inicio_ya + 1, column=ci, value=h)
         cell.font = Font(bold=True, color="FFFFFF", size=10)
         cell.fill = PatternFill("solid", fgColor="1F4E79")
         cell.alignment = _ALIGN_CENTER
         cell.border = _BORDER_THIN
     if ya_informadas:
-        for fi, y in enumerate(_ordenar_regiones(ya_informadas)):
+        for fi, y in enumerate(_con_direccion_dividida(_ordenar_regiones(ya_informadas))):
             r_y = inicio_ya + 2 + fi
-            for ci, campo in enumerate(["tribunal", "rol", "año", "direccion", "publicado"], 1):
+            for ci, campo in enumerate(["tribunal", "rol", "año", "dir_limpia", "tipo_inmu", "publicado"], 1):
                 c = ws.cell(row=r_y, column=ci, value=y.get(campo, "") or "")
                 c.font = _FONT_BODY
                 c.border = _BORDER_THIN
@@ -268,7 +360,7 @@ def _escribir_hoja_datos(wb: openpyxl.Workbook, causas: list[dict], nombre: str,
     else:
         c = ws.cell(row=inicio_ya + 2, column=1, value="Ninguna causa repetida de los últimos 4 días")
         c.font = _FONT_BODY
-        ws.merge_cells(start_row=inicio_ya + 2, start_column=1, end_row=inicio_ya + 2, end_column=5)
+        ws.merge_cells(start_row=inicio_ya + 2, start_column=1, end_row=inicio_ya + 2, end_column=6)
         fin_ya = inicio_ya + 3
 
     # ── Tabla de transparencia CBR ──
@@ -364,21 +456,21 @@ def _escribir_hoja_datos(wb: openpyxl.Workbook, causas: list[dict], nombre: str,
         cell_ap = ws.cell(row=inicio_ap, column=1, value="OFICINAS, SITIOS Y TERRENOS (APARTE, SOLO POR SI ACASO)")
         cell_ap.font = Font(bold=True, color="FFFFFF", size=11)
         cell_ap.fill = PatternFill("solid", fgColor="595959")
-        ws.merge_cells(start_row=inicio_ap, start_column=1, end_row=inicio_ap, end_column=6)
+        ws.merge_cells(start_row=inicio_ap, start_column=1, end_row=inicio_ap, end_column=7)
         ws.row_dimensions[inicio_ap].height = 20
-        for ci, h in enumerate(["Tribunal", "ROL", "Año", "Dirección", "Comuna", "Motivo"], 1):
+        for ci, h in enumerate(["Tribunal", "ROL", "Año", "Dirección", "Tipo Inmu", "Comuna", "Motivo"], 1):
             cell = ws.cell(row=inicio_ap + 1, column=ci, value=h)
             cell.font = Font(bold=True, color="FFFFFF", size=10)
             cell.fill = PatternFill("solid", fgColor="1F4E79")
             cell.alignment = _ALIGN_CENTER
             cell.border = _BORDER_THIN
-        for fi, d in enumerate(apartadas):
+        for fi, d in enumerate(_con_direccion_dividida(apartadas)):
             r_a = inicio_ap + 2 + fi
-            for ci, k in enumerate(["tribunal", "rol", "año", "direccion", "comuna", "motivo"], 1):
+            for ci, k in enumerate(["tribunal", "rol", "año", "dir_limpia", "tipo_inmu", "comuna", "motivo"], 1):
                 cell = ws.cell(row=r_a, column=ci, value=d.get(k, "") or "")
                 cell.font = _FONT_BODY
                 cell.border = _BORDER_THIN
-                cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=(k == "direccion"))
+                cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=(k == "dir_limpia"))
             ws.row_dimensions[r_a].height = 30
 
 

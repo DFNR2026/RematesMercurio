@@ -7,7 +7,10 @@ Diseño y decisiones de Diego en Exploracion_tasacion/DISENO_VALOR_COMERCIAL.md 
 - Cuando no hay valor, un texto corto va en la celda del valor ("Tasación no encontrada", etc.).
 - Memoria tasaciones.csv (en Supabase estado/tasaciones.csv), solo agrega filas. Una tasación de la misma causa o de la misma
   propiedad no se vuelve a pagar. Con más de 6 meses se muestra en amarillo con su antigüedad y NO se vuelve a tasar.
-- Tope de 20 tasaciones por corrida (TASACION_TOPE) y 15 minutos. Nunca detiene la corrida, el Excel sale igual.
+- Tope de 40 tasaciones por corrida (TASACION_TOPE) y 25 minutos. Nunca detiene la corrida, el Excel sale igual.
+  Antes del 1 de Diciembre de 2026 eran 20 y 15 minutos. Diego pidió que el tope no se alcance nunca en las corridas
+  diarias (el máximo visto en la tabla principal es 15 causas en un día). Con unos 35 segundos por tasación, 40 son unos
+  23 minutos. El flujo tiene un límite de 40 minutos, así que 25 deja margen para la lectura y la subida.
 - Sin la key (INCITI_API_KEY) no hace nada y el Excel queda exactamente como antes.
 - Nunca guarda datos de propietarios. De inciti solo se guarda rol, dirección del SII, coordenadas, metros, valores y el
   enlace al PDF.
@@ -35,7 +38,7 @@ BASE = "https://api.inciti.com/api/"
 COSTO_UF = 0.0348                              # por tasación
 BASE_PLAN = 100                                # tasaciones del mes que Diego cuenta como incluidas (3,5 / 0,0348 = 100,6)
 VIGENCIA_MESES = 6
-TIEMPO_MAX = 15 * 60
+TIEMPO_MAX = 25 * 60
 ESPERA_BUSQUEDA = 0.7                          # límite de inciti, 100 consultas por minuto
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
          "septiembre", "octubre", "noviembre", "diciembre"]
@@ -406,7 +409,7 @@ def tasar_causas(causas, metricas=None, api=None, hoy=None, archivo=None, resume
     archivo = Path(archivo or ARCHIVO)
     resumen_path = Path(resumen or RESUMEN_HOY)
     api = api or Inciti(key)
-    tope = int(os.environ.get("TASACION_TOPE") or 20)
+    tope = int(os.environ.get("TASACION_TOPE") or 40)
     apagada = os.environ.get("TASACION_APAGADA", "").strip() == "1"
     inicio = time.time()
     r = {"fecha": hoy.isoformat(), "pagadas_hoy": 0, "sin_comparables": 0, "fallas": 0, "reutilizadas": 0,
