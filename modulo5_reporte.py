@@ -153,7 +153,10 @@ _FONT_LINK     = Font(size=10, color="0563C1", underline="single")
 # "Edificio Dublé Canning. calle Dublé Almeyda 1424, departamento 807" -> ("Dublé Almeyda 1424", "Edificio Dublé Canning DPTO 807")
 # "Avenida Domingo Tocornal 049, departamento 31" -> ("Domingo Tocornal 049", "DPTO 31")
 # "Pasaje Los Hibiscos Oriente 2723" -> ("Los Hibiscos Oriente 2723", "Pasaje")
-# El nombre de la calle va siempre completo. Calle, Avenida, Pasaje o Camino pasan a Tipo Inmu solo si no hay otro dato.
+# El nombre de la calle va siempre completo. Pasaje sale siempre de la Dirección y va a Tipo Inmu, también con DPTO o casa
+# ("DPTO 22. Pasaje"). Si el pasaje tiene un número, el número va con él en cifras ("Pasaje 9 Rodolfo Oroz 2157" ->
+# ("Rodolfo Oroz 2157", "Pasaje 9"), "Pasaje Seis Araucana 760" -> ("Araucana 760", "Pasaje 6")).
+# Calle, Avenida o Camino pasan a Tipo Inmu solo si no hay otro dato (Diego, 1 de Diciembre de 2026).
 # Lo que no parece una dirección con número (parcelas, lotes en palabras, frases largas) queda tal cual y sin Tipo Inmu.
 # ─────────────────────────────────────────────────────────────────
 _VIAS = {"calle": "Calle", "avenida": "Avenida", "av.": "Avenida", "avda.": "Avenida", "pasaje": "Pasaje",
@@ -161,6 +164,9 @@ _VIAS = {"calle": "Calle", "avenida": "Avenida", "av.": "Avenida", "avda.": "Ave
 _RE_VIA = re.compile(r"^(calle|avenida|av\.|avda\.|pasaje|psje\.|pje\.|camino)\s+(?:(interior)\s+)?(.+)$", re.I)
 _NUM_NOMBRE = re.compile(r"^(?:\d+|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|"
                          r"dieciséis|dieciseis|diecisiete|dieciocho|diecinueve|veinte)\b", re.I)
+_NUMEROS = {"uno": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6, "siete": 7, "ocho": 8, "nueve": 9,
+            "diez": 10, "once": 11, "doce": 12, "trece": 13, "catorce": 14, "quince": 15, "dieciséis": 16, "dieciseis": 16,
+            "diecisiete": 17, "dieciocho": 18, "diecinueve": 19, "veinte": 20}
 _RE_CABEZA = re.compile(r"^(condominio|edificio)\b", re.I)
 _RE_EXTRA = re.compile(r"^(estacionamientos?|bodegas?|acceso)\b", re.I)
 
@@ -186,25 +192,34 @@ def _dividir_una(texto: str) -> tuple[str, str]:
         return texto, ""
     base, _, unidad = direc.partition(",")
     base, unidad = base.strip(), unidad.strip()
-    via = None
+    via, pasaje = None, "Pasaje"
     m = _RE_VIA.match(base)
     if m:
         resto = m.group(3).strip()
         if m.group(2):                                   # calle o pasaje interior de un condominio
             via, base = f"{_VIAS[m.group(1).lower()]} interior", resto
-        elif _NUM_NOMBRE.match(resto):                   # "Pasaje 9 Rodolfo Oroz", "Pasaje Seis Araucana", el número es el nombre
-            via = _VIAS[m.group(1).lower()]
+        elif _NUM_NOMBRE.match(resto) and _VIAS[m.group(1).lower()] != "Pasaje":
+            via = _VIAS[m.group(1).lower()]              # "Calle Uno 123", el número es el nombre y la vía se queda
         else:
             via, base = _VIAS[m.group(1).lower()], resto
+            n = _NUM_NOMBRE.match(base) if via == "Pasaje" else None
+            if n:                                        # "Pasaje 9 Rodolfo Oroz", "Pasaje Seis Araucana", el número va con Pasaje
+                sin_numero = base[n.end():].strip(" -–,")
+                if re.search(r"[A-Za-zÁÉÍÓÚÑáéíóúñ]", sin_numero):
+                    num = n.group(0)
+                    pasaje = f"Pasaje {num if num.isdigit() else _NUMEROS[num.lower()]}"
+                    base = sin_numero
     if not re.search(r"\d", base) or len(base) > 70 or (base[:1].islower() and not via):
         return texto, ""                                 # no es una dirección con número, va tal cual
     tipo = " ".join(cabeza + ([_unidad_corta(unidad)] if unidad else []))
     if via and via.endswith("interior"):
         tipo = " ".join(x for x in (tipo, via) if x)
+    if via == "Pasaje":
+        extras = extras + [pasaje]                       # Pasaje siempre va a Tipo Inmu (Diego, 1 de Diciembre de 2026)
     if extras:
         tipo = ". ".join(x for x in [tipo] + extras if x)
     if not tipo and via:
-        tipo = via
+        tipo = pasaje if via == "Pasaje" else via
     return base, tipo
 
 

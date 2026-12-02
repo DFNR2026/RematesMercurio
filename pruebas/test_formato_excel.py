@@ -43,9 +43,15 @@ CASOS = [
     # Sin tipo de vía conocido
     ("Carmen Sylva 2326, departamento 605", "Carmen Sylva 2326", "DPTO 605"),
     ("Río Calle-Calle 0296", "Río Calle-Calle 0296", ""),
-    # El número es el nombre del pasaje, la palabra Pasaje se queda en la dirección
-    ("Pasaje 9 Rodolfo Oroz 2157", "Pasaje 9 Rodolfo Oroz 2157", "Pasaje"),
-    ("Pasaje Seis Araucana 760", "Pasaje Seis Araucana 760", "Pasaje"),
+    # Pasaje sale siempre de la Dirección, aunque el pasaje tenga un número por nombre o haya DPTO (Diego, 1 de Diciembre)
+    ("Pasaje 9 Rodolfo Oroz 2157", "Rodolfo Oroz 2157", "Pasaje 9"),
+    ("Pasaje Seis Araucana 760", "Araucana 760", "Pasaje 6"),
+    ("Pasaje Diez - Ester Hunneus de Claro 2163", "Ester Hunneus de Claro 2163", "Pasaje 10"),
+    ("Pasaje 3 Los Aromos 15, casa 2", "Los Aromos 15", "Casa 2. Pasaje 3"),
+    ("Calle Uno 123", "Calle Uno 123", "Calle"),
+    ("Pasaje Miguel de Cervantes 4135 C, departamento 22", "Miguel de Cervantes 4135 C", "DPTO 22. Pasaje"),
+    ("Pasaje Guardi 8980, lote N° 29", "Guardi 8980", "Lote N° 29. Pasaje"),
+    ("pasaje Amenofis 16533", "Amenofis 16533", "Pasaje"),
     # Varias propiedades
     ("Edificio. Avenida Vicuña Mackenna 1281, departamento 801-B / Edificio. Avenida Vicuña Mackenna 1281, Departamento 1816-B",
      "Vicuña Mackenna 1281", "Edificio DPTO 801-B / Edificio DPTO 1816-B"),
