@@ -172,7 +172,9 @@ def correo_excel(excel: Path, salida: str, incompleto: bool) -> None:
                    "En el Excel, la hoja Resumen explica qué faltó. Diego ya fue avisado.",
                    "Si lo necesita, puede revisar los remates en El Mercurio, Clasificados, sección 1616."]
     lineas += ["", PIE]
-    asunto = f"Remates El Mercurio, {ft}" + (". Puede estar incompleto" if incompleto else "")
+    # Desde el 3 de Diciembre de 2026 (Diego). El correo con Excel dice que no trae el PJUD, para distinguirlo del
+    # correo final "INCITI + PJUD" que manda la tarea de la Deuda desde el PC del abogado.
+    asunto = f"El Mercurio, {ft} SIN PJUD (posee inciti)" + (". Puede estar incompleto" if incompleto else "")
     if MODO != "real":
         asunto = "ENSAYO. " + asunto
     enviar(para_todos(), asunto, "\n".join(lineas), [excel])
