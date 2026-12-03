@@ -55,6 +55,8 @@ INFORMES = RAIZ / "Informe final"
 TASACIONES = RAIZ / "tasaciones.csv"            # memoria de tasaciones (motor/tasacion.py)
 TAS_ANTES = RAIZ / "_tasaciones_antes.csv"
 TAS_RESUMEN = RAIZ / "_tasaciones_hoy.json"
+BUSQ = RAIZ / "busquedas_no_encontradas.csv"     # registro de búsquedas sin tasación (2 de Diciembre de 2026)
+BUSQ_ANTES = RAIZ / "_busquedas_antes.csv"
 CARPETA_IA = RAIZ / "ia_respuestas"
 PIE = ("Este correo lo envía un programa automático cada mañana. No es necesario responderlo.\n"
        "Ante cualquier duda, hable con Diego.")
@@ -210,6 +212,33 @@ def bajar_tasaciones() -> bool:
         return False
 
 
+def bajar_busquedas() -> None:
+    """Baja el registro de búsquedas sin tasación. Si no se puede, ese intento no lo sube (para no pisarlo)."""
+    try:
+        for f in (BUSQ, BUSQ_ANTES):
+            if f.exists():
+                f.unlink()
+        if E.existe(f"{P}estado/busquedas_no_encontradas.csv"):
+            E.bajar(f"{P}estado/busquedas_no_encontradas.csv", BUSQ)
+            shutil.copy2(BUSQ, BUSQ_ANTES)
+        else:
+            BUSQ_ANTES.write_bytes(b"")
+    except Exception as e:
+        BUSQ_ANTES.unlink(missing_ok=True)
+        log(f"No se pudo bajar el registro de búsquedas sin tasación ({type(e).__name__}). Hoy no se sube")
+
+
+def subir_busquedas() -> None:
+    """Sube el registro de búsquedas sin tasación si creció. Nunca detiene la corrida."""
+    try:
+        if not BUSQ.exists() or not BUSQ_ANTES.exists() or BUSQ.read_bytes() == BUSQ_ANTES.read_bytes():
+            return
+        E.subir(BUSQ, f"{P}estado/busquedas_no_encontradas.csv", "text/csv; charset=utf-8")
+        log("Registro de búsquedas sin tasación guardado en Supabase")
+    except Exception as e:
+        log(f"No se pudo guardar el registro de búsquedas sin tasación ({type(e).__name__}). La corrida sigue")
+
+
 def subir_tasaciones() -> None:
     """Sube la memoria de tasaciones si cambió, con respaldo de la anterior. Si no había memoria al empezar y ahora
     sí hay una en Supabase, no la pisa y deja la de hoy aparte en respaldos/. Nunca detiene la corrida."""
@@ -358,6 +387,7 @@ def main() -> int:
         log("El archivo de respuestas de Haiku llegó dañado. Se guardó aparte en respaldos/ y la corrida sigue sin él")
     log(f"Memoria bajada de Supabase. Respuestas de Haiku disponibles {contar_ia()}")
     entorno = dict(os.environ)
+    bajar_busquedas()
     if not bajar_tasaciones():
         entorno["TASACION_APAGADA"] = "1"
     if MODO != "real" and not entorno.get("TASACION_TOPE"):
@@ -375,6 +405,7 @@ def main() -> int:
     log(f"main.py terminó con código {codigo}. Excel {excel.name if excel else 'ninguno'}")
     guardar_captura(salida)
     subir_tasaciones()
+    subir_busquedas()
 
     if codigo in (0, 4) and excel:
         guardar_memoria(con_historial=True)

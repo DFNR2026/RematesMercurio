@@ -31,6 +31,13 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 ARCHIVO = RAIZ / "tasaciones.csv"              # memoria local. servidor/diario.py la baja y la sube a Supabase
 RESUMEN_HOY = RAIZ / "_tasaciones_hoy.json"    # lo lee servidor/diario.py para el correo de Diego
+# Registro de búsquedas sin tasación (Diego, 2 de Diciembre de 2026). Cada causa que termina en "Tasación no encontrada" o
+# "No es casa ni departamento" deja una fila con lo que se buscó y lo que devolvió inciti, para mejorar la regla con datos
+# reales. Va al lado de la memoria (busquedas_no_encontradas.csv) y servidor/diario.py la sube a Supabase. Solo agrega
+# filas. Las búsquedas de inciti no traen datos de propietarios y aquí se guardan solo rol, dirección del SII, destino y m².
+NOMBRE_BUSQUEDAS = "busquedas_no_encontradas.csv"
+CAMPOS_BUSQUEDAS = ["fecha", "hora", "causa", "comuna", "comuna_code", "direccion_aviso", "calle", "numero", "unidad",
+                    "rol_impreso", "resultado", "motivo", "busquedas", "n_resultados", "resultados"]
 BASE = "https://api.inciti.com/api/"
 # Plan de Diciembre de 2026 (tabla de la ejecutiva de inciti, entregada por Diego el 1 de Diciembre de 2026). Wallet de
 # UF 3,5 al mes compartido entre búsquedas e informes, Informe de Valorización UF 0,0348, el excedente al mismo valor.
@@ -331,6 +338,28 @@ def agregar_memoria(fila, archivo=None):
         w.writerow({k: ("" if fila.get(k) is None else fila.get(k)) for k in CAMPOS})
 
 
+def anotar_busqueda(archivo, hoy, c, p, codigo, caso, resultado, motivo, estados, res, rol_imp=None):
+    """Una fila en busquedas_no_encontradas.csv. Nunca levanta un error (no debe frenar la tasación)."""
+    try:
+        destino = Path(archivo).with_name(NOMBRE_BUSQUEDAS)
+        nuevo = not destino.exists()
+        resumen = [{"rol": x.get("rol"), "address": x.get("address"), "useType": x.get("useType"),
+                    "util": x.get("util"), "total": x.get("total")} for x in (res or [])[:10]]
+        fila = {"fecha": hoy.isoformat(), "hora": datetime.now().strftime("%H:%M:%S"), "causa": _clave(c),
+                "comuna": (p or {}).get("comuna"), "comuna_code": codigo,
+                "direccion_aviso": (p or {}).get("dir_base") or (p or {}).get("direccion"),
+                "calle": (caso or {}).get("calle"), "numero": (caso or {}).get("numero"), "unidad": (caso or {}).get("unidad"),
+                "rol_impreso": rol_imp, "resultado": resultado, "motivo": motivo, "busquedas": " | ".join(estados or []),
+                "n_resultados": len(res or []), "resultados": json.dumps(resumen, ensure_ascii=False)}
+        with open(destino, "a", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=CAMPOS_BUSQUEDAS, extrasaction="ignore")
+            if nuevo:
+                w.writeheader()
+            w.writerow({k: ("" if fila.get(k) is None else fila.get(k)) for k in CAMPOS_BUSQUEDAS})
+    except Exception:
+        pass
+
+
 def _mismo_codigo(a, b):
     return a == b or (a in SANTIAGO and b in SANTIAGO)
 
@@ -467,10 +496,12 @@ def _tasar_una(c, api, memoria, hoy, archivo, r, tope, inicio):
         r["reutilizadas"] += 1
         return
     # Búsqueda (gratis). Primero por el rol de avalúo impreso, si hay uno solo. Después por dirección.
-    elegido, como = None, None
+    elegido, como, caso = None, None, None
+    estados = []
     rol_imp = rol_avaluo(c.get("_textos"))
     if rol_imp:
         estado, res = api.buscar("get_results_by_rol", {"comunaCode": codigo, "rol": rol_imp})
+        estados.append(f"rol impreso {rol_imp} {estado} {len(res)}")
         hab = [x for x in res if (x.get("useType") or "").upper() == "HABITACIONAL"] if estado == 200 else []
         if hab:
             elegido, como = hab[0], "por rol impreso"
@@ -479,9 +510,10 @@ def _tasar_una(c, api, memoria, hoy, archivo, r, tope, inicio):
         if not partes:
             _poner(c, T_NO_ENCONTRADA)
             r["no_encontradas"] += 1
+            anotar_busqueda(archivo, hoy, c, p, codigo, None, T_NO_ENCONTRADA,
+                            "la dirección del aviso no se pudo separar en calle y número", estados, [], rol_imp)
             return
         caso = {**partes, "comunaCode": codigo}
-        estados = []
         situacion, res = buscar_direccion(api, caso, estados)
         if situacion == "falla":
             _poner(c, T_FALLA)
@@ -492,9 +524,12 @@ def _tasar_una(c, api, memoria, hoy, archivo, r, tope, inicio):
             otro, m2 = elegir_v2(res, caso, solo_hab=False) if res else (None, "")
             if otro is not None and m2.startswith("elegida") and (otro.get("useType") or "").upper() != "HABITACIONAL":
                 _poner(c, T_NO_HAB)
+                anotar_busqueda(archivo, hoy, c, p, codigo, caso, T_NO_HAB,
+                                f"lo que calza es {(otro.get('useType') or '').lower()}", estados, res, rol_imp)
             else:
                 _poner(c, T_NO_ENCONTRADA)
                 r["no_encontradas"] += 1
+                anotar_busqueda(archivo, hoy, c, p, codigo, caso, T_NO_ENCONTRADA, motivo, estados, res, rol_imp)
             return
         elegido, como = x, "por dirección"
     rol = norm_rol(elegido.get("rol"))
@@ -503,6 +538,8 @@ def _tasar_una(c, api, memoria, hoy, archivo, r, tope, inicio):
     if not rol or not util:
         _poner(c, T_NO_ENCONTRADA, rol=rol)
         r["no_encontradas"] += 1
+        anotar_busqueda(archivo, hoy, c, p, codigo, caso, T_NO_ENCONTRADA,
+                        "inciti no trae el rol o los metros útiles", estados, [elegido], rol_imp)
         return
     previa = buscar_en_memoria(memoria, rol=rol, codigo=codigo_sii)
     if previa:

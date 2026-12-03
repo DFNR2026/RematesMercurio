@@ -79,3 +79,6 @@ ia_respuestas/
 tasaciones.csv
 _tasaciones_antes.csv
 _tasaciones_hoy.json
+# Registro de búsquedas de inciti sin tasación. Vive en Supabase (estado/busquedas_no_encontradas.csv), 2 de Diciembre de 2026
+busquedas_no_encontradas.csv
+_busquedas_antes.csv

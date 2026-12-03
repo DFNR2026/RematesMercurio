@@ -5,6 +5,7 @@ corrida real.
 Uso python pruebas/test_tasacion.py desde la raíz del proyecto."""
 import json
 import os
+import csv
 import sys
 import tempfile
 from datetime import date
@@ -166,6 +167,28 @@ c12 = causa("60", "calle Tres 5", "calle Tres")
 T.tasar_causas([c12], api=api, hoy=HOY, archivo=MEM, resumen=RES)
 revisar("Si inciti no responde la búsqueda, falla del servicio", c12["tas_uf"] == T.T_FALLA and c12["tas_rol"] is None)
 
+# --- Registro de búsquedas sin tasación (2 de Diciembre de 2026) ----------------------------------------------------
+OTRA = {"rol": "8-8", "address": "CALLE SEIS 99", "useType": "HABITACIONAL", "util": 60, "total": 100, "comunaCode": "13101",
+        "coordenadas": {"lat": 1}}
+api = Falsa({("get_results_by_address", "Seis"): (200, [OTRA])})
+c15 = causa("70", "calle Seis 12, departamento 4", "calle Seis")
+T.tasar_causas([c15], api=api, hoy=HOY, archivo=MEM, resumen=RES)
+BUSQ = MEM.with_name(T.NOMBRE_BUSQUEDAS)
+filas_b = list(csv.DictReader(open(BUSQ, encoding="utf-8", newline=""))) if BUSQ.exists() else []
+f15 = [f for f in filas_b if f["causa"].startswith("70-2025")]
+revisar("Una búsqueda no encontrada queda anotada con lo que se buscó y lo que devolvió inciti", len(f15) == 1
+        and f15[0]["resultado"] == T.T_NO_ENCONTRADA and f15[0]["motivo"] == "sin calce de número"
+        and f15[0]["calle"] == "calle Seis" and f15[0]["numero"] == "12" and f15[0]["unidad"] == "departamento 4"
+        and f15[0]["comuna_code"] == "13101" and f15[0]["n_resultados"] == "1" and "CALLE SEIS 99" in f15[0]["resultados"]
+        and f15[0]["busquedas"].startswith("A 200 1"), str(f15))
+f10 = [f for f in filas_b if f["causa"].startswith("40-2025")]
+revisar("Lo que no es casa ni departamento también queda anotado", len(f10) == 1 and f10[0]["resultado"] == T.T_NO_HAB
+        and f10[0]["motivo"] == "lo que calza es comercio", str(f10))
+revisar("Una falla del servicio, una tasada o Las Condes no se anotan",
+        not [f for f in filas_b if f["causa"].split("-")[0] in ("60", "10", "30", "20", "50")], str([f["causa"] for f in filas_b]))
+revisar("El registro guarda solo columnas fijas, sin datos de personas", list(filas_b[0].keys()) == T.CAMPOS_BUSQUEDAS
+        and "coordenadas" not in BUSQ.read_text(encoding="utf-8"))
+
 os.environ["TASACION_TOPE"] = "1"
 api = Falsa({("get_results_by_address", "Cuatro"): (200, [dict(DEP, rol="7-1", address="CUATRO 1")]),
              ("get_results_by_address", "Cinco"): (200, [dict(DEP, rol="7-2", address="CINCO 2")])},
@@ -283,6 +306,26 @@ try:
     T.COSTO_UF, T.BASE_PLAN = _plan
     revisar("Correo de tasaciones solo a Diego, con negrita", len(correos) == 1 and correos[0][0] == ["diego@ejemplo"]
             and "<b>Hoy se hicieron 6 tasaciones." in correos[0][3] and "unos $5.500" in correos[0][2], str(correos[:1]))
+    # Registro de búsquedas sin tasación en Supabase (2 de Diciembre de 2026)
+    D.E.existe = lambda remoto: remoto in nube
+    subidas.clear()
+    D.bajar_busquedas()
+    revisar("Sin registro en Supabase se empieza uno nuevo", not D.BUSQ.exists() and D.BUSQ_ANTES.exists())
+    D.subir_busquedas()
+    revisar("Si no hubo búsquedas sin tasación no sube nada", subidas == [])
+    D.BUSQ.write_text("fecha,causa\n2026-12-02,1\n", encoding="utf-8")
+    D.subir_busquedas()
+    revisar("Si hubo, sube el registro", subidas == [f"{D.P}estado/busquedas_no_encontradas.csv"], str(subidas))
+    subidas.clear()
+    D.bajar_busquedas()
+    revisar("Al día siguiente lo baja", D.BUSQ.read_bytes() == nube[f"{D.P}estado/busquedas_no_encontradas.csv"])
+    D.subir_busquedas()
+    revisar("Sin cambios no lo vuelve a subir", subidas == [])
+    D.E.existe = lambda remoto: (_ for _ in ()).throw(RuntimeError("caída"))
+    D.bajar_busquedas()
+    D.BUSQ.write_text("otra cosa\n", encoding="utf-8")
+    D.subir_busquedas()
+    revisar("Si no se pudo bajar, ese intento no lo sube (para no pisarlo)", subidas == [])
     # Historial del ensayo (1 de Diciembre de 2026). Se usa una carpeta temporal para no tocar causas_ojv.xlsx
     _raiz, _modo, _fecha = D.RAIZ, D.MODO, D.FECHA
     D.RAIZ, D.FECHA = tmp, "2026-12-01"
@@ -304,7 +347,7 @@ try:
     finally:
         D.RAIZ, D.MODO, D.FECHA = _raiz, _modo, _fecha
 finally:
-    for f in (D.TASACIONES, D.TAS_ANTES, D.TAS_RESUMEN):
+    for f in (D.TASACIONES, D.TAS_ANTES, D.TAS_RESUMEN, D.BUSQ, D.BUSQ_ANTES):
         if f.exists():
             f.unlink()
 
