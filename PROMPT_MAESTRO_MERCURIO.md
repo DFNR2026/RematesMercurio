@@ -1,5 +1,5 @@
 # Prompt Maestro. Extractor El Mercurio Digital (RM)
-# Versión 5.2 (2 de Diciembre de 2026). Versión 4.0 aprobada por Diego el 21 de Octubre de 2026
+# Versión 5.3 (3 de Diciembre de 2026). Versión 4.0 aprobada por Diego el 21 de Octubre de 2026
 
 > Uno de los dos documentos base del proyecto. Este dice cómo funciona el programa y sus reglas, y cambia poco. ESTADO_PROYECTO.md (en D:\Mercurio, fuera de git) dice en qué estamos, las decisiones y los pendientes. Reemplaza a PROMPT_MAESTRO_MERCURIO_v3_1.md (de Julio, borrado el 6 de Noviembre de 2026 con el resto de documentos/historia, queda en el historial de git). La experiencia para mejorar la lectura de dirección y carátula está en Mejora_continua/GUIA_MEJORA_LECTURA.md. Todo proceso de mejora continua (Kaizen) se anota tanda por tanda en Mejora_continua/HISTORIAL_TANDAS.md, al publicar y al revisar su corrida real. Ante cualquier diferencia con el código, el árbitro es el código.
 
@@ -41,7 +41,7 @@ Intenta cada 20 minutos de 5:03 a 7:05 de Chile, 7 intentos. El despertador prin
 
 | Código | Qué pasó | Qué hace el robot |
 |---|---|---|
-| 0 con Excel | Bien | Respalda el historial viejo, sube el nuevo, las respuestas y el Excel. Correo con el Excel al abogado y a Diego |
+| 0 con Excel | Bien | Respalda el historial viejo, sube el nuevo, las respuestas y el Excel. Correo con el Excel al abogado y a Diego, con asunto "El Mercurio, jueves 3 de diciembre del 2026 SIN PJUD (posee inciti)" desde el 4 de Diciembre de 2026 (antes "Remates El Mercurio, ...") |
 | 4 con Excel | Excel que puede estar incompleto | Igual que el 0, con el asunto "Puede estar incompleto" |
 | 0 sin Excel | No hubo causas nuevas (puede haber ya informadas) | Sube las respuestas, y el historial si cambió. Correo "Sin causas nuevas" |
 | 2 | La edición aún no está publicada | Reintenta |
@@ -50,6 +50,10 @@ Intenta cada 20 minutos de 5:03 a 7:05 de Chile, 7 intentos. El despertador prin
 | 4 sin Excel | Sin causas nuevas pero faltó leer algo | Reintenta. En el último intento avisa al abogado que puede faltar algo y a Diego con detalle |
 
 Tasación (desde el 2 de Diciembre de 2026). Antes de main.py baja estado/tasaciones.csv. Si no la puede bajar, ese intento no tasa, para no pagar dos veces. Después de cualquier intento en que cambió, la sube con respaldo. Lo mismo con estado/busquedas_no_encontradas.csv, sin respaldo, y si no se pudo bajar ese intento no la sube. Con Excel, manda a Diego (solo a Diego) un correo aparte con las tasaciones del día y su costo en negrita. En modo ensayo el historial se toma de respaldos/causas_ojv_antes_FECHA.xlsx, el que tenía la corrida real de esa fecha antes de anotar sus causas, así el ensayo ve las mismas causas nuevas y las tasa (tope de 5 tasaciones pagadas en ensayo, 40 en real).
+
+Asunto SIN PJUD (decisión de Diego del 1 de Diciembre de 2026). El correo con Excel dice que no trae la deuda del PJUD, para distinguirlo del correo final "<fecha> INCITI + PJUD" que manda la tarea de la Deuda desde el PC del abogado. Los correos sin Excel (Sin causas nuevas, Todavía no hay informe, Hoy no hay informe) siguen con "Remates El Mercurio, ...".
+
+Deuda del PJUD (fuera del robot, desde Diciembre de 2026). El PJUD bloquea a los servidores, así que la deuda no la saca el robot. La saca una tarea programada de Claude que el abogado ejecuta a mano en su PC, solo los días que le sirve. Toma el Excel del correo SIN PJUD, busca cada causa de la tabla principal en la Oficina Judicial Virtual con el Chrome real, agrega Deuda UF, Deuda CLP, Observación deuda y Otros créditos, guarda el Excel final y lo manda al buzón del robot con asunto "<fecha> INCITI + PJUD". Instrucciones y scripts en Exploracion_PJUD/instrucciones, historia en Exploracion_PJUD/BITACORA_PJUD.md.
 
 Desde las 6:00, una sola vez, avisa al abogado y a Diego que todavía no hay informe y que el último intento es a las 7:05. A las 7:05 avisa cuántos intentos se hicieron y que no se intenta más. A Diego le llega además el detalle con las últimas líneas del programa y el enlace a la corrida.
 
@@ -114,6 +118,7 @@ Nombre "Reporte 19 de octubre del 2026.xlsx", con " INCOMPLETO" si faltó algo. 
 | Versión | Fecha | Cambios |
 |---|---|---|
 | 3.1 | 5 de Julio de 2026 | DeepSeek, lectura vieja, llave de dedup con tribunal, despliegue en E:\Mercurio |
+| 5.3 | 3 de Diciembre de 2026 | Asunto del correo con Excel "El Mercurio, <fecha> SIN PJUD (posee inciti)" (servidor/diario.py y pruebas/test_asunto_correo.py). Descripción de la tarea de la Deuda del PJUD, que corre fuera del robot |
 | 5.2 | 2 de Diciembre de 2026 | Registro de búsquedas sin tasación (motor/tasacion.py, servidor/diario.py y .gitignore), estado/busquedas_no_encontradas.csv en Supabase |
 | 5.1 | 1 de Diciembre de 2026 | Formato del Excel pedido por Diego (modulo5_reporte.py). Dirección limpia y columna Tipo Inmu en la principal, Ya informadas, sin rol y la tabla aparte, sin la columna Fs., Valor UF y Valor CLP centrados. Tope de la tasación en 40 y 25 minutos (motor/tasacion.py) |
 | 5.0 | 1 de Diciembre de 2026 | Tasación comercial con la API de inciti (motor/tasacion.py nuevo, main.py, modulo5_reporte.py, motor/edicion.py, motor/filtros.py, servidor/diario.py, servidor/correo.py, config_template.py, diario.yml y .gitignore, rama tasacion unida a main). Columnas Rol avalúo, Valor venta UF, Valor venta $ e Informe en la tabla principal, memoria estado/tasaciones.csv, correo de costo solo a Diego y ensayo con el historial de antes de la corrida real. Ensayo del 1 de Diciembre con la edición del 26 de Noviembre, 5 tasaciones pagadas (UF 0,174) |
