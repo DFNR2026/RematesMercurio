@@ -1,4 +1,6 @@
 // Script de página para la Consulta de causas de la Oficina Judicial Virtual (OJV) del PJUD.
+// Versión 4 (3 de Diciembre de 2026). Otros créditos con solo los 2 "Tenga presente" más recientes (bitácora sección 28).
+// Versión 3 (2 de Diciembre de 2026). Agrega la lista de otros créditos (bitácora secciones 25 y 25b).
 // Versión 2 (27 de Noviembre de 2026, corregida tras la prueba en frío, bitácora sección 18).
 //
 // Cómo se usa
@@ -21,6 +23,10 @@
 //   Ley de Bancos. El escrito más reciente con liquidación o bases corregidas, si no hay,
 //   "Propone bases de remate".
 //   Otros procedimientos. No se abre documento.
+//   Otros créditos (1 de Diciembre de 2026). En ejecutivo, desposeimiento y Ley de Bancos, en el mismo cuaderno
+//   donde se lee el monto, devuelve en otros los 2 escritos "Tenga presente" más recientes y los folios cuyo nombre diga crédito,
+//   valer, tercería o acumulación (la liquidación no entra), y en otros_cuadernos los cuadernos de tercería o
+//   acumulación. El script no abre esos documentos. Los abre quien sigue las instrucciones, de a uno.
 // No abre PDF, no descarga nada y no toca la pestaña Litigantes.
 
 (() => {
@@ -38,6 +44,23 @@
   const fecha = s => { const m = String(s).match(/(\d{2})\/(\d{2})\/(\d{4})/); return m ? +(m[3] + m[2] + m[1]) : 0; };
   const ch = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('change', {bubbles: true})); };
   const dato = r => ({folio: S(r.cells[0].innerText), desc: S(r.cells[5].innerText).slice(0, 40), fecha: S(r.cells[6].innerText).slice(0, 10)});
+
+  // INICIO elegirOtros. Folios para Otros créditos (decisión de Diego del 3 de Diciembre de 2026). Todos los que digan
+  // crédito, valer, tercería o acumulación (sin liquidación) y solo los 2 escritos "Tenga presente" más recientes.
+  // La tabla viene de folio alto a folio bajo, así que los primeros son los más recientes.
+  const elegirOtros = filas => {
+    const OTROS = /cr[eé]dito|valer|tercer[ií]a|acumula/i;
+    let tenga = 0;
+    return filas.filter(r => {
+      if (!/^\d+$/.test(r.cells[0].innerText.trim())) return false;
+      const d = r.cells[5].innerText;
+      if (/liquida/i.test(d)) return false;
+      if (OTROS.test(d)) return true;
+      if (/Escrito/i.test(r.cells[4].innerText) && /tenga presente/i.test(d) && tenga < 2) { tenga++; return true; }
+      return false;
+    });
+  };
+  // FIN elegirOtros
 
   // Busca el tribunal. Primero por nombre exacto (normalizado). Si no hay, por número del juzgado
   // más la ciudad, y solo si queda un único candidato. En ese caso marca aproximado.
@@ -57,7 +80,7 @@
   window.pjudCausa = async P => {
     const RIT = 'C-' + P.ROL + '-' + P.ERA;
     // El orden importa. Lo esencial va primero porque la salida larga puede llegar cortada.
-    const R = {estado: 'ok', rit: RIT, tipo: null, proc: null, objetivo: null, comparar: null, captcha: false, bloqueo: false};
+    const R = {estado: 'ok', rit: RIT, tipo: null, proc: null, objetivo: null, comparar: null, otros: null, otros_cuadernos: null, captcha: false, bloqueo: false};
     const fin = estado => { R.estado = estado; R.captcha = cap(); R.bloqueo = bloqueo(); return JSON.stringify(R); };
     R.pasos = [];
 
@@ -138,6 +161,12 @@
 
     const filas = [...m.querySelectorAll('table tbody tr')].filter(r => r.cells.length >= 8);
     R.filas = filas.length;
+
+    if (R.tipo !== 'OTRO') {
+      // Otros créditos. Solo filas con folio en número (así no entra nada de otras tablas del detalle).
+      R.otros = elegirOtros(filas).map(dato);
+      R.otros_cuadernos = R.cuadernos.filter(c => /tercer|acumul/i.test(c));
+    }
 
     if (R.tipo === 'EJECUTIVO') {
       // La tabla viene de folio alto a folio bajo, así que el primero que aparece es el más reciente.

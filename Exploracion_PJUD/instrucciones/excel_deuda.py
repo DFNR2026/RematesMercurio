@@ -5,17 +5,21 @@ Uso
 
 Qué hace
     Abre la hoja "Remates", busca en la fila 1 las columnas ROL, Año y Tribunal por su nombre
-    (no por su letra, así funciona con o sin las columnas de inciti), y agrega al final tres
-    columnas, Deuda UF, Deuda CLP y Observación deuda. Si ya existen, las reutiliza.
+    (no por su letra, así funciona con o sin las columnas de inciti), y agrega al final cuatro
+    columnas, Deuda UF, Deuda CLP, Observación deuda y Otros créditos. Si ya existen, las reutiliza.
     Llena solo la tabla principal (desde la fila 2 hasta la primera fila sin ROL).
-    Ajusta el texto largo de toda la hoja y calcula el alto de cada fila.
+    Ajusta el texto largo de toda la hoja y calcula el alto de cada fila. Respeta la alineación
+    vertical que ya trae cada celda (Valor UF y Valor CLP del robot van centrados, pedido de Diego
+    del 1 de Diciembre de 2026) y pone arriba solo las que no tienen ninguna.
     Nunca modifica el archivo de entrada.
 
 Formato de resultados.json, una lista con un objeto por causa revisada
     [{"rol": "9050", "anio": "2023", "tribunal": "4° Juzgado Civil de Santiago",
       "deuda_uf": null, "deuda_clp": 21118543,
-      "observacion": "Mandamiento del 14 de julio del 2023 (folio 1, cuaderno de apremio). ..."}]
+      "observacion": "Mandamiento del 14 de julio del 2023 (folio 1, cuaderno de apremio). ...",
+      "otros_creditos": "168,345102 UF del Rol C-11159-2025, 8° Juzgado Civil de Santiago (folio 20, ...)"}]
     deuda_uf y deuda_clp van como número o null. Nunca se convierte una moneda en la otra.
+    otros_creditos es texto, vacío o ausente si no hay (versión 6, 2 de Diciembre de 2026).
 
 Salida por pantalla
     Cuántas causas tiene la tabla principal, cuántas se llenaron, cuáles quedaron sin revisar
@@ -29,7 +33,8 @@ from copy import copy
 
 import openpyxl
 
-COLS_NUEVAS = [("Deuda UF", 13, "#,##0.0000"), ("Deuda CLP", 15, '"$"#,##0'), ("Observación deuda", 60, None)]
+COLS_NUEVAS = [("Deuda UF", 13, "#,##0.0000"), ("Deuda CLP", 15, '"$"#,##0'), ("Observación deuda", 60, None),
+               ("Otros créditos", 45, None)]
 SIN_REVISAR = "No revisada."
 
 
@@ -80,7 +85,8 @@ def ajustar_hoja(ws):
             ancho = ws.column_dimensions[c.column_letter].width or 8.43
             n = nlineas(c.value, ancho)
             al = copy(c.alignment)
-            al.vertical = "top"
+            if not al.vertical:
+                al.vertical = "top"
             if n > 1:
                 al.wrap_text = True
             c.alignment = al
@@ -144,12 +150,13 @@ def main():
         k = llave(ws.cell(r, c_rol).value, ws.cell(r, c_anio).value, ws.cell(r, c_trib).value)
         x = por_llave.get(k)
         ref = ws.cell(r, c_trib)
-        valores = {"Deuda UF": None, "Deuda CLP": None, "Observación deuda": SIN_REVISAR}
+        valores = {"Deuda UF": None, "Deuda CLP": None, "Observación deuda": SIN_REVISAR, "Otros créditos": None}
         if x:
             usados.add(k)
             llenas += 1
             valores = {"Deuda UF": x.get("deuda_uf"), "Deuda CLP": x.get("deuda_clp"),
-                       "Observación deuda": x.get("observacion") or ""}
+                       "Observación deuda": x.get("observacion") or "",
+                       "Otros créditos": x.get("otros_creditos") or None}
         else:
             sin.append(f"{k[0]}-{k[1]} {ws.cell(r, c_trib).value}")
         for nombre, (col, formato) in cols.items():

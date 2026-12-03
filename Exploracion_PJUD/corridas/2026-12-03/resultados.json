@@ -1,0 +1,20 @@
+[
+ {
+  "rol": "10806",
+  "anio": "2025",
+  "tribunal": "29° Juzgado Civil de Santiago",
+  "deuda_uf": 3672.7249,
+  "deuda_clp": 143930930,
+  "observacion": "Juicio de desposeimiento. Mandamiento del 10 de marzo del 2026 (folio 1, cuaderno de apremio de desposeimiento). Los pesos son al 29 de julio del 2025, más intereses y costas.",
+  "otros_creditos": ""
+ },
+ {
+  "rol": "3810",
+  "anio": "2023",
+  "tribunal": "3° Juzgado de Letras de La Serena",
+  "deuda_uf": null,
+  "deuda_clp": 1290859,
+  "observacion": "Mandamiento del 25 de octubre del 2023 (folio 1, cuaderno de apremio). El monto viene solo en pesos, más intereses y costas.",
+  "otros_creditos": "Tercería de prelación de la Tesorería (Fisco) por $12.919.371 de impuestos liquidados a octubre del 2024, y en subsidio tercería de pago por $40.869.946 de otros impuestos, ambas del expediente administrativo de la Tesorería 10996-2021 de La Serena (folio 41, 10 de octubre del 2024). El tribunal ordenó retener hasta $55.805.008 del producto del remate (folio 47, 21 de octubre del 2024); el escrito pedía \"$55.806.008\". Hay además un cuaderno de Tercería de Pago en la causa. Revisar."
+ }
+]

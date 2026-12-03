@@ -688,3 +688,127 @@ Peso de los 6 puntos del registro de la instancia.
 6. Reloj de la hora de inicio. Menor. Se aclaró que inicio y fin de la tarea pueden salir del reloj de la sesión y el registro dice de cuál.
 
 Instrucciones en versión 5. Cambios verificados con diff contra la versión 4 (12 líneas nuevas o cambiadas, nada más).
+
+### 22c. Commit y decisión sobre los ordinarios (1 de Diciembre de 2026, 11.40)
+
+Claude Code hizo 3 commits y el push a main (ac8ec25..ea58c5d), según su reporte REPORTE_COMMIT_PJUD_3_2026-12-01.md. a58fbe6 bitácora hasta 22b, 384537f instrucciones versión 5 (4 archivos), ea58c5d evidencia de prueba en frío, V2a y V2c (11 archivos). Sin claves (0 coincidencias en 16 archivos). Quedaron fuera prueba_nube, ESTADO_PROYECTO.md, INFORMES_REPORTES y los tres cambios_*.txt. Su nota sobre los .xlsx en un repositorio público se pesó contra los principios del proyecto. Los datos de los avisos son públicos porque salen en el diario, así que no se hace nada.
+
+Decisión de Diego. En los juicios ordinarios no se abre el cuaderno "Cumplimiento incidental". Se salen de su interés, que son ejecutivos y Ley de Bancos. La Deuda queda vacía con la observación del procedimiento, como ya hacía la tarea. Base, 1 ordinario en 26 causas distintas (C-10441-2018). Las instrucciones quedaron sin el pendiente (tabla 4b).
+
+## 23. Criterios de V3, fijados antes de empezar (1 de Diciembre de 2026, 11.45)
+
+Diego encontró excesivo un piloto de 5 días. Quiere el merge de inciti con el PJUD ya listo y todo funcionando a más tardar el 6 de Diciembre. Eligió 2 días.
+
+1. Cómo se corre. Miércoles 2 y jueves 3 de Diciembre, Diego ejecuta a mano la tarea "Deuda del PJUD para el informe del día" en la mañana, como lo hará el abogado. No toca nada más salvo un CAPTCHA.
+2. Revisión de Claude cada día. Lee el registro y el Excel "(con Deuda)" y comprueba en el PJUD todas las causas del día contra su documento (no una muestra, para compensar los pocos días).
+3. Se aprueba si en los 2 días pasa todo esto.
+   - Ningún monto equivocado. Un solo monto mal leído detiene el piloto, se busca la causa raíz, se corrige y se repite el día.
+   - Todas las causas del correo quedan buscadas. Ninguna "No revisada", salvo por CAPTCHA o bloqueo.
+   - Diego no interviene fuera de ejecutar la tarea y resolver un CAPTCHA.
+   - 90 segundos o menos por causa en promedio. Referencia, 52 s por causa en la tanda 2 (n=10), y cada PDF extra por rectificación suma unos 30 s.
+4. Un CAPTCHA no reprueba, pero se anota. Con 2 o más en los 2 días se conversa antes de seguir.
+5. Correcciones a las instrucciones solo entre un día y otro, una por noche, anotadas aquí.
+
+Base acumulada al fijar los criterios. 26 causas distintas (25 hasta el 27 de Noviembre más C-4438-2025 de V2c), 0 CAPTCHA, 0 montos equivocados detectados.
+
+Calendario que sigue (supuesto, depende del chat de inciti). Viernes 4, acoplar el PJUD al correo que ya traiga las columnas de inciti. A más tardar el 6, todo funcionando.
+
+## 24. Entrega al abogado y V3 en pausa hasta inciti (1 de Diciembre de 2026, 12.40)
+
+Decisiones de Diego.
+1. La Deuda del PJUD no se sube a Supabase. Los tres caminos (correo como puente leído por GitHub, conector de Supabase en el Claude del abogado, script con clave en su PC) le parecieron engorrosos. El Excel final llega al correo y hasta ahí.
+2. Entrega. La tarea guarda el Excel final en una carpeta del PC del abogado ({{CARPETA_SALIDA}}, ruta por definir al instalar) y lo manda por correo a dnr.fernando2026@gmail.com, el mismo buzón de donde sale el informe y que usan varios abogados.
+3. Asunto del correo final "1 de diciembre del 2026 INCITI + PJUD" (con año, elegido por Diego).
+4. El envío tiene que ser autónomo, sin pedir confirmación. Los abogados son mayores y mientras menos haya que escribir o apretar, mejor. Queda como instrucción explícita de Diego en la tarea, con destinatario y formato fijos.
+5. El correo del robot pasará a llamarse "El Mercurio, martes 1 de diciembre del 2026 SIN PJUD (posee inciti)", para que se distinga del final. Es un cambio en el código del robot y se hace después de que el chat de inciti quede totalmente cerrado, porque hasta el merge el correo no trae inciti. Cuando cambie, se actualiza {{ASUNTO_CORREO}} de la tarea.
+6. V3 queda en pausa hasta que inciti esté resuelto y el Excel del robot ya traiga sus columnas. Razón de Diego, el Excel todavía va a cambiar. V3 se hará directamente sobre el Excel final, así que sirve también como prueba del acople. Los criterios de la sección 23 siguen valiendo, cambian solo las fechas.
+
+Supuesto de Claude, porque Diego no respondió esa pregunta. Días raros. Si el robot manda "Sin causas nuevas" (sin Excel), la tarea no manda correo final y se lo dice al abogado en pantalla. Si el Excel viene INCOMPLETO, completa la Deuda de lo que venga y manda el final con INCOMPLETO en el asunto.
+
+Pendiente para cuando se reanude. Escribir el paso de envío en las instrucciones (versión 6), con el asunto nuevo del robot en la búsqueda de Gmail, el nombre del adjunto final y la exclusión del correo final en la búsqueda.
+
+## 25. Pedido nuevo, otros créditos que se hacen valer (1 de Diciembre de 2026, 23.15)
+
+Pedido de Diego. Además del mandamiento, buscar cualquier deuda adicional, por ejemplo un escrito "Hace valer créditos", e informarla en una columna con el monto. Si no se logra sacar el monto, al menos avisar que se detectó algo así en el nombre de un folio. Trajo de ejemplo el PDF HACE_VALER_CREDITOS.pdf.
+
+El ejemplo (verificado leyendo el PDF). C-10209-2025 del 9° Juzgado Civil de Santiago, BancoEstado, cuaderno de apremio. "En lo principal hace valer créditos" el crédito de otro juicio entre las mismas partes, Rol C-11159-2025 del 8° Juzgado Civil de Santiago, pagaré por 168,345102 Unidades de Fomento más intereses y costas. Pide que se autorice al banco a adjudicarse el inmueble con cargo a todos los créditos.
+
+Revisión de Claude en el PJUD (23.20 a 23.25, sin CAPTCHA).
+- Ejecutivo Obligación de Dar, cuadernos Principal y Apremio. Apremio con folios 1 a 24, mandamiento en folio 1 del 22/07/2025.
+- Hallazgo clave (verificado, n=1). En la lista de folios ese escrito figura como folio 20, Escrito, "Tenga presente", del 24/11/2026. Ninguna fila del apremio dice "valer" ni "crédito". Se confirmó abriendo el folio 20, que es el mismo documento del ejemplo. La descripción del PJUD es la categoría que elige quien presenta el escrito y no el título del escrito. El título de la pestaña del PDF tampoco sirve ("SOLICITA FALLO QUE INDICA", sale de las propiedades del archivo).
+- Consecuencia. Buscar solo por el nombre del folio no habría detectado este caso. Para detectarlo hay que abrir escritos. Los escritos del apremio de esta causa después del mandamiento son 7 (folios 8, 10, 12, 14, 16, 19, 20, 23 menos el de bases). Cada PDF suma unos 20 a 30 segundos (supuesto, sale de los tiempos de V1 y V2c).
+- Dato al margen. El mínimo para las posturas se fija en su propia resolución ("Fija mínimo Art. 488 C.P.C.", folios 11 y 15 de esta causa). El mandamiento dice cuánto se debe, y eso es lo que el banco puede usar para adjudicarse con cargo a su crédito, que es justo lo que amplía un "hace valer créditos" (supuesto de Claude, 80%, no es abogado).
+
+Queda para decisión de Diego cómo se detecta y cómo se informa. Entra en la versión 6 de las instrucciones, cuando se retome el PJUD después de inciti.
+
+### 25b. Decisiones de Diego sobre otros créditos (1 de Diciembre de 2026, 23.35)
+
+1. Detección. Se abren los escritos "Tenga presente" del cuaderno de apremio y los folios cuyo nombre diga crédito, valer, tercería o acumulación. En V3 Claude abre además todos los escritos del apremio de cada causa para medir cuántos casos se escapan con esta regla.
+2. Columna nueva "Otros créditos", de texto, después de Observación deuda. Ejemplo "168,345102 UF del Rol C-11159-2025, 8° Juzgado Civil de Santiago (folio 20, 24 de noviembre del 2026)". Si hay varios, uno tras otro. Nunca se suman ni se convierten, y la cifra va como viene en el documento. Si se detecta algo y no se puede leer el monto, "Hay un escrito que podría hacer valer créditos (folio N). Revisar." Si no hay nada, la celda queda vacía.
+3. Alcance. Hace valer créditos, tercerías (otro acreedor que entra a cobrar) y acumulación de juicios. La liquidación del crédito no entra.
+
+Se implementa en la versión 6 de las instrucciones, en pjud_pagina.js (lista de folios candidatos) y en excel_deuda.py (columna nueva), cuando se retome el PJUD después de inciti. Los criterios de V3 (sección 23) suman uno, ningún otro crédito leído mal.
+
+## 26. Se retoma el PJUD después de inciti (2 de Diciembre de 2026, 22.10)
+
+Comprobado al empezar. main en 283c54c igual a lo que dice ESTADO (git log). git status con BITACORA_PJUD.md e INSTRUCCIONES_PJUD.md modificados, así que el commit de cierre del 1 de Diciembre (texto REPORTE_COMMIT_PJUD_4) no se hizo y las secciones 22c a 25b siguen sin commit. Supabase con la última escritura a las 5:05 del 2 de Diciembre (enviados, informe, causas_ojv, tasaciones.csv de 381 bytes, captura) y sin busquedas_no_encontradas.csv, como corresponde antes de la corrida del 3. La corrida del 3 de Diciembre todavía no ocurre (se revisa en la mañana).
+
+Excel nuevo del robot contra la tarea.
+- INSTRUCCIONES_PJUD.md y pjud_pagina.js no nombran columnas que ya no existen (verificado con grep). El script de la página no lee el Excel. Las instrucciones nombran ROL, Año, Corte y Tribunal, que siguen.
+- excel_deuda.py con el Excel real del 2 de Diciembre (14 columnas, 3 causas). Llenas 3, sin revisar 0, ninguna celda original cambia.
+- excel_deuda.py con el Excel del ensayo del 26 de Noviembre (13 causas, 5 enlaces "Ver informe"). Valores y los 5 enlaces intactos. Hallazgo, ajustar_hoja deja todas las celdas con alineación vertical arriba (403 celdas cambian de centro a arriba) y eso deshace el centrado vertical de Valor UF y Valor CLP pedido por Diego el 1 de Diciembre. Arreglo para la versión 6, respetar la alineación vertical que ya trae la celda y poner arriba solo las que no tienen ninguna.
+
+Asunto del correo del robot (verificado en el código). Solo cambia servidor/diario.py línea 175, el correo con Excel ("Remates El Mercurio, {fecha}" más ". Puede estar incompleto"). Los de Sin causas nuevas, Todavía no hay informe y Hoy no hay informe no llevan Excel y no los toma la tarea. Es código del robot, y el último cambio de código (49d7697) recién tiene su primera corrida real el 3 de Diciembre a las 5:03, así que por la regla de un cambio por noche no se puede publicar antes de revisar esa corrida.
+
+## 27. Asunto nuevo del robot y versión 6, en copia y sin publicar (2 de Diciembre de 2026, 22.45)
+
+Diego pidió hacer de corrido el paso 1 del plan, escribir y probar en copia el asunto nuevo y la versión 6, sin publicar nada.
+
+Asunto del correo del robot. Copia en INFORMES_REPORTES/dic_asunto_pjud (diario.py, test_asunto_correo.py, CAMBIOS_ASUNTO.diff y LEEME_ASUNTO.md con hashes y cifras esperadas). Una línea de servidor/diario.py. "Remates El Mercurio, <fecha>" pasa a "El Mercurio, <fecha> SIN PJUD (posee inciti)". Las 18 pruebas TODO OK en el PC con Python 3.13 en un entorno aparte (las 17 de siempre más la nueva, que falla con el código de 49d7697). Para correrlas hubo que copiar banco_pruebas e ia_respuestas, sin ellas test_direccion y test_edicion fallan igual con el código actual. Se publica la noche del 3 si la corrida del 3 sale bien.
+
+Versión 6 en Exploracion_PJUD/instrucciones_v6 (la carpeta instrucciones sigue en la versión 5 hasta el día 1 de V3).
+- INSTRUCCIONES_PJUD.md. Correo final sin preguntar a dnr.fernando2026@gmail.com (regla 7 nueva y paso 6), asunto "<día> de <mes> del <año> INCITI + PJUD" con "PRUEBA " al comienzo mientras duren las pruebas, Excel final "Reporte <fecha> INCITI + PJUD.xlsx", búsqueda de Gmail con el asunto viejo y el nuevo, sin ensayos y sin el correo final, días sin causas sin correo final, incompleto en el asunto, sección 4g de Otros créditos y mensajes 6, 7 y 8.
+- pjud_pagina.js versión 3. pjudCausa devuelve otros (escritos "Tenga presente" y folios con crédito, valer, tercería o acumulación, sin liquidación, solo filas con folio en número) y otros_cuadernos. Sintaxis comprobada con node.
+- excel_deuda.py. Columna Otros créditos y respeto de la alineación vertical. Con el Excel del ensayo del 26 de Noviembre, valores y 5 enlaces intactos, Valor UF y Valor CLP siguen centrados (13 de 13), y solo cambian a arriba las 233 celdas que no tenían alineación vertical. Con el JSON de ejemplo del 26 da los mismos valores que la copia V1, salvo las 2 de Antofagasta que ese JSON no trae (como antes).
+- PROMPT_TAREA_V6.md con el texto nuevo de la tarea programada, para aplicarlo antes del día 1 de V3.
+
+Pruebas en el PJUD (22.25 a 22.35, sin CAPTCHA). pjudCausa versión 3 en 4 causas.
+- C-10209-2025 (9° Civil, ejecutivo), otros = folio 20 Tenga presente, que es el hace valer créditos (verificado el 1 de Diciembre).
+- C-4438-2025 (5° Civil, ejecutivo), otros = folio 3 Tenga presente. Abierto, era "señala bien para la traba del embargo". No es otro crédito.
+- C-765-2026 (8° Civil, ejecutivo), otros = folio 14 Tenga presente. Abierto, era "modifica bases de remate (sin caución y adjudicación con cargo al crédito)". No es otro crédito.
+- C-1132-2026 (9° Civil, Ley de Bancos), otros = folio 22 Tenga presente. No se abrió.
+- Lectura. Las 4 causas traen un "Tenga presente" (n=4) y de los 3 abiertos 1 era otro crédito (n=3). La regla cuesta un PDF más por causa en promedio. El objetivo del monto no cambió en ninguna de las 4.
+
+Búsqueda de Gmail de la versión 6 probada con el conector. Del 1 al 3 de Diciembre trae solo los 2 correos reales del robot y deja fuera los 2 de ENSAYO del 1 de Diciembre y del 26 de Noviembre, que la búsqueda de la versión 5 habría tomado como informe si la tarea se ejecutaba después de un ensayo.
+
+## 28. V3 día 1 (3 de Diciembre de 2026, 11.14 a 11.20)
+
+Antes de correrla. Versión 6 copiada a instrucciones (la 5 queda en instrucciones_v5_respaldo, verificado con cmp) y texto nuevo de la tarea aplicado con update_trigger, re-firmado por el PC de Diego. Se agregó a "Cómo se usa cada día" la decisión de Diego del 3 de Diciembre. La tarea no se usa todos los días, el abogado la ejecuta solo cuando le sirve (por ejemplo con 10 o 15 causas).
+
+Resultado (registro de la instancia en registro_pjud_2026-12-03.md, copias en corridas/2026-12-03).
+- 2 causas, las 2 con monto. C-10806-2025 (29° Civil, desposeimiento) 3.672,7249 UF y $143.930.930, control de la UF 39.189. C-3810-2023 (3° Letras de La Serena, ejecutivo) $1.290.859 solo en pesos, con una tercería de la Tesorería en Otros créditos.
+- Sin CAPTCHA ni bloqueo. Correo final "PRUEBA 3 de diciembre del 2026 INCITI + PJUD" recibido en el buzón del robot (verificado en Gmail, id 1a23c46f935b2a24). Excel final con las 4 columnas nuevas, 0 celdas originales cambiadas y el sha256 que dice el registro (verificado por Claude).
+- Duración 6 minutos y medio (11:14:07 a 11:20:30). La parte del PJUD 4 min 14 s (11:15:22 a 11:19:36), unos 127 s por causa. No cumple el criterio de 90 s por causa de la sección 23.
+- De dónde sale el tiempo. Lo de siempre (formulario, búsqueda, detalle, apremio y mandamiento) unos 20 s más el PDF por causa. Otros créditos abrió 9 folios más 1 reapertura, a 15 o 20 s cada uno, unos 2 min 45 s del total. Sin Otros créditos el día habría tomado unos 3 minutos y medio.
+- Otros créditos acumulado. "Tenga presente" abiertos 10 (3 el 2 de Diciembre y 7 hoy), 1 era otro crédito (C-10209-2025) y 9 no (n=10). La tercería de hoy se encontró por el nombre del folio ("Demanda Tercería", folio 41) y por el cuaderno "Tercería de Pago", no por un "Tenga presente". Las causas traen más "Tenga presente" que lo medido el 2 de Diciembre (5 y 3 hoy, contra 1 por causa en 4 causas). La regla actual es cara para lo que encuentra.
+- Verificación de Claude en el PJUD pendiente. A las 11:25 la extensión no pudo sacar capturas de la pestaña (3 intentos, "renderer frozen"), así que no se pudieron comparar los montos con los documentos. Se hace al empezar el chat siguiente o junto con el día 2.
+
+Puntos del registro de la instancia, con su peso.
+1. El robot sigue con el asunto viejo. Correcto, todavía no se publica (es esta noche). La frase de las instrucciones "El robot cambia su asunto" se presta a confusión, se corrige a "desde el 4 de Diciembre de 2026".
+2. "La tarea se disparó sola" en un día que el abogado no la ejecutaría. No fue así, la ejecutó Diego a mano para la prueba. Sin cambio.
+3. Tercería, leer el escrito completo y no solo el comienzo. Razonable, porque los montos estaban en las páginas 2 y 3. Para decidir con Diego.
+4. Escrito y resolución con cifras distintas ($55.806.008 contra $55.805.008). La instancia anotó las dos y pidió revisar, que es lo que pide la regla de no inventar. Sin cambio.
+5. Tercería como folio y como cuaderno a la vez. Se anotaron las dos cosas. Sin cambio.
+6. "Sin deuda 0" suena raro en el correo. Real y menor. El texto del correo omite la frase cuando el número es 0.
+7. Primer clic en Consulta causas no entró (3 de 4 sesiones). Ya está en las instrucciones.
+8. Comando del script con python3 y ruta completa. Menor, se aclara.
+
+### 28b. Decisiones de Diego y versión 7 (3 de Diciembre de 2026, 11.45)
+
+Diego preguntó por qué 2 causas tomaron 7 minutos. Respuesta con el registro, la regla de Otros créditos abrió 9 folios y 1 reapertura (unos 2 min 45 s). Decisiones.
+1. Otros créditos abre solo los 2 "Tenga presente" más recientes de cada causa, además de todos los folios que digan crédito, valer, tercería o acumulación.
+2. Si el folio sí es un hace valer créditos, una tercería o una acumulación, se lee entero.
+
+Versión 7 aplicada en instrucciones (y en instrucciones_v6, que queda como copia de trabajo). pjud_pagina.js versión 4 con la función elegirOtros, probada con node sobre los casos de C-10806-2025 (da los folios 36 y 27 de 5), C-3810-2023 (da 47, 41, 37 y 6, sin la liquidación) y C-10209-2025 (da el 20). INSTRUCCIONES_PJUD.md versión 7 con esas dos reglas, la fecha del asunto nuevo del robot, el correo sin "Sin deuda 0" y el comando del script. Texto de la tarea programada cambiado a "versión 7" con update_trigger, re-firmado por el PC de Diego. excel_deuda.py no cambió.
+
+Prompt maestro 5.3 escrito en D:\Mercurio (asunto SIN PJUD y descripción de la tarea de la Deuda), hash de git 858674b9, para publicarlo con el asunto nuevo.
