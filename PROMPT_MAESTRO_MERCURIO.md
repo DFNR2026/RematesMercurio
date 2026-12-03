@@ -1,5 +1,5 @@
 # Prompt Maestro. Extractor El Mercurio Digital (RM)
-# Versión 5.1 (1 de Diciembre de 2026). Versión 4.0 aprobada por Diego el 21 de Octubre de 2026
+# Versión 5.2 (2 de Diciembre de 2026). Versión 4.0 aprobada por Diego el 21 de Octubre de 2026
 
 > Uno de los dos documentos base del proyecto. Este dice cómo funciona el programa y sus reglas, y cambia poco. ESTADO_PROYECTO.md (en D:\Mercurio, fuera de git) dice en qué estamos, las decisiones y los pendientes. Reemplaza a PROMPT_MAESTRO_MERCURIO_v3_1.md (de Julio, borrado el 6 de Noviembre de 2026 con el resto de documentos/historia, queda en el historial de git). La experiencia para mejorar la lectura de dirección y carátula está en Mejora_continua/GUIA_MEJORA_LECTURA.md. Todo proceso de mejora continua (Kaizen) se anota tanda por tanda en Mejora_continua/HISTORIAL_TANDAS.md, al publicar y al revisar su corrida real. Ante cualquier diferencia con el código, el árbitro es el código.
 
@@ -21,6 +21,7 @@ Desde el 19 de Octubre corre solo en un servidor de GitHub Actions todos los dí
 | Excel de cada día | Supabase, informes/ | Copia por si se pierde un correo |
 | Captura de cada día | Supabase, capturas/FECHA.zip | Texto de las páginas de remates que leyó el lector, su navegacion.json y la salida de main.py. Permite rehacer cualquier día en el PC sin el diario (desde el 1 de Noviembre de 2026). Desde el 13 de Noviembre trae también las respuestas de Haiku de los avisos de ese día, así el día se rehace solo con este archivo |
 | Marcas del día | Supabase, enviados/, intentos/, avisos/ | Evitan correos repetidos y llevan el número de intentos |
+| Registro de búsquedas sin tasación | Supabase, estado/busquedas_no_encontradas.csv | Desde el 3 de Diciembre de 2026. Solo agrega filas. Cada causa que termina en Tasación no encontrada o No es casa ni departamento, con lo que se buscó, el motivo y lo que devolvió inciti (rol, dirección del SII, destino y m²). Sirve para mejorar la regla con datos reales |
 | Memoria de tasaciones | Supabase, estado/tasaciones.csv, con respaldos/tasaciones_antes_FECHA_HHMM.csv | Desde el 2 de Diciembre de 2026. Solo agrega filas. Evita pagar dos veces una tasación de inciti. Nunca trae datos de propietarios |
 | Claves | Secretos de GitHub (10) | MERCURIO_USER, MERCURIO_PASS, ANTHROPIC_API_KEY, SUPABASE_URL, SUPABASE_KEY, GMAIL_USER, GMAIL_APP_PASSWORD, CORREO_ABOGADO, CORREO_DIEGO, INCITI_API_KEY |
 | Correo | Gmail personal nueva del robot, con contraseña de aplicación | CORREO_DIEGO es la misma cuenta del robot (decisión de Diego) |
@@ -48,7 +49,7 @@ Intenta cada 20 minutos de 5:03 a 7:05 de Chile, 7 intentos. El despertador prin
 | 1 | Error inesperado | Reintenta. No sube el historial |
 | 4 sin Excel | Sin causas nuevas pero faltó leer algo | Reintenta. En el último intento avisa al abogado que puede faltar algo y a Diego con detalle |
 
-Tasación (desde el 2 de Diciembre de 2026). Antes de main.py baja estado/tasaciones.csv. Si no la puede bajar, ese intento no tasa, para no pagar dos veces. Después de cualquier intento en que cambió, la sube con respaldo. Con Excel, manda a Diego (solo a Diego) un correo aparte con las tasaciones del día y su costo en negrita. En modo ensayo el historial se toma de respaldos/causas_ojv_antes_FECHA.xlsx, el que tenía la corrida real de esa fecha antes de anotar sus causas, así el ensayo ve las mismas causas nuevas y las tasa (tope de 5 tasaciones pagadas en ensayo, 40 en real).
+Tasación (desde el 2 de Diciembre de 2026). Antes de main.py baja estado/tasaciones.csv. Si no la puede bajar, ese intento no tasa, para no pagar dos veces. Después de cualquier intento en que cambió, la sube con respaldo. Lo mismo con estado/busquedas_no_encontradas.csv, sin respaldo, y si no se pudo bajar ese intento no la sube. Con Excel, manda a Diego (solo a Diego) un correo aparte con las tasaciones del día y su costo en negrita. En modo ensayo el historial se toma de respaldos/causas_ojv_antes_FECHA.xlsx, el que tenía la corrida real de esa fecha antes de anotar sus causas, así el ensayo ve las mismas causas nuevas y las tasa (tope de 5 tasaciones pagadas en ensayo, 40 en real).
 
 Desde las 6:00, una sola vez, avisa al abogado y a Diego que todavía no hay informe y que el último intento es a las 7:05. A las 7:05 avisa cuántos intentos se hicieron y que no se intenta más. A Diego le llega además el detalle con las últimas líneas del programa y el enlace a la corrida.
 
@@ -113,6 +114,7 @@ Nombre "Reporte 19 de octubre del 2026.xlsx", con " INCOMPLETO" si faltó algo. 
 | Versión | Fecha | Cambios |
 |---|---|---|
 | 3.1 | 5 de Julio de 2026 | DeepSeek, lectura vieja, llave de dedup con tribunal, despliegue en E:\Mercurio |
+| 5.2 | 2 de Diciembre de 2026 | Registro de búsquedas sin tasación (motor/tasacion.py, servidor/diario.py y .gitignore), estado/busquedas_no_encontradas.csv en Supabase |
 | 5.1 | 1 de Diciembre de 2026 | Formato del Excel pedido por Diego (modulo5_reporte.py). Dirección limpia y columna Tipo Inmu en la principal, Ya informadas, sin rol y la tabla aparte, sin la columna Fs., Valor UF y Valor CLP centrados. Tope de la tasación en 40 y 25 minutos (motor/tasacion.py) |
 | 5.0 | 1 de Diciembre de 2026 | Tasación comercial con la API de inciti (motor/tasacion.py nuevo, main.py, modulo5_reporte.py, motor/edicion.py, motor/filtros.py, servidor/diario.py, servidor/correo.py, config_template.py, diario.yml y .gitignore, rama tasacion unida a main). Columnas Rol avalúo, Valor venta UF, Valor venta $ e Informe en la tabla principal, memoria estado/tasaciones.csv, correo de costo solo a Diego y ensayo con el historial de antes de la corrida real. Ensayo del 1 de Diciembre con la edición del 26 de Noviembre, 5 tasaciones pagadas (UF 0,174) |
 | 4.9 | 16 de Noviembre de 2026 | Ciclo 2 de mejora de la lectura, tanda 8. Juzgados no civiles (Cobranza Laboral, Familia y Letras del Trabajo) eliminados como Policía Local (motor/edicion.py y modulo1_mercurio.py). Un aviso pegado con todas sus comunas fuera de la RM va a Descartadas en lugar de la principal (motor/filtros.py) |

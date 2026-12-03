@@ -120,3 +120,7 @@ Ensayo del 24 de Noviembre de 2026 (rama tasacion, commit 16dce6b). Corrió sin 
 
 
 Escribir motor/tasacion.py y los cambios de main.py, modulo5_reporte.py y servidor/diario.py en una copia fuera de D:\Mercurio. Pruebas con respuestas de inciti grabadas (sin cobro). Una corrida de ensayo en GitHub (el correo va solo a Diego) con unas pocas tasaciones reales. Cifras esperadas fijadas por escrito antes de publicar. Commit y push con Claude Code, un cambio por noche, después de que la anterior pase su corrida real.
+
+## 9. Publicado (1 y 2 de Diciembre de 2026)
+
+La rama tasacion se unió a main el 1 de Diciembre (92083bb), después de un ensayo con tasación real que calzó con las cifras esperadas. Cambios respecto de lo escrito arriba. Las columnas son Rol avalúo, Valor UF, Valor CLP e Informe, entre Comuna y Observaciones (Fs. ya no se muestra). El tope es de 40 tasaciones y 25 minutos por corrida. El conteo del mes en el correo de Diego quedó descartado. Desde el 2 de Diciembre las búsquedas que terminan sin tasación quedan en estado/busquedas_no_encontradas.csv. El detalle está en TASACION_VALOR_COMERCIAL.md, sección Cierre.
