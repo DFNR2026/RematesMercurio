@@ -812,3 +812,91 @@ Diego preguntó por qué 2 causas tomaron 7 minutos. Respuesta con el registro, 
 Versión 7 aplicada en instrucciones (y en instrucciones_v6, que queda como copia de trabajo). pjud_pagina.js versión 4 con la función elegirOtros, probada con node sobre los casos de C-10806-2025 (da los folios 36 y 27 de 5), C-3810-2023 (da 47, 41, 37 y 6, sin la liquidación) y C-10209-2025 (da el 20). INSTRUCCIONES_PJUD.md versión 7 con esas dos reglas, la fecha del asunto nuevo del robot, el correo sin "Sin deuda 0" y el comando del script. Texto de la tarea programada cambiado a "versión 7" con update_trigger, re-firmado por el PC de Diego. excel_deuda.py no cambió.
 
 Prompt maestro 5.3 escrito en D:\Mercurio (asunto SIN PJUD y descripción de la tarea de la Deuda), hash de git 858674b9, para publicarlo con el asunto nuevo.
+
+### 28c. Publicado (3 de Diciembre de 2026, 14.38)
+
+Claude Code hizo 3 commits y el push a main, 283c54c..a33c055 (reporte REPORTE_ASUNTO_PJUD_V7_2026-12-03.md). e01380a asunto SIN PJUD (servidor/diario.py y pruebas/test_asunto_correo.py), 442f2c7 prompt maestro 5.3, a33c055 PJUD (bitácora hasta 28b, instrucciones versión 7, pjud_pagina.js versión 4, excel_deuda.py, PROMPT_TAREA_V6.md, registro y corrida del 3 de Diciembre). 18 pruebas TODO OK. Verificado por Claude en el disco, HEAD igual a origin/main en a33c055 y los hash de git de diario.py (9f6d664f), test_asunto_correo.py (417cd721) y del prompt maestro (858674b9) son los medidos. La revisión de claves de Claude Code encontró solo nombres de secretos en la ayuda y hashes de archivos, sin valores. Su nota sobre el Excel en un repositorio público no cambia nada, los datos de los avisos son públicos. Primera corrida real con el asunto nuevo, 4 de Diciembre a las 5:03.
+
+### 28d. Montos del día 1 comprobados en el PJUD (3 de Diciembre de 2026, 16.49 a 16.55, verificado)
+
+Claude, en el Chrome de Diego, con pjud_pagina.js versión 4, sin CAPTCHA ni bloqueo. Se abrieron los 4 documentos que usó la tarea y se leyeron con zoom.
+- C-10806-2025, 29° Civil. Mandamiento folio 1 del cuaderno 3 Apremio de desposeimiento, del 10 de marzo del 2026, "3.672,7249 Unidades de Fomento, equivalentes al día 29 de julio de 2025 a la suma de $ 143.930.930". Calza con la tarea (UF, pesos, fecha y observación). otros dio los folios 36 y 27, igual que en el día 1.
+- C-3810-2023, 3° Letras de La Serena. Mandamiento folio 1 del cuaderno 2 Apremio, del 25 de octubre del 2023, "$ 1.290.859", más intereses y costas. Calza.
+- Folio 41 (Demanda Tercería, 4 páginas, leído entero). Lo principal es una tercería de prelación por $12.919.371 liquidados a octubre del 2024 (expediente administrativo 10996-2021 de La Serena). El primer otrosí es una tercería de pago por $40.869.946 de otros impuestos sin preferencia (suma de dos formularios de $1.133.931 y $39.736.015), para pagarse con el remanente. Después, "en subsidio", si la prelación no se acoge, pide tercería de pago por el crédito de lo principal. El tercer otrosí pide retener "$55.806.008". Los tres montos calzan con la tarea.
+- Folio 47 (resolución del 21 de octubre del 2024). Traslado de la tercería de prelación y de pago, y retención "hasta por la suma de $ 55.805.008". Calza.
+
+Resultado. 0 montos equivocados en 6 cifras comprobadas (n=6). El día 1 cumple el criterio de los montos de la sección 23.
+
+Hallazgo, no es un monto mal leído. El texto de Otros créditos dice "y en subsidio tercería de pago por $40.869.946 de otros impuestos". Según el escrito los $40.869.946 no van en subsidio, son una tercería de pago aparte (primer otrosí). Lo que va en subsidio es cobrar los mismos $12.919.371 como tercería de pago si no se acoge la prelación. Un abogado podría entender que los $40.869.946 solo cuentan si falla la prelación. Peso para decidir con Diego. Las cifras están bien y la celda ya pide revisar, pero la relación entre los dos créditos quedó al revés. Además $12.919.371 más $40.869.946 dan $53.789.317, y la retención pedida es $55.806.008. El escrito no explica la diferencia (supuesto, reajustes o costas), así que no se anota nada más.
+
+Tropiezo de la herramienta. En C-10806-2025 pjudClic dio x=109 y el ícono estaba en x=117, el primer clic no abrió nada (segunda vez que pasa, n=2 en unas 30 aperturas). Se corrigió mirando una captura, como dice 4c.8. En las otras 3 aperturas dio 118 y abrió bien. El primer clic en Consulta causas tampoco entró (ya está en las instrucciones).
+
+### 28e. Redacción de Otros créditos por partes del escrito (3 de Diciembre de 2026, 17.00)
+
+Decisión de Diego después de 28d. Otros créditos anota cada monto con la parte del escrito donde aparece (lo principal, primer otrosí, tercer otrosí) y con la palabra que usa el escrito, sin interpretar cómo se relacionan los créditos ("en subsidio" y parecidos). Aplicado en INSTRUCCIONES_PJUD.md, sección 4g.3, con el ejemplo de C-3810-2023, en instrucciones y en instrucciones_v6 (quedan iguales). Sigue siendo la versión 7, con una nota en el encabezado. Es la corrección de esta noche (sección 23, punto 5). pjud_pagina.js, excel_deuda.py y el texto de la tarea programada no cambian, porque la tarea lee las instrucciones del disco. Se mide en el día 2 de V3 si aparece otro crédito.
+
+## 29. V3 día 2 (4 de Diciembre de 2026)
+
+Corrida del robot. Primer intento a las 5:03, correo con Excel a los 2 destinatarios con asunto "El Mercurio, viernes 4 de diciembre del 2026 SIN PJUD (posee inciti)" (verificado en Supabase y Gmail). Es el primer correo real con el asunto nuevo y la búsqueda de Gmail de la versión 7 lo encontró solo a él.
+
+Tarea ejecutada por Diego a mano (registro en registro_pjud_2026-12-04.md, copias en corridas/2026-12-04). 1 causa, C-7072-2024 del 3° Civil de Santiago (Banco Bice, ejecutivo, Las Condes, sin tasación). Deuda CLP $275.000.000 del mandamiento folio 1 del 29 de abril del 2024. Otros créditos, el folio 90 (Tenga presente) es un hace valer créditos por $79.701.510 de capital de un pagaré FOGAPE. El folio 101 (Tenga presente) es rebaja del mínimo y modificación de bases, no va al Excel. Sin CAPTCHA. Correo final "PRUEBA 4 de diciembre del 2026 INCITI + PJUD" enviado. Trabajo en el PJUD de 12:16:59 a 12:19:31, unos 150 s para 1 causa (n=1, incluye la recuperación manual de abajo).
+
+Comprobación de Claude en el PJUD (12:22 a 12:28, sin CAPTCHA, verificado con zoom).
+- Mandamiento folio 1. "Santiago, veintinueve de Abril de dos mil veinticuatro", pague a Banco Bice "la suma de $ 275.000.000.-, más intereses y costas". Firma del mismo día (página 2). Calza.
+- Folio 90. "EN LO PRINCIPAL. Hace valer créditos que señala". Pagaré N° 4331115 FOGAPE, "el total de la obligación insoluta la que asciende a $79.701.510.- por concepto de capital". Petitorio con "$$79.701.510.-" más intereses penales y costas. Segundo otrosí, tener a la vista documentos en la causa C-6956-2024 del 29° Civil. Calza con la celda Otros créditos, que siguió la redacción por partes del escrito (28e).
+- Folio 101. Solicita reducción del mínimo (art. 499) y modifica bases a 8.312 UF. No es crédito. Calza.
+- Excel final en INFORMES_REPORTES con sha256 938d701c... igual al del registro. Deuda CLP 275000000, Deuda UF vacía, observación y Otros créditos iguales a resultados.json.
+- Resultado. 0 montos equivocados (2 cifras, n=2) y 0 otros créditos mal leídos (1 de 1).
+
+Falla del script, causa raíz encontrada (verificado). pjudCausa devolvió SIN_MANDAMIENTO con filas 0 en la tarea y otras 2 veces en la comprobación de Claude (3 de 3 en esta causa). Medido en la página, al cambiar al cuaderno de apremio la tabla queda en 0 filas y recién se llena a los 4,77 s (288 filas). El script espera 1,5 s y después solo espera a que desaparezca la palabra "Cargando", que esta página no muestra, así que lee la tabla vacía a los 2 s. En el día 1 las causas tenían 39 y 259 filas y cargaron antes de los 2 s. La tarea lo salvó esperando y aplicando a mano la lógica del script, con el mismo resultado que obtuvo Claude. Arreglo propuesto para esta noche, que pjudCausa espere a que la tabla tenga filas (y que no cambie en 1 s), con un tope, y que devuelva un estado propio si sigue vacía.
+
+Otros datos.
+- La causa trae 11 "Tenga presente" en el apremio. Con la regla de los 2 más recientes se abrieron 101 y 90, y el 90 era el crédito. Los otros 9 no se abrieron (decisión de Diego del 3 de Diciembre). Acumulado, "Tenga presente" abiertos 12, 2 eran otro crédito (n=12).
+- Corrección a la sección 28d, sin borrarla. Hoy pjudClic dio x=109 en los 3 folios y el ícono estaba en 109, porque el detalle quedó más a la izquierda. El x=109 del día 1 en C-10806-2025 pudo deberse a lo mismo y no a un error del cálculo (supuesto). Además Claude leyó mal un zoom y pensó que el ícono estaba en 118. Con la captura completa se ve bien.
+- El escrito del folio 90 dice "autos de ley de bancos" y el PJUD muestra Ejecutivo Obligación de Dar. La tarea siguió al PJUD, correcto según 4b.
+- Causa de Las Condes. La tasación no se hace en Las Condes por decisión del abogado, pero el PJUD sí la revisó, porque las instrucciones no excluyen comunas. Queda para decisión de Diego.
+
+### 29b. Decisiones de Diego después del día 2 (5 de Diciembre de 2026, 14.19)
+
+1. Las causas de Las Condes, Vitacura y Lo Barnechea no se tasan en inciti, pero sí se revisan en el PJUD. Las instrucciones ya no excluyen comunas, así que no cambia nada.
+2. El criterio de 90 s por causa no se puede concluir con 1 o 2 causas por día (127 s el día 1 con la versión 6, unos 150 s el día 2 con n=1). Se vuelve a medir cuando llegue un día con más causas, también en el PC del abogado.
+3. El arreglo de la espera de pjud_pagina.js (sección 29) quedó sin respuesta el 4 de Diciembre y no se hizo esa noche.
+
+Corrida del robot del 5 de Diciembre (verificado en Supabase y Gmail). Primer intento a las 5:04, Excel a las 5:06 y correo "El Mercurio, sábado 5 de diciembre del 2026 SIN PJUD (posee inciti)" a los 2 destinatarios. estado/tasaciones.csv pasó de 381 a 744 bytes, hubo al menos una tasación nueva (eso es de la línea de inciti y aquí no se revisa).
+
+### 29c. pjud_pagina.js versión 5, espera a que cargue la lista de folios (5 de Diciembre de 2026, 14.20 a 14.30)
+
+Visto bueno de Diego a las 14.21. Es la corrección de esta noche.
+
+Cambio. Función esperarFilas nueva. Antes de leer la tabla del cuaderno (ejecutivo, desposeimiento y Ley de Bancos), espera a que tenga filas y a que la cantidad no cambie durante 1 segundo (4 lecturas cada 250 ms), con un tope de 20 segundos. Si sigue vacía devuelve el estado nuevo TABLA_NO_CARGO, en vez de SIN_MANDAMIENTO. Corta si aparece CAPTCHA o bloqueo. pjudClic usa la misma función para leer la tabla. Lo demás no cambió (diff contra la versión 4 revisado, sintaxis comprobada con node --check).
+
+Pruebas.
+- En el PJUD, en el Chrome de Diego, sin CAPTCHA, 4 búsquedas seguidas sin volver a la portada. C-7072-2024 (288 filas, mandamiento folio 1, otros 101 y 90), C-10806-2025 (39 filas, folio 1, otros 36 y 27), C-3810-2023 (259 filas, folio 1, otros 47, 41, 37 y 6, cuaderno de tercería) y otra vez C-7072-2024. Las 4 iguales a lo comprobado en los días 1 y 2, ninguna leyó filas de la causa anterior. La espera nueva tomó 1,26 s en las 4. Hoy la página respondió rápido y la demora del 4 de Diciembre no se repitió, así que el caso lento no se vio en vivo (n=0).
+- Simulación del caso lento con node, la misma función con una tabla falsa. Vacía hasta los 4,77 s como el 4 de Diciembre, devuelve 288 filas a los 4,0 s de espera. Tabla que llega por partes (0, 100 y 288), devuelve 288. Tabla ya cargada, devuelve a los 1,25 s. Tabla que nunca carga, devuelve 0 a los 20 s (TABLA_NO_CARGO).
+
+INSTRUCCIONES_PJUD.md, tabla del paso 4a. Fila nueva TABLA_NO_CARGO (repetir una vez, después sin monto con su observación, nunca concluir que no hay mandamiento). SIN_MANDAMIENTO dice ahora que si la lista todavía carga se espera 5 s y se repite una vez. Nota en el encabezado. Copiado a instrucciones e instrucciones_v6 (iguales, comprobado con cmp). El texto de la tarea programada no cambia, porque lee las instrucciones del disco.
+
+Costo en tiempo. Cada causa ejecutiva o Ley de Bancos suma como mínimo 1,25 s.
+
+## 30. Instalación pospuesta y entrega nueva del Excel final (11 de Diciembre de 2026, 12.01)
+
+Decisiones de Diego.
+1. La instalación en el PC del abogado queda pospuesta sin fecha. La tarea sigue en el PC de Diego.
+2. El Excel final se entrega ante todo como archivo para descargar dentro de la misma conversación de la tarea. Además, si no es difícil, la tarea lo manda por Gmail a Diego y al correo del abogado que está registrado (hasta hoy el correo final iba solo al buzón del robot).
+
+Para aplicarlo se usan los mismos dos destinatarios del correo del robot (CORREO_DIEGO, que es la cuenta del robot, y CORREO_ABOGADO, verificado en el correo del 4 y del 5 de Diciembre). Las direcciones no se escriben en este archivo. Se aplica en el paso 6 de las instrucciones después de que Diego lo confirme y decida si el asunto deja de llevar "PRUEBA".
+
+Aparte, el texto "Actualizando con El Mercurio... Se bajan y se cargan las ediciones nuevas que la nube ya leyó" es de Agendar_Remates (interfaz/agenda.html línea 465 e interfaz/nube.py, revisado en solo lectura). No es de este proyecto y desde aquí no se modifica.
+
+### 30b. Entrega del Excel final en dos fases (11 de Diciembre de 2026, 12.20)
+
+Decisión de Diego (12.09). Mientras duren las pruebas el correo final no le llega al abogado. Cuando la tarea esté lista, el Excel final se descarga en la conversación de la tarea y además se manda a Diego y al abogado. Lo de Agendar_Remates era de otro chat.
+
+Aplicado en INSTRUCCIONES_PJUD.md (instrucciones e instrucciones_v6 iguales, comprobado con cmp).
+- Tabla de datos con dos fases. La columna "Valor en el PC de Diego (pruebas)" no cambió de nombre, así que el texto de la tarea programada sigue igual. La otra columna pasa a "Valor en la fase definitiva", con las mismas carpetas de D:\Mercurio, porque la instalación en el PC del abogado quedó pospuesta. Fila "A quién se manda el correo final". En pruebas, solo el buzón del robot, que es también el correo de Diego. En la fase definitiva, todos los destinatarios del campo Para del correo del robot del día, que son Diego y el abogado. Así la dirección del abogado no queda escrita en el repositorio público.
+- Paso 1.2 anota los destinatarios del correo del robot (en el registro, solo cuántos son).
+- Paso 6.1 nuevo, el Excel final se envía con SendUserFile como archivo para descargar en la conversación de la tarea, antes del correo. Si no está disponible, el mensaje final dice dónde quedó en el PC (supuesto, no está probado que una tarea programada tenga SendUserFile).
+- Paso 6.2, el correo final según la fase. Regla 7, mensaje 6 y el pie del correo ajustados ("Este correo lo envía Claude de forma automática").
+- Para pasar a la fase definitiva hay que cambiar en el texto de la tarea programada la columna que usa. Eso queda para cuando Diego la dé por lista.
+
+Tasación de inciti. El enlace al PDF ya se guarda desde el 2 de Diciembre en la columna pdf_url de estado/tasaciones.csv (verificado en el código, motor/tasacion.py líneas 83 y 569). No hace falta cambio. El PDF mismo no se guarda, y Diego pidió solo el enlace.

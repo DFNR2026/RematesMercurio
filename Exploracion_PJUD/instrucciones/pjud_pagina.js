@@ -1,4 +1,5 @@
 // Script de página para la Consulta de causas de la Oficina Judicial Virtual (OJV) del PJUD.
+// Versión 5 (5 de Diciembre de 2026). Espera a que la tabla de folios tenga filas y no cambie antes de leerla (bitácora sección 29).
 // Versión 4 (3 de Diciembre de 2026). Otros créditos con solo los 2 "Tenga presente" más recientes (bitácora sección 28).
 // Versión 3 (2 de Diciembre de 2026). Agrega la lista de otros créditos (bitácora secciones 25 y 25b).
 // Versión 2 (27 de Noviembre de 2026, corregida tras la prueba en frío, bitácora sección 18).
@@ -44,6 +45,21 @@
   const fecha = s => { const m = String(s).match(/(\d{2})\/(\d{2})\/(\d{4})/); return m ? +(m[3] + m[2] + m[1]) : 0; };
   const ch = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('change', {bubbles: true})); };
   const dato = r => ({folio: S(r.cells[0].innerText), desc: S(r.cells[5].innerText).slice(0, 40), fecha: S(r.cells[6].innerText).slice(0, 10)});
+
+  // Espera a que la tabla de folios del detalle tenga filas y que su cantidad no cambie durante 1 segundo, con un
+  // tope de 20 segundos (versión 5, 5 de Diciembre de 2026). La página no muestra la palabra "Cargando" al cambiar
+  // de cuaderno, y en C-7072-2024 la tabla quedó en 0 filas hasta los 4,77 s (bitácora sección 29).
+  const filasDe = m => [...m.querySelectorAll('table tbody tr')].filter(r => r.cells.length >= 8);
+  const esperarFilas = async m => {
+    let n = -1, igual = 0;
+    for (let i = 0; i < 80; i++) {
+      await sl(250);
+      if (cap() || bloqueo()) return -1;
+      const k = filasDe(m).length;
+      if (k > 0 && k === n) { igual++; if (igual >= 4) return k; } else { igual = 0; n = k; }
+    }
+    return filasDe(m).length;
+  };
 
   // INICIO elegirOtros. Folios para Otros créditos (decisión de Diego del 3 de Diciembre de 2026). Todos los que digan
   // crédito, valer, tercería o acumulación (sin liquidación) y solo los 2 escritos "Tenga presente" más recientes.
@@ -159,7 +175,15 @@
       R.pasos.push('apremio ' + T() + ' ' + (Date.now() - t) / 1000 + 's');
     }
 
-    const filas = [...m.querySelectorAll('table tbody tr')].filter(r => r.cells.length >= 8);
+    // Versión 5. La tabla se lee solo cuando ya tiene filas y no cambia. Si sigue vacía, no se concluye que falta el documento.
+    if (R.tipo !== 'OTRO') {
+      t = Date.now();
+      const k = await esperarFilas(m);
+      if (k < 0) return fin('CAPTCHA_O_BLOQUEO_EN_DETALLE');
+      R.pasos.push('tabla ' + T() + ' ' + (Date.now() - t) / 1000 + 's ' + k + ' filas');
+      if (k === 0) return fin('TABLA_NO_CARGO');
+    }
+    const filas = filasDe(m);
     R.filas = filas.length;
 
     if (R.tipo !== 'OTRO') {
@@ -197,7 +221,7 @@
   window.pjudClic = async (folio, desc, ancho) => {
     const m = document.querySelector('#modalDetalleCivil');
     if (!m) return 'SIN_DETALLE';
-    const filas = [...m.querySelectorAll('table tbody tr')].filter(r => r.cells.length >= 8);
+    const filas = filasDe(m);
     const r = filas.find(r => S(r.cells[0].innerText) === String(folio) && S(r.cells[5].innerText).startsWith(String(desc || '')));
     if (!r) return 'FOLIO_NO_ENCONTRADO';
     r.scrollIntoView({block: 'center'});
