@@ -19,6 +19,8 @@ import openpyxl
 from openpyxl.styles import PatternFill, Font, Alignment, Border, Side
 from openpyxl.formatting.rule import FormulaRule
 from openpyxl.utils import get_column_letter
+from openpyxl.cell.rich_text import CellRichText, TextBlock
+from openpyxl.cell.text import InlineFont
 
 from config import CAUSAS_XLSX, BASE_DIR, REPORTES_DIR, SHEET_CAUSAS
 from modulo1_mercurio import _clave_causa
@@ -248,6 +250,42 @@ def _con_direccion_dividida(filas: list[dict]) -> list[dict]:
     return out
 
 
+# Avisos por tribunal en Observaciones, solo en la tabla principal (pedido de Diego del 11 de Diciembre de 2026).
+# 21°, 23° y 27° Juzgado Civil de Santiago son extremadamente lentos (el 27 es el peor) y llevan el aviso en negrita y rojo.
+# En el 8° Juzgado Civil de Santiago el abogado conoce a la coordinadora, y va en letra normal. Solo los de Santiago.
+AVISO_LENTO = "TRIBUNAL EXTREMADAMENTE LENTO PRECAUCIÓN!"
+AVISO_COORDINADORA = "Abogado: conoce la coordinadora"
+_TRIB_LENTOS = {21, 23, 27}
+_TRIB_COORDINADORA = {8}
+_FONT_AVISO_LENTO = InlineFont(b=True, color="FFFF0000", sz=10)
+_RE_CIVIL_STGO = re.compile(r"^\s*(\d{1,2})\s*[°º]?\s*juzgado\s+civil\s+de\s+santiago\s*$", re.IGNORECASE)
+
+
+def aviso_tribunal(tribunal) -> str | None:
+    """'lento', 'coordinadora' o None según el número del Juzgado Civil de Santiago."""
+    m = _RE_CIVIL_STGO.match(str(tribunal or ""))
+    if not m:
+        return None
+    n = int(m.group(1))
+    if n in _TRIB_LENTOS:
+        return "lento"
+    if n in _TRIB_COORDINADORA:
+        return "coordinadora"
+    return None
+
+
+def observacion_con_aviso(tribunal, texto):
+    """Observación de la tabla principal con el aviso del tribunal adelante. El aviso de tribunal lento va como texto
+    enriquecido (solo esa frase en negrita y rojo). Sin aviso devuelve el texto tal cual."""
+    texto = "" if texto is None else str(texto)
+    tipo = aviso_tribunal(tribunal)
+    if tipo == "lento":
+        return CellRichText([TextBlock(_FONT_AVISO_LENTO, AVISO_LENTO)] + ([" " + texto] if texto else []))
+    if tipo == "coordinadora":
+        return AVISO_COORDINADORA + (". " + texto if texto else "")
+    return texto
+
+
 def _columnas_para(causas: list[dict]) -> list:
     if not any("tas_uf" in c for c in causas):
         return _COLUMNAS
@@ -292,6 +330,8 @@ def _escribir_hoja_datos(wb: openpyxl.Workbook, causas: list[dict], nombre: str,
             # Corte: eliminar prefijo "C.A. de " para ahorrar espacio
             if campo == "corte" and isinstance(valor, str) and valor.startswith("C.A. de "):
                 valor = valor[8:]
+            if campo == "observaciones":
+                valor = observacion_con_aviso(causa.get("tribunal"), valor)   # 11 de Diciembre de 2026 (Diego)
 
             cell = ws.cell(row=row_idx, column=col_idx, value=valor)
             cell.fill      = fill

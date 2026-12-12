@@ -106,7 +106,8 @@ def main():
     resultados = json.load(open(a.resultados, encoding="utf-8"))
     por_llave = {llave(x["rol"], x["anio"], x["tribunal"]): x for x in resultados}
 
-    wb = openpyxl.load_workbook(a.entrada)
+    # rich_text=True conserva el aviso de tribunal lento en negrita y rojo de Observaciones (11 de Diciembre de 2026).
+    wb = openpyxl.load_workbook(a.entrada, rich_text=True)
     if "Remates" not in wb.sheetnames:
         sys.exit("ERROR. El Excel no tiene la hoja Remates.")
     ws = wb["Remates"]
