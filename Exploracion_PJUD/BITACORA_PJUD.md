@@ -900,3 +900,7 @@ Aplicado en INSTRUCCIONES_PJUD.md (instrucciones e instrucciones_v6 iguales, com
 - Para pasar a la fase definitiva hay que cambiar en el texto de la tarea programada la columna que usa. Eso queda para cuando Diego la dé por lista.
 
 Tasación de inciti. El enlace al PDF ya se guarda desde el 2 de Diciembre en la columna pdf_url de estado/tasaciones.csv (verificado en el código, motor/tasacion.py líneas 83 y 569). No hace falta cambio. El PDF mismo no se guarda, y Diego pidió solo el enlace.
+
+### 30c. Publicado (11 de Diciembre de 2026, 23.50)
+
+Claude Code publicó 1d8d33a con la bitácora hasta 30b, INSTRUCCIONES_PJUD.md, pjud_pagina.js versión 5 y la corrida del 4 de Diciembre, junto con 43bcf5e (aviso por tribunal en Observaciones, que también cambia excel_deuda.py para abrir el Excel con rich_text=True y no perder el rojo) y 1a31c1a (prompt maestro 5.5). Push a33c055..1d8d33a, verificado por Claude en el disco. Sigue pendiente la prueba de la descarga del Excel en la conversación de la tarea.
