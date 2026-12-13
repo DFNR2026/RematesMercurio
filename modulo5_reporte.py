@@ -123,8 +123,8 @@ _BORDER_THIN  = Border(
 _COLUMNAS = [
     ("ROL",             "rol",                 9,  None),
     ("Año",             "año",                 6,  None),
-    ("Corte",           "corte",              20,  None),
-    ("Tribunal",        "tribunal",           30,  None),
+    ("Corte",           "corte",               6,  None),   # angosta, 12 de Diciembre de 2026 (ver _FONT_CORTE)
+    ("Tribunal",        "tribunal",            7,  None),   # angosta, se ve el número grande y el resto se corta (Diego)
     ("Demandante",      "demandante",         26,  None),
     ("Demandado",       "demandado",          26,  None),
     ("Dirección",       "dir_limpia",         30,  None),
@@ -286,6 +286,47 @@ def observacion_con_aviso(tribunal, texto):
     return texto
 
 
+# Corte y Tribunal angostos (pedido de Diego del 12 de Diciembre de 2026, en el PC del abogado, con menos resolución,
+# Observaciones quedaba muy a la derecha). El texto de las celdas no cambia, porque la tarea de la Deuda del PJUD los lee por
+# su nombre. Solo cambia cómo se ven. Corte en letra muy chica. Tribunal con el número grande y en negrita y el resto chico,
+# en una columna de 7 donde se ve el número y el resto se corta (Diego, con una foto, el mismo 12 de Diciembre).
+_FONT_CORTE = Font(size=6)
+_FONT_TRIB_NUM = InlineFont(b=True, sz=11)
+_FONT_TRIB_RESTO = InlineFont(sz=6)
+_RE_TRIB_NUM = re.compile(r"^(\s*\d{1,2}\s*[°º])(\s*)(\S.*)$")
+
+
+def tribunal_compacto(texto):
+    """'27° Juzgado Civil de Santiago' como texto enriquecido, '27°' grande y en negrita y el resto en letra chica. El texto
+    queda idéntico (str() del resultado es igual a la entrada). Sin número al comienzo devuelve el texto tal cual."""
+    t = "" if texto is None else str(texto)
+    m = _RE_TRIB_NUM.match(t)
+    if not m or "juzgado" not in m.group(3).lower():
+        return t
+    return CellRichText([TextBlock(_FONT_TRIB_NUM, m.group(1)), TextBlock(_FONT_TRIB_RESTO, m.group(2) + m.group(3))])
+
+
+def _reubicar_tablas_de_abajo(ws, inicio_sr: int, fin_sr: int) -> None:
+    """Tablas debajo de la principal, que comparten columnas con ella. Como Corte (C) y Tribunal (D) quedaron angostas, la
+    tabla de avisos sin rol se corre 3 columnas desde la B (B, C y D quedan vacías) y las demás 1 columna desde la D (D queda
+    vacía), así lo largo cae en columnas anchas. Solo se mueven celdas, ningún texto cambia. El Tribunal de la columna A va
+    con el número grande, como en la principal."""
+    ultima = get_column_letter(ws.max_column + 3)
+    rangos = [(rg.min_row, rg.min_col, rg.max_row, rg.max_col) for rg in ws.merged_cells.ranges if rg.min_row >= inicio_sr]
+    for r1, c1, r2, c2 in rangos:
+        ws.unmerge_cells(start_row=r1, start_column=c1, end_row=r2, end_column=c2)
+    ws.move_range(f"B{inicio_sr}:{ultima}{fin_sr - 1}", cols=3)
+    if ws.max_row >= fin_sr:
+        ws.move_range(f"D{fin_sr}:{ultima}{ws.max_row}", cols=1)
+    for r1, c1, r2, c2 in rangos:
+        ws.merge_cells(start_row=r1, start_column=c1, end_row=r2, end_column=c2 + (3 if r1 < fin_sr else 1))
+    combinadas = {r for r1, _, r2, _ in rangos for r in range(r1, r2 + 1)}
+    for r in range(inicio_sr, ws.max_row + 1):
+        a = ws.cell(row=r, column=1)
+        if r not in combinadas and isinstance(a.value, str) and a.font is not None and not a.font.b:
+            a.value = tribunal_compacto(a.value)
+
+
 def _columnas_para(causas: list[dict]) -> list:
     if not any("tas_uf" in c for c in causas):
         return _COLUMNAS
@@ -314,6 +355,8 @@ def _escribir_hoja_datos(wb: openpyxl.Workbook, causas: list[dict], nombre: str,
         cell.alignment = _ALIGN_CENTER
         cell.border    = _BORDER_THIN
         ws.column_dimensions[get_column_letter(col_idx)].width = ancho
+        if header in ("Corte", "Tribunal"):            # encabezado achicable en la columna angosta (12 de Diciembre de 2026)
+            cell.alignment = Alignment(horizontal="center", vertical="center", shrink_to_fit=True)
 
     ws.row_dimensions[1].height = 22
     ws.freeze_panes = "A2"  # congelar fila de encabezados
@@ -332,6 +375,8 @@ def _escribir_hoja_datos(wb: openpyxl.Workbook, causas: list[dict], nombre: str,
                 valor = valor[8:]
             if campo == "observaciones":
                 valor = observacion_con_aviso(causa.get("tribunal"), valor)   # 11 de Diciembre de 2026 (Diego)
+            if campo == "tribunal":
+                valor = tribunal_compacto(valor)                                # 12 de Diciembre de 2026 (Diego)
 
             cell = ws.cell(row=row_idx, column=col_idx, value=valor)
             cell.fill      = fill
@@ -341,6 +386,9 @@ def _escribir_hoja_datos(wb: openpyxl.Workbook, causas: list[dict], nombre: str,
 
             if fmt_num and valor != "":
                 cell.number_format = fmt_num
+            if campo == "corte":
+                cell.font = _FONT_CORTE
+                cell.alignment = Alignment(horizontal="left", vertical="center", shrink_to_fit=True)
             # Tasación. Un texto en la celda del valor va a la izquierda. El informe es un enlace. Una tasación de más
             # de 6 meses va en amarillo (decisiones de Diego del 24 de Noviembre de 2026).
             if campo in ("tas_uf", "tas_clp"):
@@ -527,6 +575,8 @@ def _escribir_hoja_datos(wb: openpyxl.Workbook, causas: list[dict], nombre: str,
                 cell.border = _BORDER_THIN
                 cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=(k == "dir_limpia"))
             ws.row_dimensions[r_a].height = 30
+
+    _reubicar_tablas_de_abajo(ws, inicio_sr, fin_sr)                    # 12 de Diciembre de 2026 (Diego)
 
 
 # ─────────────────────────────────────────────────────────────────

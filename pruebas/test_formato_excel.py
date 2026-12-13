@@ -96,7 +96,9 @@ filas = {}
 for row in ws.iter_rows(values_only=True):
     if row and row[0] in ("Tribunal",) and row[3] == "Dirección":
         filas.setdefault("enc", []).append(row[:7])
-todo = [tuple(r) for r in ws.iter_rows(values_only=True)]
+# Las tablas de abajo se corren de columna desde el 12 de Diciembre de 2026 (Corte y Tribunal angostos), así que se
+# comparan los textos de cada fila en orden, sin las celdas vacías.
+todo = [tuple(v for v in r if v not in (None, "")) for r in ws.iter_rows(values_only=True)]
 revisar("Ya informadas con Tipo Inmu", ("Tribunal", "ROL", "Año", "Dirección", "Tipo Inmu", "Publicado en El Mercurio") in
         [t[:6] for t in todo] and any(t[:6] == ("9° Juzgado Civil de Santiago", "2", "2024", "Kivi 491", "Pasaje",
                                                "1 de diciembre del 2026") for t in todo))
