@@ -300,12 +300,29 @@ try:
             and subidas[1] == f"{D.P}estado/tasaciones.csv", str(subidas))
     D.E.existe = lambda remoto: (_ for _ in ()).throw(RuntimeError("caída"))
     revisar("Si no se puede bajar, ese intento no tasa", D.bajar_tasaciones() is False)
-    D.TAS_RESUMEN.write_text(json.dumps({"fecha": "2026-11-25", "pagadas_hoy": 6, "mes_total": 30, "uf_usada": 41399.0}), encoding="utf-8")
-    T.COSTO_UF, T.BASE_PLAN = 0.0371, 27          # plan de Noviembre, como se escribió esta revisión
-    D.correo_tasaciones()
-    T.COSTO_UF, T.BASE_PLAN = _plan
-    revisar("Correo de tasaciones solo a Diego, con negrita", len(correos) == 1 and correos[0][0] == ["diego@ejemplo"]
-            and "<b>Hoy se hicieron 6 tasaciones." in correos[0][3] and "unos $5.500" in correos[0][2], str(correos[:1]))
+    # Desde el 14 de Diciembre de 2026 (Diego) no hay correo aparte de tasaciones. El conteo va en una línea del correo
+    # con Excel, que también recibe el abogado, y sin costos.
+    from datetime import date as _date
+    D.TAS_RESUMEN.write_text(json.dumps({"fecha": _date.today().isoformat(), "pagadas_hoy": 6, "mes_total": 30,
+                                         "uf_usada": 41399.0, "reutilizadas": 1}), encoding="utf-8")
+    D.correo_excel(Path("Reporte prueba.xlsx"), "Causas nuevas 3. Avisos sin rol 0", incompleto=False)
+    cuerpo = correos[-1][2] if correos else ""
+    revisar("Un solo correo, el del Excel", len(correos) == 1, str(len(correos)))
+    revisar("El correo con Excel trae la línea de tasaciones", "Tasaciones de inciti. Hoy se hicieron 6 tasaciones, en "
+            in cuerpo and "van 30. Además, 1 ya estaban tasadas" in cuerpo, cuerpo[-300:])
+    revisar("La línea no trae costos", "UF" not in cuerpo.split("Tasaciones de inciti.")[-1].split("\n")[0] and "$" not in cuerpo)
+    correos.clear()
+    D.TAS_RESUMEN.write_text(json.dumps({"fecha": "2026-11-25", "pagadas_hoy": 6, "mes_total": 30}), encoding="utf-8")
+    D.correo_excel(Path("Reporte prueba.xlsx"), "Causas nuevas 3. Avisos sin rol 0", incompleto=False)
+    revisar("Un resumen de otro día no se usa", correos and "Tasaciones de inciti" not in correos[-1][2])
+    correos.clear()
+    D.TAS_RESUMEN.write_text(json.dumps({"fecha": _date.today().isoformat(), "pagadas_hoy": 0, "mes_total": 30}), encoding="utf-8")
+    D.correo_excel(Path("Reporte prueba.xlsx"), "Causas nuevas 3. Avisos sin rol 0", incompleto=False)
+    revisar("Sin tasaciones hoy no va la línea", correos and "Tasaciones de inciti" not in correos[-1][2])
+    D.TAS_RESUMEN.write_text("no es json", encoding="utf-8")
+    revisar("Un resumen dañado no detiene el correo", D.linea_tasaciones() is None)
+    revisar("linea_conteo con 1 tasación", T.linea_conteo({"fecha": "2026-12-14", "pagadas_hoy": 1, "mes_total": 14})
+            == "Tasaciones de inciti. Hoy se hizo 1 tasación, en diciembre van 14.")
     # Registro de búsquedas sin tasación en Supabase (2 de Diciembre de 2026)
     D.E.existe = lambda remoto: remoto in nube
     subidas.clear()

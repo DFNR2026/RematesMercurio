@@ -171,6 +171,9 @@ def correo_excel(excel: Path, salida: str, incompleto: bool) -> None:
         lineas += ["", "ATENCIÓN. Este informe puede estar incompleto. Al programa le faltó leer algo.",
                    "En el Excel, la hoja Resumen explica qué faltó. Diego ya fue avisado.",
                    "Si lo necesita, puede revisar los remates en El Mercurio, Clasificados, sección 1616."]
+    conteo = linea_tasaciones()
+    if conteo:
+        lineas += ["", conteo]
     lineas += ["", PIE]
     # Desde el 3 de Diciembre de 2026 (Diego). El correo con Excel dice que no trae el PJUD, para distinguirlo del
     # correo final "INCITI + PJUD" que manda la tarea de la Deuda desde el PC del abogado.
@@ -262,8 +265,26 @@ def subir_tasaciones() -> None:
         log(f"No se pudo guardar la memoria de tasaciones ({type(e).__name__}). La corrida sigue")
 
 
+def linea_tasaciones() -> str | None:
+    """La línea con el conteo de tasaciones de inciti del día para el correo con Excel (14 de Diciembre de 2026, Diego).
+    Nunca detiene el correo. Solo si el resumen es de hoy (lo escribe motor/tasacion.py con la fecha del día en que corre)."""
+    try:
+        if not TAS_RESUMEN.exists():
+            return None
+        r = json.loads(TAS_RESUMEN.read_text(encoding="utf-8"))
+        if r.get("fecha") != date.today().isoformat():
+            return None
+        from motor.tasacion import linea_conteo
+        return linea_conteo(r)
+    except Exception as e:
+        log(f"No se pudo armar la línea de tasaciones ({type(e).__name__}). El correo sale sin ella")
+        return None
+
+
 def correo_tasaciones() -> None:
-    """Correo solo a Diego con las tasaciones del día y su costo, en negrita (decisión de Diego del 24 de Noviembre)."""
+    """Correo solo a Diego con las tasaciones del día y su costo, en negrita (decisión de Diego del 24 de Noviembre).
+    Desde el 14 de Diciembre de 2026 ya no se manda (Diego lo encontró innecesario). El conteo va en una línea del correo
+    con Excel (linea_tasaciones). Se deja la función por si se quiere volver a usar."""
     try:
         if not TAS_RESUMEN.exists():
             return
@@ -416,7 +437,6 @@ def main() -> int:
         E.subir_texto(f"pendiente_correo excel={excel.name}", MARCA)
         correo_excel(excel, salida, incompleto=(codigo == 4))
         E.subir_texto(f"enviado excel={excel.name}", MARCA)
-        correo_tasaciones()
         return 0
     if codigo == 0:
         # Regla de los 4 días. Sin causas nuevas, main.py igual anota las causas repetidas del día. Si el historial cambió,

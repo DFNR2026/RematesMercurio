@@ -602,6 +602,30 @@ def _n(n, singular, plural):
     return f"{n} {singular if n == 1 else plural}"
 
 
+def linea_conteo(r):
+    """Una línea para el correo con Excel, que también recibe el abogado. Solo el conteo de tasaciones, sin costos. Reemplaza al
+    correo aparte de las tasaciones (pedido de Diego del 14 de Diciembre de 2026, el costo se ve en el panel de inciti).
+    Devuelve None si hoy no pasó nada con inciti."""
+    hoy = r.get("pagadas_hoy", 0)
+    otros = []
+    if r.get("reutilizadas"):
+        otros.append(f"{r['reutilizadas']} ya estaban tasadas y no se pagaron de nuevo")
+    if r.get("sin_comparables"):
+        otros.append(f"{r['sin_comparables']} sin ventas parecidas")
+    if r.get("fallas"):
+        otros.append(f"{r['fallas']} con falla del servicio")
+    if r.get("tope_alcanzado"):
+        otros.append("se alcanzó el tope de tasaciones del día")
+    if not hoy and not otros:
+        return None
+    mes = MESES[int(r["fecha"][5:7]) - 1]
+    texto = (f"Tasaciones de inciti. Hoy se {'hizo' if hoy == 1 else 'hicieron'} {_n(hoy, 'tasación', 'tasaciones')}, "
+             f"en {mes} van {r.get('mes_total', hoy)}.")
+    if otros:
+        texto += " Además, " + ", ".join(otros) + "."
+    return texto
+
+
 def texto_correo(r, uf_valor=None):
     """Las líneas del correo de Diego. Supone que nadie más usa las valorizaciones de la base del plan (BASE_PLAN)."""
     hoy = r.get("pagadas_hoy", 0)
