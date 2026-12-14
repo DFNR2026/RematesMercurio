@@ -609,7 +609,9 @@ def linea_conteo(r):
     hoy = r.get("pagadas_hoy", 0)
     otros = []
     if r.get("reutilizadas"):
-        otros.append(f"{r['reutilizadas']} ya estaban tasadas y no se pagaron de nuevo")
+        n = r["reutilizadas"]
+        otros.append(f"{n} ya estaba tasada y no se pagó de nuevo" if n == 1
+                     else f"{n} ya estaban tasadas y no se pagaron de nuevo")
     if r.get("sin_comparables"):
         otros.append(f"{r['sin_comparables']} sin ventas parecidas")
     if r.get("fallas"):

@@ -309,7 +309,7 @@ try:
     cuerpo = correos[-1][2] if correos else ""
     revisar("Un solo correo, el del Excel", len(correos) == 1, str(len(correos)))
     revisar("El correo con Excel trae la línea de tasaciones", "Tasaciones de inciti. Hoy se hicieron 6 tasaciones, en "
-            in cuerpo and "van 30. Además, 1 ya estaban tasadas" in cuerpo, cuerpo[-300:])
+            in cuerpo and "van 30. Además, 1 ya estaba tasada y no se pagó de nuevo." in cuerpo, cuerpo[-300:])
     revisar("La línea no trae costos", "UF" not in cuerpo.split("Tasaciones de inciti.")[-1].split("\n")[0] and "$" not in cuerpo)
     correos.clear()
     D.TAS_RESUMEN.write_text(json.dumps({"fecha": "2026-11-25", "pagadas_hoy": 6, "mes_total": 30}), encoding="utf-8")
@@ -323,6 +323,8 @@ try:
     revisar("Un resumen dañado no detiene el correo", D.linea_tasaciones() is None)
     revisar("linea_conteo con 1 tasación", T.linea_conteo({"fecha": "2026-12-14", "pagadas_hoy": 1, "mes_total": 14})
             == "Tasaciones de inciti. Hoy se hizo 1 tasación, en diciembre van 14.")
+    revisar("linea_conteo con 2 reutilizadas, en plural", T.linea_conteo({"fecha": "2026-12-14", "reutilizadas": 2,
+            "mes_total": 14}).endswith("Además, 2 ya estaban tasadas y no se pagaron de nuevo."))
     # Registro de búsquedas sin tasación en Supabase (2 de Diciembre de 2026)
     D.E.existe = lambda remoto: remoto in nube
     subidas.clear()
