@@ -1,5 +1,5 @@
 # Prompt Maestro. Extractor El Mercurio Digital (RM)
-# Versión 5.6 (12 de Diciembre de 2026). Versión 4.0 aprobada por Diego el 21 de Octubre de 2026
+# Versión 5.7 (14 de Diciembre de 2026). Versión 4.0 aprobada por Diego el 21 de Octubre de 2026
 
 > Uno de los dos documentos base del proyecto. Este dice cómo funciona el programa y sus reglas, y cambia poco. ESTADO_PROYECTO.md (en D:\Mercurio, fuera de git) dice en qué estamos, las decisiones y los pendientes. Reemplaza a PROMPT_MAESTRO_MERCURIO_v3_1.md (de Julio, borrado el 6 de Noviembre de 2026 con el resto de documentos/historia, queda en el historial de git). La experiencia para mejorar la lectura de dirección y carátula está en Mejora_continua/GUIA_MEJORA_LECTURA.md. Todo proceso de mejora continua (Kaizen) se anota tanda por tanda en Mejora_continua/HISTORIAL_TANDAS.md, al publicar y al revisar su corrida real. Ante cualquier diferencia con el código, el árbitro es el código.
 
@@ -49,7 +49,7 @@ Intenta cada 20 minutos de 5:03 a 7:05 de Chile, 7 intentos. El despertador prin
 | 1 | Error inesperado | Reintenta. No sube el historial |
 | 4 sin Excel | Sin causas nuevas pero faltó leer algo | Reintenta. En el último intento avisa al abogado que puede faltar algo y a Diego con detalle |
 
-Tasación (desde el 2 de Diciembre de 2026). Antes de main.py baja estado/tasaciones.csv. Si no la puede bajar, ese intento no tasa, para no pagar dos veces. Después de cualquier intento en que cambió, la sube con respaldo. Lo mismo con estado/busquedas_no_encontradas.csv, sin respaldo, y si no se pudo bajar ese intento no la sube. Con Excel, manda a Diego (solo a Diego) un correo aparte con las tasaciones del día y su costo en negrita. En modo ensayo el historial se toma de respaldos/causas_ojv_antes_FECHA.xlsx, el que tenía la corrida real de esa fecha antes de anotar sus causas, así el ensayo ve las mismas causas nuevas y las tasa (tope de 5 tasaciones pagadas en ensayo, 40 en real).
+Tasación (desde el 2 de Diciembre de 2026). Antes de main.py baja estado/tasaciones.csv. Si no la puede bajar, ese intento no tasa, para no pagar dos veces. Después de cualquier intento en que cambió, la sube con respaldo. Lo mismo con estado/busquedas_no_encontradas.csv, sin respaldo, y si no se pudo bajar ese intento no la sube. Desde el 15 de Diciembre de 2026 ya no hay correo aparte de tasaciones (Diego, 14 de Diciembre). El correo con Excel lleva una línea con el conteo del día y del mes, sin costos, porque también la recibe el abogado (servidor/diario.linea_tasaciones y motor/tasacion.linea_conteo). El costo se ve en el panel de inciti. Antes, con Excel, iba a Diego (solo a Diego) un correo aparte con las tasaciones del día y su costo en negrita. En modo ensayo el historial se toma de respaldos/causas_ojv_antes_FECHA.xlsx, el que tenía la corrida real de esa fecha antes de anotar sus causas, así el ensayo ve las mismas causas nuevas y las tasa (tope de 5 tasaciones pagadas en ensayo, 40 en real).
 
 Asunto SIN PJUD (decisión de Diego del 1 de Diciembre de 2026). El correo con Excel dice que no trae la deuda del PJUD, para distinguirlo del correo final "<fecha> INCITI + PJUD" que manda la tarea de la Deuda desde el PC del abogado. Los correos sin Excel (Sin causas nuevas, Todavía no hay informe, Hoy no hay informe) siguen con "Remates El Mercurio, ...".
 
@@ -118,6 +118,7 @@ Nombre "Reporte 19 de octubre del 2026.xlsx", con " INCOMPLETO" si faltó algo. 
 | Versión | Fecha | Cambios |
 |---|---|---|
 | 3.1 | 5 de Julio de 2026 | DeepSeek, lectura vieja, llave de dedup con tribunal, despliegue en E:\Mercurio |
+| 5.7 | 14 de Diciembre de 2026 | Sin correo aparte de tasaciones, una línea con el conteo en el correo con Excel (servidor/diario.py, motor/tasacion.py y pruebas/test_tasacion.py) |
 | 5.6 | 12 de Diciembre de 2026 | Corte y Tribunal angostos en el Excel y tablas de abajo corridas a la derecha (modulo5_reporte.py, pruebas/test_corte_tribunal.py y pruebas/test_formato_excel.py) |
 | 5.5 | 11 de Diciembre de 2026 | Aviso por tribunal en Observaciones (modulo5_reporte.py, pruebas/test_aviso_tribunal.py y Exploracion_PJUD/instrucciones/excel_deuda.py) |
 | 5.4 | 11 de Diciembre de 2026 | Solo documento. La fila de la memoria de tasaciones dice qué columnas guarda, incluido el enlace al PDF de inciti, y que el PDF mismo no se guarda |
