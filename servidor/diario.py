@@ -12,6 +12,12 @@ Pasos.
    otro caso        no se sube el historial. Si no es el último intento, sale para que el siguiente reintente.
                     Desde las 6:00, una sola vez, avisa que todavía no hay informe y que el último intento es a las 7:05.
                     En el último intento (desde las 7:00) avisa cuántos intentos se hicieron y que no se intenta más.
+   5 a las 7        (17 de Diciembre de 2026) se leyó el diario completo y no aparece la sección 1616. En vez de
+                    rendirse, avisa al abogado y a Diego que se presume que no la han publicado y que se seguirá
+                    intentando a las 8, a las 9 y por última vez a las 10. Deja la marca avisos/FECHA_sin_1616.txt.
+                    Con esa marca los intentos de las 8 y las 9 no mandan correos si fallan, y el de las 10 es el último.
+                    Sin esa marca, un intento de las 8 a las 10 solo trabaja si el día no terminó (sin enviado ni
+                    sin_informe), por ejemplo si el intento de las 7:05 nunca corrió.
 5. Tasación con inciti (24 de Noviembre de 2026). Baja estado/tasaciones.csv antes de main.py y la sube después de
    cualquier intento en que cambió (con respaldo), para no pagar dos veces una tasación. Si no se pudo bajar, ese
    intento no tasa. Con Excel, manda a Diego (solo a Diego) el correo de las tasaciones del día y su costo.
@@ -42,13 +48,17 @@ MODO = os.environ.get("MODO", "real").strip() or "real"
 FECHA = (os.environ.get("FECHA") or "").strip() or date.today().isoformat()
 AHORA = datetime.now()  # hora de Chile, porque el flujo fija TZ=America/Santiago
 _forzado = os.environ.get("INTENTO_FINAL", "").strip()
-FINAL = _forzado == "1" or (not _forzado and AHORA.hour >= 7)
+FORZADO = _forzado == "1"
+FINAL = FORZADO or (not _forzado and AHORA.hour >= 7)
 HORA_AVISO = 6        # desde esta hora, un aviso de que todavía no hay informe
 ULTIMO_INTENTO = "7:05"
+HORA_ULTIMO_EXTRA = 10   # sin sección 1616 a las 7, se sigue a las 8, 9 y 10 (decisión de Diego, 17 de Diciembre de 2026)
+EXTENDIDO = False        # True si hoy ya se avisó que no aparece la sección 1616. Lo fija main()
 P = "" if MODO == "real" else "pruebas/ensayo/"
 MARCA = f"{P}enviados/{FECHA}.txt"
 MARCA_6AM = f"{P}avisos/{FECHA}_todavia_no.txt"
 MARCA_FINAL = f"{P}avisos/{FECHA}_sin_informe.txt"
+MARCA_SIN_1616 = f"{P}avisos/{FECHA}_sin_1616.txt"
 CONTADOR = f"{P}intentos/{FECHA}.txt"
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 INFORMES = RAIZ / "Informe final"
@@ -64,6 +74,16 @@ PIE = ("Este correo lo envía un programa automático cada mañana. No es necesa
 
 def log(msg: str) -> None:
     print(f"[diario] {msg}", flush=True)
+
+
+def es_final() -> bool:
+    """Último intento del día. A mano siempre. Si hoy se avisó que no aparece la sección 1616, el último es el de las 10.
+    Si no, el de las 7 en adelante, como siempre."""
+    if FORZADO:
+        return True
+    if EXTENDIDO:
+        return AHORA.hour >= HORA_ULTIMO_EXTRA
+    return FINAL
 
 
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
@@ -329,6 +349,9 @@ def motivo_simple(codigo: int) -> str:
         3: (f"El programa no pudo leer El Mercurio del {ft}.\n"
             "Esto NO significa que no haya remates. Significa que el programa no logró entrar al diario.\n"
             "No es un problema de su computador."),
+        5: (f"No se ha encontrado la sección 1616 en ninguna parte de El Mercurio del {ft}.\n"
+            "Se presume que El Mercurio todavía no la ha publicado.\n"
+            "No es un problema de su computador ni del programa."),
     }.get(codigo, (f"El programa tuvo un error y no generó el informe del {ft}.\n"
                    "No es un problema de su computador ni de su internet."))
 
@@ -338,18 +361,42 @@ def aviso_todavia_no(codigo: int) -> None:
     ft = fecha_texto()
     texto = (f"Todavía no es posible hacer el informe de remates del {ft}.\n"
              f"{motivo_simple(codigo).replace('Por eso no hay informe de hoy. ', '')}\n"
-             f"El programa lo seguirá intentando solo. El último intento será a las {ULTIMO_INTENTO} de la mañana.\n"
-             "Si sale bien antes, le llegará el informe como siempre.")
+             + ("El programa lo seguirá intentando solo hasta las 7:05. Si a esa hora la sección todavía no aparece, "
+                "se intentará también a las 8, a las 9 y por última vez a las 10 de la mañana.\n"
+                if codigo == 5 else
+                f"El programa lo seguirá intentando solo. El último intento será a las {ULTIMO_INTENTO} de la mañana.\n")
+             + "Si sale bien antes, le llegará el informe como siempre.")
     pref = "ENSAYO. " if MODO != "real" else ""
     enviar(para_todos(), f"{pref}Remates El Mercurio, {ft}. Todavía no hay informe", f"Buenos días.\n\n{texto}\n\n{PIE}")
     log("Aviso de las 6 enviado")
 
 
+def aviso_sin_1616() -> None:
+    """17 de Diciembre de 2026. A las 7, una sola vez, cuando se leyó el diario completo y no aparece la sección 1616.
+    Va al abogado y a Diego. Texto pedido por Diego."""
+    ft = fecha_texto()
+    texto = (f"Todavía no es posible hacer el informe de remates del {ft}.\n"
+             f"No se ha encontrado la sección 1616 en ninguna parte de El Mercurio del {ft}. "
+             "Se presume que todavía no se ha publicado.\n"
+             "No es un problema de su computador ni del programa.\n"
+             "Se seguirá intentando a las 8, a las 9 y el último intento será a las 10 de la mañana.\n"
+             "Si sale bien antes, le llegará el informe como siempre.")
+    pref = "ENSAYO. " if MODO != "real" else ""
+    enviar(para_todos(), f"{pref}Remates El Mercurio, {ft}. Todavía no aparecen los remates",
+           f"Buenos días.\n\n{texto}\n\n{PIE}")
+    log("Aviso de las 7 enviado (no aparece la sección 1616, se sigue a las 8, 9 y 10)")
+
+
 def avisos_de_falla(codigo: int, salida: str, solo_diego: bool = False, intentos: int = 0) -> None:
     ft = fecha_texto()
     simple = motivo_simple(codigo)
+    hasta = str(HORA_ULTIMO_EXTRA) if EXTENDIDO else ULTIMO_INTENTO
+    if codigo == 5 and EXTENDIDO:
+        simple = (f"La sección 1616 siguió sin aparecer en El Mercurio del {ft}.\n"
+                  "Se presume que El Mercurio no la publicó hoy o la publicará más tarde.\n"
+                  "No es un problema de su computador ni del programa.")
     if intentos:
-        simple = (f"Se hicieron {intentos} intento(s) entre las 5 y las {ULTIMO_INTENTO} de la mañana y el problema sigue. "
+        simple = (f"Se hicieron {intentos} intento(s) entre las 5 y las {hasta} de la mañana y el problema sigue. "
                   "No se intentará más por hoy.\n" + simple)
     simple += ("\nDiego ya fue avisado.\n"
                "Mientras tanto puede revisar los remates en El Mercurio, Clasificados, sección 1616.")
@@ -366,7 +413,10 @@ def avisos_de_falla(codigo: int, salida: str, solo_diego: bool = False, intentos
 
 
 def main() -> int:
-    log(f"Edición {FECHA}. Modo {MODO}. Hora {AHORA:%H:%M}. Último intento {'sí' if FINAL else 'no'}")
+    global EXTENDIDO
+    EXTENDIDO = E.existe(MARCA_SIN_1616)
+    log(f"Edición {FECHA}. Modo {MODO}. Hora {AHORA:%H:%M}. Último intento {'sí' if es_final() else 'no'}"
+        + (". Hoy se sigue hasta las 10 porque a las 7 no aparecía la sección 1616" if EXTENDIDO else ""))
     if MODO == "real" and not os.environ.get("INTENTO_FINAL") and E.existe(MARCA_FINAL):
         log("Hoy ya se avisó que no hubo informe. No se intenta más")
         return 0
@@ -446,8 +496,13 @@ def main() -> int:
         correo_sin_causas(con_fallos=False)
         E.subir_texto("enviado sin causas nuevas", MARCA)
         return 0
-    if not FINAL:
-        if AHORA.hour >= HORA_AVISO and not E.existe(MARCA_6AM):
+    if codigo == 5 and FINAL and not FORZADO and not EXTENDIDO and AHORA.hour < HORA_ULTIMO_EXTRA:
+        aviso_sin_1616()
+        E.subir_texto(f"avisado a las {AHORA:%H:%M}, {intentos} intentos", MARCA_SIN_1616)
+        log("No aparece la sección 1616. Se sigue intentando a las 8, 9 y 10")
+        return 0
+    if not es_final():
+        if not EXTENDIDO and AHORA.hour >= HORA_AVISO and not E.existe(MARCA_6AM):
             aviso_todavia_no(codigo)
             E.subir_texto(f"avisado a las {AHORA:%H:%M}, código {codigo}", MARCA_6AM)
         log("No salió bien y no es el último intento. El siguiente intento lo vuelve a probar")
@@ -469,9 +524,11 @@ if __name__ == "__main__":
     except Exception:
         detalle = traceback.format_exc()
         print(detalle, flush=True)
-        if FINAL:
+        if es_final():
             try:
                 avisos_de_falla(1, detalle)
+                # Marca de fin del día, para que un intento de las 8 a las 10 no vuelva a avisar (17 de Diciembre de 2026)
+                E.subir_texto("código 1, error inesperado", MARCA_FINAL)
             except Exception:
                 traceback.print_exc()
         sys.exit(1)

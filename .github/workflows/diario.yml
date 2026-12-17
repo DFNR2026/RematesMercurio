@@ -3,7 +3,10 @@
 # en Supabase y los siguientes no hacen nada. Desde las 6:00 avisa una vez que todavía no hay informe.
 # A las 7:05 (último intento) avisa cuántos intentos se hicieron y que no se intenta más.
 # GitHub usa hora universal (UTC) y Chile cambia de hora (UTC-3 en verano, UTC-4 en invierno).
-# Por eso los horarios cubren las dos horas y el primer paso se salta cualquier intento fuera de 5:00 a 7:10 de Chile.
+# Por eso los horarios cubren las dos horas y el primer paso se salta cualquier intento fuera de 5:00 a 10:10 de Chile.
+# Intentos de las 8, 9 y 10 (17 de Diciembre de 2026). Si a las 7 se leyó el diario y no aparece la sección 1616,
+# diario.py avisa y sigue a las 8, 9 y 10. Los días normales esos intentos ven la marca de enviado y no hacen nada.
+# Respaldo de GitHub de esos intentos a los :03 (en invierno cae uno a las 7:03, que se porta como el de las 7:05).
 # A mano (Run workflow) corre por defecto en modo ensayo, que manda el correo solo a CORREO_DIEGO.
 # Despertador principal (19 de Octubre). cron-job.org llama a la API de GitHub (workflow_dispatch) con
 # origen=automatico y modo=real en los mismos horarios. Esa corrida se trata igual que un horario de GitHub
@@ -17,6 +20,8 @@ on:
     - cron: "3,23,43 8,9 * * *"
     - cron: "5 10,11 * * *"
     - cron: "25,45 10 * * *"
+    # Verano 8:03 9:03 10:03 (11:03 queda fuera de la ventana). Invierno 7:03 8:03 9:03 10:03.
+    - cron: "3 11,12,13,14 * * *"
   workflow_dispatch:
     inputs:
       modo:
@@ -54,13 +59,13 @@ jobs:
       # vacío, y diario.py decide por la hora (último intento desde las 7:00). Corregido el 21 de Octubre de 2026.
       INTENTO_FINAL: ${{ (github.event_name != 'schedule' && inputs.origen != 'automatico') && '1' || '' }}
     steps:
-      - name: Revisar la hora de Chile (fuera de 5:00 a 7:10 no se intenta)
+      - name: Revisar la hora de Chile (fuera de 5:00 a 10:10 no se intenta)
         id: hora
         run: |
           hm=$(date +%H%M)
           echo "Hora de Chile $(date '+%H:%M')"
           echo "Origen ${{ github.event_name }} / ${{ inputs.origen }}. Automático $AUTOMATICO. Modo $MODO"
-          if [ "$AUTOMATICO" = "si" ] && [ "$MODO" = "real" ] && { [ "$hm" -lt 0500 ] || [ "$hm" -gt 0710 ]; }; then
+          if [ "$AUTOMATICO" = "si" ] && [ "$MODO" = "real" ] && { [ "$hm" -lt 0500 ] || [ "$hm" -gt 1010 ]; }; then
             echo "Fuera de la ventana. Este intento no hace nada."
             echo "seguir=no" >> "$GITHUB_OUTPUT"
           else

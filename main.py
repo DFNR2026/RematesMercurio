@@ -13,6 +13,8 @@ Códigos de salida (los lee ejecutar_mercurio.bat para mostrar el aviso correcto
     2  la edición no está publicada todavía
     3  no se pudo leer el diario (no hay informe)
     4  hay informe, pero puede estar incompleto (dice qué pasó y qué hacer)
+    5  se leyó el diario completo y ninguna página trae la sección 1616 (se presume que no la han publicado).
+       Agregado el 17 de Diciembre de 2026. El servidor sigue intentando a las 8, 9 y 10
     1  error inesperado del programa
 
 Traspaso del 17 de Octubre de 2026. Se retiró el lector viejo de PDFs (modulo1_parser, carpeta Diarios), que ya no existía.
@@ -185,6 +187,13 @@ def main() -> None:
             fallos = metricas.get("fallos") or []
             if fallos:
                 _imprimir_fallos(fallos)
+            if not metricas.get("ediciones") and metricas.get("sin_seccion"):
+                # 17 de Diciembre de 2026. Se leyeron todas las páginas y ninguna trae la sección 1616.
+                # Código propio para que el servidor lo distinga de "no se pudo leer el diario" (código 3).
+                print()
+                print("  NO se generó informe. Se leyó El Mercurio completo y ninguna página trae la sección 1616.")
+                print("  Se presume que El Mercurio todavía no la publica.")
+                sys.exit(5)
             if not metricas.get("ediciones"):
                 print()
                 print("  NO se generó informe. No se pudo leer ninguna edición.")

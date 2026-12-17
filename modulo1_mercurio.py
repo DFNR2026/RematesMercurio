@@ -196,6 +196,9 @@ def extraer_mercurio(fecha=None, *, dry_run: bool = False, usar_captura: bool = 
     if motivo:
         log.error(motivo)
     resultados, fallos, avisos_programa, no_disponibles, leidas = [], [], [], [], []
+    # Ediciones que se leyeron completas pero sin ninguna página con la cornisa 1616 (17 de Diciembre de 2026).
+    # Ese día El Mercurio subió tarde las páginas de clasificados y el robot las buscó antes de que existieran.
+    sin_seccion = []
     for f in fechas:
         fp = F.fecha_palabras(f.isoformat())
         try:
@@ -212,6 +215,10 @@ def extraer_mercurio(fecha=None, *, dry_run: bool = False, usar_captura: bool = 
                 log.error("La edición del %s no está disponible o no tiene páginas legibles", f.isoformat())
             else:
                 avisos_programa.append(f"El diario del {fp} no trae la sección de remates de propiedades.")
+                # Solo cuenta como "sección no publicada" si todas las páginas se pudieron leer. Si alguna falló,
+                # la sección podría estar en ella y es una falla de lectura (código 3), no del diario.
+                if not any(str(a).startswith("No se pudo leer ") for a in informe.get("alarmas") or []):
+                    sin_seccion.append(fp)
             continue
         leidas.append(f.isoformat())
         for al in informe.get("alarmas") or []:
@@ -250,7 +257,8 @@ def extraer_mercurio(fecha=None, *, dry_run: bool = False, usar_captura: bool = 
 
     if dry_run:
         log.info("DRY RUN completado. Ediciones con remates %s", leidas)
-        _ultimas_metricas = {"fallos": fallos, "ediciones": leidas, "avisos_programa": avisos_programa}
+        _ultimas_metricas = {"fallos": fallos, "ediciones": leidas, "avisos_programa": avisos_programa,
+                             "sin_seccion": sin_seccion}
         return []
 
     historico = _cargar_causas_historico()
@@ -269,6 +277,7 @@ def extraer_mercurio(fecha=None, *, dry_run: bool = False, usar_captura: bool = 
         "en_historial": tabla["en_historial"], "ya_informadas": tabla["ya_informadas"], "fallos": fallos, "avisos_programa": avisos_programa,
         "avisos_cortados": sum(r["avisos_cortados"] for r in resultados),
         "partidores": sum(len(r["partidores"]) for r in resultados),
+        "sin_seccion": sin_seccion,
     }
     log.info("=" * 60)
     log.info("  RESUMEN LECTURA MERCURIO (motor nuevo)")
