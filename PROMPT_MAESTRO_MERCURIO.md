@@ -1,5 +1,5 @@
 # Prompt Maestro. Extractor El Mercurio Digital (RM)
-# Versión 5.7 (14 de Diciembre de 2026). Versión 4.0 aprobada por Diego el 21 de Octubre de 2026
+# Versión 5.8 (17 de Diciembre de 2026). Versión 4.0 aprobada por Diego el 21 de Octubre de 2026
 
 > Uno de los dos documentos base del proyecto. Este dice cómo funciona el programa y sus reglas, y cambia poco. ESTADO_PROYECTO.md (en D:\Mercurio, fuera de git) dice en qué estamos, las decisiones y los pendientes. Reemplaza a PROMPT_MAESTRO_MERCURIO_v3_1.md (de Julio, borrado el 6 de Noviembre de 2026 con el resto de documentos/historia, queda en el historial de git). La experiencia para mejorar la lectura de dirección y carátula está en Mejora_continua/GUIA_MEJORA_LECTURA.md. Todo proceso de mejora continua (Kaizen) se anota tanda por tanda en Mejora_continua/HISTORIAL_TANDAS.md, al publicar y al revisar su corrida real. Ante cualquier diferencia con el código, el árbitro es el código.
 
@@ -30,7 +30,7 @@ config.py sigue fuera de git. En el servidor se arma en cada corrida desde confi
 
 ## Corrida diaria (servidor/diario.py)
 
-Intenta cada 20 minutos de 5:03 a 7:05 de Chile, 7 intentos. El despertador principal es cron-job.org, que llama a la API de GitHub (workflow_dispatch) con modo=real y origen=automatico, con la zona America/Santiago. El horario propio de GitHub queda de respaldo, porque desde Agosto de 2026 GitHub atrasa o no dispara los horarios (comprobado el 19 de Octubre). La llave de GitHub vive solo en cron-job.org. GitHub programa en hora universal, por eso el flujo tiene horarios que cubren las dos horas de Chile y su primer paso salta lo que cae fuera de 5:00 a 7:10.
+Intenta cada 20 minutos de 5:03 a 7:05 de Chile, 7 intentos. Desde el 17 de Diciembre de 2026 hay además intentos a las 8, 9 y 10, que solo trabajan si a las 7 no aparecía la sección 1616 (código 5) o si el día no terminó (por ejemplo, si el de las 7:05 no corrió). Los días normales ven la marca de enviado o de sin informe y no hacen nada. El despertador principal es cron-job.org, que llama a la API de GitHub (workflow_dispatch) con modo=real y origen=automatico, con la zona America/Santiago. El horario propio de GitHub queda de respaldo, porque desde Agosto de 2026 GitHub atrasa o no dispara los horarios (comprobado el 19 de Octubre). La llave de GitHub vive solo en cron-job.org. GitHub programa en hora universal, por eso el flujo tiene horarios que cubren las dos horas de Chile y su primer paso salta lo que cae fuera de 5:00 a 7:10.
 
 Último intento. Las corridas de cron-job.org y del horario de GitHub dejan INTENTO_FINAL vacío y diario.py decide por la hora (es el último intento desde las 7:00). Las corridas a mano con el botón son último intento forzado. Hasta el 21 de Octubre las de cron-job.org quedaban como último intento por un error de la expresión de GitHub (a && '' || '1' da '1'), arreglado en 145cd2d.
 
@@ -46,6 +46,7 @@ Intenta cada 20 minutos de 5:03 a 7:05 de Chile, 7 intentos. El despertador prin
 | 0 sin Excel | No hubo causas nuevas (puede haber ya informadas) | Sube las respuestas, y el historial si cambió. Correo "Sin causas nuevas" |
 | 2 | La edición aún no está publicada | Reintenta |
 | 3 | No pudo leer el diario | Reintenta. No sube el historial |
+| 5 | Leyó el diario completo y ninguna página trae la sección 1616 (desde el 17 de Diciembre de 2026) | Reintenta. En el intento de las 7 no se rinde. Avisa al abogado y a Diego "No se ha encontrado la sección 1616 en ninguna parte de El Mercurio... Se presume que todavía no se ha publicado... Se seguirá intentando a las 8, a las 9 y el último intento será a las 10" (asunto "Todavía no aparecen los remates") y deja avisos/FECHA_sin_1616.txt. Con esa marca los intentos de las 8 y las 9 no mandan correos si fallan y el de las 10 es el último, que avisa "entre las 5 y las 10". Si alguna página no se pudo leer, sigue siendo código 3 |
 | 1 | Error inesperado | Reintenta. No sube el historial |
 | 4 sin Excel | Sin causas nuevas pero faltó leer algo | Reintenta. En el último intento avisa al abogado que puede faltar algo y a Diego con detalle |
 
@@ -118,6 +119,7 @@ Nombre "Reporte 19 de octubre del 2026.xlsx", con " INCOMPLETO" si faltó algo. 
 | Versión | Fecha | Cambios |
 |---|---|---|
 | 3.1 | 5 de Julio de 2026 | DeepSeek, lectura vieja, llave de dedup con tribunal, despliegue en E:\Mercurio |
+| 5.8 | 17 de Diciembre de 2026 | Código 5 cuando la sección 1616 no aparece, aviso a las 7 y reintentos a las 8, 9 y 10. Ventana de GitHub hasta las 10:10, horario de respaldo a los :03 de las 8, 9 y 10, y tres trabajos nuevos en cron-job.org (servidor/diario.py, main.py, modulo1_mercurio.py, .github/workflows/diario.yml y pruebas/test_sin_1616.py). Causa, el 17 de Diciembre El Mercurio subió tarde las páginas de clasificados |
 | 5.7 | 14 de Diciembre de 2026 | Sin correo aparte de tasaciones, una línea con el conteo en el correo con Excel (servidor/diario.py, motor/tasacion.py y pruebas/test_tasacion.py) |
 | 5.6 | 12 de Diciembre de 2026 | Corte y Tribunal angostos en el Excel y tablas de abajo corridas a la derecha (modulo5_reporte.py, pruebas/test_corte_tribunal.py y pruebas/test_formato_excel.py) |
 | 5.5 | 11 de Diciembre de 2026 | Aviso por tribunal en Observaciones (modulo5_reporte.py, pruebas/test_aviso_tribunal.py y Exploracion_PJUD/instrucciones/excel_deuda.py) |
