@@ -96,15 +96,15 @@ INICIO = re.compile(
     r"|EXTRACTO\s+\d{1,2}\s*[°º]\s*(?:JUZGADO|TRIBUNAL)\b"                  # Mercurio, 17 de Octubre. "Ltda.’. EXTRACTO 3°JUZGADO CIVIL DE Viña del Mar" iba pegado al rol 1442-2024 (16-10 y 17-10)
     r"|(?<=[a-záéíóúñ] )\d{1,2}\s*[°º]\s+JUZGADO\s+CIVIL\b(?=.{0,120}?\b(?:[Rr]ematar[áa]|[Rr]emata|[Ss]ubastar[áa])\b)"
                                                                             # "pagarse al contado 15° JUZGADO CIVIL SANTIAGO. ... Rematará" sin punto antes (visto el 2026-10-06)
-    r"|(?:(?<=\. )|(?<=\.’ )|(?<=\.” )|(?<=\.\) )|^)(?:"                    # o un encabezado de tribunal al comenzar una oración
+    r"|(?:(?<=\. )|(?<=\.- )|(?<=\.’ )|(?<=\.” )|(?<=\.\) )|^)(?:"                    # o un encabezado de tribunal al comenzar una oración
     rf"(?:ANTE\s+(?:EL\s+)?)?{ORDINAL}\s+(?:JUZGADO|TRIBUNAL|JUZ)"
     r"|JUZGADO\s+(?:DE\s+)?(?:COBRANZA|LETRAS|FAMILIA)"
-    r"|EXTRACTO\s+(?:PARTICI|NOTIFICACI)"
+    r"|EXTRACTO\s+(?:PARTICI|NOTIFICACI|PARA\s+PUBLICACI)"                # PARA PUBLICACIÓN (partidor pegado a 12450-2024, 20 de Diciembre)
     r"|(?:EXTRACTO\.?\s+)?ANTE\s+(?:(?:EL|LA)\s+)?(?:SEÑORA?\s+)?JUEZ"          # EXTRACTO. ANTE EL SEÑOR JUEZ Árbitro (pegado al 30° Civil, visto el 2026-10-06)
     r"|(?:[A-ZÁÉÍÓÚÑ]+\s+){1,4}REMATA\b"                                  # COMUNA PROVIDENCIA REMATA (partidor sin rol, visto el 2026-10-11)
     r"|JUEZA?\s+[ÁA]RBITR[OA]\b"                                          # JUEZ ÁRBITRO ARTURO GÓMEZ Tomás (pegado a Cobranza, visto el 2026-10-06)
     r"|JUEZ\s+PARTIDOR\b"                                                  # JUEZ PARTIDOR, CRISTIÁN LESCOT Jerez, rematará (sin rol, visto el 2026-10-14)
-    r"|(?:PRIMER|SEGUNDO|TERCER)\s+LLAMADO\b"                              # TERCER LLAMADO - AVISO DE REmate (sin rol, visto el 2026-10-14)
+    r"|(?:EN\s+)?(?:PRIMER|SEGUNDO|TERCER|CUARTO|QUINTO|SEXTO)\s+LLAMADO\b"                              # TERCER LLAMADO - AVISO DE REmate (sin rol, visto el 2026-10-14)
     r")")
 CIERRE = re.compile(r"(?:(?:El|La)\s+)?Secretar[ií]\w*(?:\s*\(\w+\))?(?:\s*/\s*a)?\.?|Actuario[^.]{0,60}\.|Ministro de Fe\.?", re.I)
 
