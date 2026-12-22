@@ -191,6 +191,34 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 ---
 
+## Ciclo 3, tanda 9. Dirección no comprobada (21 de Diciembre de 2026)
+
+**Qué buscaba arreglar.** Mini kaizen pedido por Diego. Del 2 al 21 de Diciembre, 4 de 47 causas de la tabla principal llegaron con "Dirección no comprobada" (17442-2023, 26166-2018, 1297-2023 y 9860-2024). Para Diego es el error más grave, porque el aviso trae la dirección. Las 4 eran fallas del programa. Había otras 3 causas con la misma clase de falla en Excluidas y Descartadas, donde no se veía.
+
+**Cambios.**
+- (D13) Antes, "el taller N° 5 del edificio" quedaba en rojo porque taller no era un tipo de unidad conocido. Ahora sí (17442-2023, Coquimbo 718). Un taller o un local no se busca en inciti y dice "No es casa ni departamento".
+- (D14) Antes, si la IA daba "casa A13" con la frase "Unidad A13", quedaba en rojo. Ahora vale si "casa A13" está impreso en el aviso (22524-2024, 15214-2024).
+- (D15) Antes, "19.761" y "19761" eran números distintos. Ahora son el mismo, y también se entiende "1,302" con coma (9860-2024, Los Peumos 19761).
+- (D16) Antes, "B-cuatrocientos cinco" y "B-405" no coincidían. Ahora sí (1379-2025).
+- (D17) Antes, un pasaje cuyo nombre es un número y que no tiene numeración quedaba en rojo. Ahora sale "Pasaje cincuenta y seis, lote 8, manzana 42" (26166-2018).
+- (M2) Antes, dos remates numerados con el mismo mínimo se contaban como uno. Ahora como dos (1297-2023, Quinta Avenida 1437).
+
+**Resultado medido.** En las 20 ediciones del 2 al 21 de Diciembre los rojos bajan de 26 a 6 de 641 avisos leídos. En 33 ediciones y 1.810 avisos, cero de verde a rojo y cero filas que cambien de tabla. Las 22 pruebas terminan bien. Detalle en ciclo3_tanda9/MEDICION_TANDA9.md.
+
+**Corrida real.** Pendiente, la primera después de publicar.
+
+**Commits.** Pendiente de publicar. Carpeta ciclo3_tanda9.
+
+---
+
+## Ciclo 3, tanda 10. Tasación no encontrada (en preparación, 21 de Diciembre de 2026)
+
+**Qué busca arreglar.** 11 de 47 causas con "Tasación no encontrada" del 2 al 21 de Diciembre. En 3 inciti sí trajo la propiedad y la regla no la reconoció (9348-2025, 2225-2021 y 15187-2025). En otras 3 faltó buscar de otra forma (6757-2025, 2087-2024 y 14187-2024).
+
+**Estado.** Escrita y probada en copia, sin publicar. Espera la corrida real de la tanda 9 y el script de búsquedas sin cobro. Detalle en ciclo3_tanda10/MEDICION_TANDA10.md.
+
+---
+
 ## En espera
 
 Nada por ahora. F11, M1, G4 y G5 entraron a la tanda 7 por decisión de Diego del 14 de Noviembre. Texto anterior, que queda como registro.
