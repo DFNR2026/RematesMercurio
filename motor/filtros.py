@@ -513,6 +513,36 @@ def _unir(textos):
     return " / ".join(out)
 
 
+# --- Remates de derechos (decisión de Diego del 21 de Diciembre de 2026) -------------------------------------------------
+# Cuando se remata solo una parte de los derechos sobre la propiedad ("el 6,25% de los derechos", "los derechos de don X en el
+# inmueble"), la causa no interesa y va a Descartadas. Casi todos los avisos nombran los derechos en los bienes comunes, así que
+# solo cuenta si los derechos son lo que se remata, sin otra propiedad nombrada entre el verbo y la palabra, y antes del mínimo.
+_BIEN = r"(?:departamentos?|depto|inmuebles?|propiedad(?:es)?|casas?|sitios?|lotes?|parcelas?|unidad|oficinas?|bodegas?|estacionamientos?|terrenos?|viviendas?|hijuelas?)"
+_PORCION = (r"(?:(?<![\d,.])\d{1,2}(?:,\d+)?\s*%|(?<!cien )\bpor\s+ciento)\s*(?:\([^)]{0,40}\)\s*)?(?:de\s+|del\s+|sobre\s+)(?:los\s+|la\s+|el\s+|sus\s+)?"
+            r"(?:acciones\s+y\s+)?(?:derechos\b|dominio\b|" + _BIEN + r"\b)")
+_DE_ALGUIEN = (r"(?<!totalidad de los )(?<!todos los )(?<!100% de los )\bderechos\s+(?:hereditarios\s+|cuotativos\s+)?(?:"
+               r"(?:equivalentes?|iguales|ascendentes|correspondientes)\s+al?\s"
+               r"|(?:del|de\s+la|de\s+los|de|de\s+el)\s+(?:don\b|doña\b|demandad|ejecutad|deudor|(?-i:[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\s+[A-ZÁÉÍÓÚÑ]))"
+               r"|(?:de\s+)?que\s+(?:es\s+dueñ|posee|tiene|le\s+corresponde)"
+               r"|(?:sobre|en)\s+(?:el\s+|la\s+|un\s+|una\s+)?" + _BIEN + r"\b)")
+_DERECHOS = re.compile(rf"{_PORCION}|{_DE_ALGUIEN}", re.I)
+_VERBO_REMATE = re.compile(r"\b(?:remat|subast)\w*", re.I)
+
+
+def remate_de_derechos(texto: str) -> str | None:
+    """'Remate de derechos (6,25%)' si el aviso remata solo derechos sobre la propiedad. None si remata la propiedad."""
+    t = re.sub(r"\s+", " ", texto or "")
+    fin = re.search(r"m[ií]nim[oa]", t, re.I)
+    t = t[:fin.start()] if fin else t
+    for m in _DERECHOS.finditer(t):
+        verbos = [v for v in _VERBO_REMATE.finditer(t, 0, m.start())]
+        if not verbos or re.search(rf"\b{_BIEN}\b", t[verbos[-1].end():m.start()], re.I) or re.search(r"proporci[oó]n|bienes\s+comunes", t[m.start():m.end() + 45], re.I):
+            continue
+        p = re.search(r"(?<![\d,.])\d{1,2}(?:,\d+)?\s*%", t[m.start():m.end() + 160])
+        return "Remate de derechos" + (f" ({p.group(0).replace(' ', '')})" if p else "")
+    return None
+
+
 # --- Reparto en las tablas del Excel ------------------------------------------------------------------------------------
 # --- Regla de los 4 días (decisión de Diego del 20 de Octubre de 2026) ---------------------------------------------------
 # Un remate que no se hace y se vuelve a pedir tarda como mínimo 2 meses en reaparecer. Por eso, si una causa ya se informó
@@ -586,6 +616,12 @@ def aplicar(resultados: list, historico: dict, corte_de=None) -> dict:
     fecha_lote = min((r["fecha"] for r in resultados), default=date.today().isoformat())
     for c in causas.values():
         eds = sorted({av.get("edicion", "") for av in c["avisos"]} - {""})
+        # Tanda 10, DR1. Remates de derechos a Descartadas (Diego, 21 de Diciembre de 2026). No se anotan en la memoria. Un aviso
+        # pegado a otro o con varios remates sigue el camino de siempre, para no perder lo que venga con él.
+        _dr = [remate_de_derechos(av["texto"]) if (av.get("n_remates") or 1) == 1 else None for av in c["avisos"]]
+        if _dr and all(_dr) and not any("roles distintos en un mismo trozo" in a for a in c["alertas"]):
+            descartados.append({"rol": c["rol"], "año": c["año"], "tribunal": c["tribunal"], "motivo": _dr[0], "monto": None})
+            continue
         # Ciclo 2, tanda 6, T1. Los terrenos sin calle desaparecen del todo, como los partidores (decisión de Diego del
         # 13 de Noviembre de 2026). No van a ninguna tabla ni a la memoria.
         _todas = propiedades(c)
