@@ -18,7 +18,7 @@ detector no encuentra señales de una).
 """
 import hashlib, json, re
 from pathlib import Path
-from motor.numeros_texto import numeros_en, palabras_a_cifras, _sin_tildes
+from motor.numeros_texto import numeros_en, palabras_a_cifras, _sin_tildes, PALABRAS
 from motor.ia_comun import buscar_frase, MODELO
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -87,14 +87,18 @@ def calle_clave(t: str | None) -> str:
     """'calle Pasaje Estación Casma' y 'Pasaje Estación Casma' dan 'estacion casma'."""
     return _TIPO_CALLE.sub("", norm(t))
 
+# Ciclo 2 de mejora, tipo D9 (8 de Noviembre de 2026). "departamento 2.708" es el 2708 y no el 2 (rol 14652-2025).
+# Tanda 9, tipo D15 (21 de Diciembre de 2026). Lo mismo en el número de la calle. Una lectura dio "19.761" y la otra "19761"
+# para "Los Peumos N° 19.761" y quedaba en rojo (rol 9860-2024).
+_MILES = re.compile(r"(?<=\d)\.(?=\d{3}(?!\d))")
+
+
 def numeros_clave(t: str | None) -> tuple:
-    return tuple(sorted((n.lstrip("0") or "0") for n in re.findall(r"\d+", t or "")))
+    return tuple(sorted((n.lstrip("0") or "0") for n in re.findall(r"\d+", _MILES.sub("", t or ""))))
 
 # También en plural (arreglo 2 del ajuste, 14-10 aviso 3, "las oficinas números 602 y 603")
-_UNIDAD = re.compile(r"\b(departamento|depto|dpto|casa|oficina|local|vivienda|unidad|bodega|estacionamiento|lote|sitio|parcela)(?:s|es)?\b", re.I)
-
-# Ciclo 2 de mejora, tipo D9 (8 de Noviembre de 2026). "departamento 2.708" es el 2708 y no el 2 (rol 14652-2025).
-_MILES = re.compile(r"(?<=\d)\.(?=\d{3}(?!\d))")
+# Tanda 9, tipo D13 (21 de Diciembre de 2026). También "taller" ("el taller N° 5 del edificio", rol 17442-2023).
+_UNIDAD = re.compile(r"\b(departamento|depto|dpto|casa|oficina|local|taller|vivienda|unidad|bodega|estacionamiento|lote|sitio|parcela)(?:s|es)?\b", re.I)
 
 def unidad_en_cifras(t: str | None) -> str | None:
     """La unidad con los números en cifras y sin puntos de miles."""
@@ -156,6 +160,38 @@ def _unidad_con_letra(unidad: str, fu: str | None) -> bool:
     return re.search(rf"\b(?i:{m.group(1)})s?\s+(?:N[°º.]?\s*|(?i:n[uú]mero)\s+)?['‘’]?{m.group(2).upper()}['‘’]?(?![\wÁÉÍÓÚÑáéíóúñ])", fu) is not None
 
 
+def _unidad_impresa(unidad: str, texto: str) -> bool:
+    """Tanda 9, tipo D14 (21 de Diciembre de 2026). La IA copió la frase "Unidad A13 del sector A" y dio "casa A13", que el
+    aviso imprime unas palabras después (rol 22524-2024, y "casa F doce" en 15214-2024). Vale solo si la unidad completa,
+    tipo y número, está escrita igual en el aviso."""
+    u = norm(unidad)
+    return bool(re.search(r"\d", u)) and re.search(rf"(?<!\w){re.escape(u)}(?!\w)", norm(unidad_en_cifras(texto))) is not None
+
+
+# Tanda 9, tipo D17 (21 de Diciembre de 2026). "Pasaje cincuenta y seis, de la manzana cuarenta y dos, que corresponde al
+# lote número ocho" (rol 26166-2018). El nombre del pasaje es un número y no tiene numeración. La IA a veces da solo
+# "Pasaje", y el "número" del lote se tomaba como el número de la calle que faltaba.
+_SOLO_VIA = re.compile(r"(?:calle|pasaje|avenida|camino)", re.I)
+_NUM_EN_PALABRAS = "|".join(sorted(PALABRAS - {"y", "mil", "un"}, key=len, reverse=True))
+_NUMERO_DE_LOTE = re.compile(r"\b(?:lote|manzana|plano)\s+(?:n[°º.]|n[uú]mero\b|nros?\b)", re.I)
+_LOTE_MANZANA = re.compile(r"\b(lote|manzana)\s+(?:n[°º.]?\s*|n[uú]mero\s+)?(\d+(?:\s?-?\s?[A-Z])?|[A-Z])(?!\w)")
+
+
+def _completar_via(x: dict, texto: str) -> dict:
+    """Si la IA dio solo "Pasaje", sin nombre ni número, y en su frase le sigue un número en palabras, ese es el nombre."""
+    if x.get("tipo") != "calle" or x.get("numero") or not _SOLO_VIA.fullmatch((x.get("calle") or "").strip()):
+        return x
+    frase = buscar_frase(x.get("frase_direccion"), texto)
+    m = re.search(rf"\b{re.escape(x['calle'].strip())}\s+(?:{_NUM_EN_PALABRAS})(?:\s+(?:y\s+)?(?:{_NUM_EN_PALABRAS}))*(?=\s*(?:[,.;]|$))", frase or "", re.I)
+    return dict(x, calle=m.group(0)) if m else x
+
+
+def _lote_de_la_frase(frase: str) -> str:
+    """'lote 8, manzana 42', para una calle sin numeración. Vacío si la frase no los trae."""
+    v = {m.group(1).lower(): m.group(2) for m in reversed(list(_LOTE_MANZANA.finditer(palabras_a_cifras(frase) or "")))}
+    return ", ".join(f"{k} {v[k]}" for k in ("lote", "manzana") if k in v)
+
+
 def verificar_inmueble(x: dict, texto: str) -> dict:
     """Revisa un inmueble de la respuesta. Devuelve {ok, motivos, direccion, comuna, cita, citas_extra} con lo que se
     guardaría (el número tal como está en el aviso y las frases tal como están en el aviso)."""
@@ -179,9 +215,13 @@ def verificar_inmueble(x: dict, texto: str) -> dict:
     if tipo == "calle":
         if not x.get("calle") or calle_clave(x["calle"]) not in calle_clave(frase) and calle_clave(x["calle"]) not in norm(frase):
             motivos.append("La calle que dio la IA no está en la frase de la dirección.")
-        en_frase = numeros_en(frase)
-        pedidos = re.findall(r"\d+", x.get("numero") or "")
-        if not pedidos and _MARCA_NUMERO.search(frase):
+        # D15. El diario a veces imprime la coma como separador de miles ("Nataniel Cox número 1,302").
+        en_frase = numeros_en(frase) | {a + b for a, b in re.findall(r"(?<![\d.,])(\d{1,3}),(\d{3})(?![\d.,]*\d)", frase)}
+        num_ia = _MILES.sub("", x.get("numero") or "")
+        pedidos = re.findall(r"\d+", num_ia)
+        if not pedidos and _SOLO_VIA.fullmatch((x.get("calle") or "").strip()):
+            motivos.append("La IA dio solo el tipo de la calle, sin su nombre ni su número.")
+        if not pedidos and _MARCA_NUMERO.search(_NUMERO_DE_LOTE.sub(" ", frase)):
             # Ciclo 2, tipo D5a (decisión de Diego del 8 de Noviembre de 2026). Calle sin número solo si la frase no trae
             # ninguna marca de número ("s/n", "pasaje 18 Norte ’C’" de Talca). Si dice "N°" o "número" falta el número.
             motivos.append("La IA no dio el número de la calle.")
@@ -191,7 +231,7 @@ def verificar_inmueble(x: dict, texto: str) -> dict:
                 motivos.append(f"El número {n} no está en la frase de la dirección.")
         if not motivos and pedidos:
             # el número que se guarda es el que está en el aviso (con su cero inicial), no el que copió la IA
-            partes = re.split(r"(\d+)", x["numero"])
+            partes = re.split(r"(\d+)", num_ia)
             numero = "".join(next((f for f in en_frase if (f.lstrip("0") or "0") == (p.lstrip("0") or "0")), p) if p.isdigit() else p for p in partes)
     unidad = unidad_en_cifras(x.get("unidad"))          # se guarda en cifras (arreglo 1 del ajuste, 14-10 avisos 16 y 42) y sin puntos de miles (D9)
     if unidad:
@@ -202,7 +242,8 @@ def verificar_inmueble(x: dict, texto: str) -> dict:
             motivos.append("La frase de la unidad no está en el aviso.")
         else:
             tipos_frase = {({"depto": "departamento", "dpto": "departamento"}.get(m.group(1), m.group(1))) for m in _UNIDAD.finditer(norm(fu))}
-            if not _UNIDAD.search(norm(unidad)) or (unidad_clave(unidad) or ("",))[0] not in tipos_frase:
+            if not _UNIDAD.search(norm(unidad)) or ((unidad_clave(unidad) or ("",))[0] not in tipos_frase
+                                                    and not _unidad_impresa(unidad, texto)):
                 # el tipo de la unidad (departamento, casa, oficina) debe ser el que dice su frase, no otro
                 motivos.append("La unidad que dio la IA no trae su tipo (departamento, casa, oficina) en la frase.")
             nums = {f.lstrip("0") or "0" for f in numeros_en(fu)}
@@ -224,7 +265,9 @@ def verificar_inmueble(x: dict, texto: str) -> dict:
         return {"ok": False, "motivos": motivos}
     if tipo == "calle":
         sn = " s/n" if not numero and re.search(r"s/n|sin\s+n[uú]mero", frase, re.I) and "s/n" not in x["calle"].lower() else ""
-        direccion = (f"{x['calle'].strip()} {numero}" if numero else f"{x['calle'].strip()}{sn}") + (f", {unidad.strip()}" if unidad else "")
+        # Sin numeración y con el lote en la misma frase, el lote y la manzana van en la dirección (D17)
+        lote = _lote_de_la_frase(frase) if not numero and not unidad and not sn and _MARCA_NUMERO.search(frase) else ""
+        direccion = (f"{x['calle'].strip()} {numero}" if numero else f"{x['calle'].strip()}{sn}") + (f", {unidad.strip()}" if unidad else f", {lote}" if lote else "")
     else:
         direccion = frase[:200] + (f", {unidad.strip()}" if unidad and norm(unidad) not in norm(frase) and unidad_clave(unidad) != unidad_clave(frase) else "")
     return {"ok": True, "motivos": [], "direccion": direccion, "comuna": comuna.strip() if comuna else None, "cita": frase, "citas_extra": citas_extra, "tipo": tipo,
@@ -257,7 +300,7 @@ def comunas_del_rojo(lecturas: list, texto: str, n_remates: int) -> list:
 
 
 def _nums(x: dict) -> list:
-    return [(n.lstrip("0") or "0") for n in re.findall(r"\d+", x.get("numero") or "")]
+    return [(n.lstrip("0") or "0") for n in re.findall(r"\d+", _MILES.sub("", x.get("numero") or ""))]
 
 
 def _par(x: dict, y: dict):
@@ -298,7 +341,7 @@ def resolver(lecturas: list, texto: str, n_remates: int) -> dict:
     base = {"color": "rojo", "inmuebles": [], "motivos": [], "lecturas_legibles": [], "frase": None}
     if len(lecturas) < 2:
         base["motivos"].append("Falta la segunda lectura de la IA."); return base
-    a, b = (l.get("inmuebles") or [] for l in lecturas[:2])
+    a, b = ([_completar_via(x, texto) for x in l.get("inmuebles") or []] for l in lecturas[:2])
     base["lecturas_legibles"] = [" / ".join(legible(x) for x in a) or "nada", " / ".join(legible(x) for x in b) or "nada"]
     primera = next((buscar_frase(x.get("frase_direccion"), texto) for x in a + b if buscar_frase(x.get("frase_direccion"), texto)), None)
     base["frase"] = primera

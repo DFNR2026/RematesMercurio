@@ -513,6 +513,12 @@ def _tasar_una(c, api, memoria, hoy, archivo, r, tope, inicio):
             anotar_busqueda(archivo, hoy, c, p, codigo, None, T_NO_ENCONTRADA,
                             "la dirección del aviso no se pudo separar en calle y número", estados, [], rol_imp)
             return
+        # Tanda 9, D13 (21 de Diciembre de 2026). Un taller o un local no se busca, porque "taller 5" calzaría con el
+        # departamento 5 del mismo edificio y se pagaría una tasación equivocada (17442-2023).
+        if re.match(r"(?i)(?:taller|local)\b", partes["unidad"] or ""):
+            _poner(c, T_NO_HAB)
+            anotar_busqueda(archivo, hoy, c, p, codigo, partes, T_NO_HAB, "el aviso dice taller o local", estados, [], rol_imp)
+            return
         caso = {**partes, "comunaCode": codigo}
         situacion, res = buscar_direccion(api, caso, estados)
         if situacion == "falla":

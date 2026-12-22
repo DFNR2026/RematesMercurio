@@ -85,7 +85,9 @@ def palabras_a_cifras(texto: str | None) -> str | None:
     # número de la letra (rol 4294-2025, "la vivienda número cuatro-A").
     # Ciclo 2, tanda 4, tipo D12 (10 de Noviembre de 2026). La coma, el punto o el punto y coma pegados a la palabra se
     # separan, para que "Departamento Número Ciento Seis, del Primer Piso" dé 106 y no 100 (rol 12090-2024).
-    partes = re.split(r"(\s+|-(?=[A-Za-z]\b)|(?<=[A-Za-zÁÉÍÓÚÑáéíóúñ])(?=[,;.](?:\s|$)))", texto)
+    # Tanda 9, tipo D16 (21 de Diciembre de 2026). También la letra antes del número, "B-cuatrocientos cinco" es "B-405"
+    # (rol 1379-2025).
+    partes = re.split(r"(\s+|-(?=[A-Za-z]\b)|(?<=(?<!\w)[A-Za-z])-(?=[A-Za-z]{2})|(?<=[A-Za-zÁÉÍÓÚÑáéíóúñ])(?=[,;.](?:\s|$)))", texto)
     out, i = [], 0
     while i < len(partes):
         if partes[i] and _sin_tildes(partes[i]) in PALABRAS and _sin_tildes(partes[i]) != "y":

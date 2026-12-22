@@ -176,6 +176,22 @@ def _monto_legible(monto, moneda):
     return f"{int(entero):,}".replace(",", ".") + ("," + dec if dec else "") + " UF"
 
 
+_NUMERAL = re.compile(r"(?<![\w.,°º])(\d{1,2})\s*\.\s*-\s*(?=(?:el|la|los|las|un|una|departamento|depto|casa|propiedad|inmueble|oficina|local|sitio|lote|parcela|unidad)\b)", re.I)
+
+
+def _numerados(texto: str, hallados: list) -> bool:
+    """True si hay dos o más mínimos con el mismo monto y antes de cada uno va su número de lista, 1.-, 2.-, en orden."""
+    if len(hallados) < 2 or len({(h["monto"], h["moneda"]) for h in hallados}) != 1:
+        return False
+    desde = 0
+    for k, h in enumerate(hallados, start=1):
+        ini = h["fin"] - len(h["cita"])
+        if [int(m.group(1)) for m in _NUMERAL.finditer(texto, desde, ini)] != [k]:
+            return False
+        desde = h["fin"]
+    return True
+
+
 def minimo_y_costas(texto: str) -> dict:
     """Devuelve {'minimo': {monto, moneda, costas_clp, cita, cita_costas} o {'lista': [...]}, 'alertas': [...]}."""
     alertas, hallados = [], []
@@ -230,6 +246,15 @@ def minimo_y_costas(texto: str) -> dict:
     if not hallados:
         alertas.append(("revisar_lectura", "No se encontró el mínimo del remate."))
         return {"minimo": vacio, "alertas": alertas}
+    # Tanda 9, M2 (21 de Diciembre de 2026). El mismo mínimo repetido para inmuebles numerados "1.-", "2.-" son varios remates
+    # (1297-2023, dos departamentos de Quinta Avenida 1437, los dos con mínimo de 2.172 UF).
+    numerados = _numerados(texto, hallados)
+    if numerados:
+        lista = []
+        for k, h in enumerate(hallados, start=1):
+            costas, _ = _costas(texto, h["fin"])
+            lista.append({"monto": h["monto"], "moneda": h["moneda"], "costas_clp": costas, "cita": h["cita"], "inmueble": f"{k}.-"})
+        return {"minimo": {"lista": lista}, "alertas": alertas}
     # Un solo monto repetido es un solo remate. Varios montos, o el mismo monto para inmuebles distintos, son varios.
     if len({(h["monto"], h["moneda"]) for h in hallados}) == 1:
         distintos = hallados[:1]
