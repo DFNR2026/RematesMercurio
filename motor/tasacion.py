@@ -133,6 +133,44 @@ def puntaje_calle(calle_sii, calle_aviso):
     return p
 
 
+# Tanda 10 (21 de Diciembre de 2026). La torre o el edificio del aviso y del SII, y los avisos con dos números de calle.
+_TORRE_AVISO = re.compile(r"\b(?:[Tt]orre|TORRE|[Ee]dificio|EDIFICIO|[Bb]lock|BLOCK|[Bb]lok|[Bb]loque)\s+(?:N[°º.]?\s*|n[°º.]\s*|[Nn][uú]mero\s+|[Ll]etra\s+)?"
+                          r"['‘’“”\"]?([A-Z]|[IVX]{1,4}|\d{1,2})['‘’“”\"]?(?![\w\-°º])")
+_TORRE_SII = re.compile(r"\b(?:EDIF|ED|TORRE|BLOCK|BL|BK)\.?\s?([A-Z]|[IVX]{1,4}|\d{1,2})\b")
+
+
+_SITIO_MANZANA = re.compile(r"\b(?:sitio|lote)\s+(?:n[°º.]\s*|n[uú]mero\s+)?0*(\d{1,4})\s*,?\s*(?:de\s+la\s+)?manzana\s+(?:n[°º.]\s*|n[uú]mero\s+)?(\d{1,3}|[A-Z])\b", re.I)
+_PIEZA_SII = {"CS", "CASA", "LT", "LOTE", "ST", "SIT", "SITIO", "MZ", "MZA", "MZN"}
+
+
+def loteo_aviso(textos):
+    """{'1', 'D'} para "sitio N° 01, de la manzana D". Solo si el aviso nombra uno. Para "LOS PEUMOS 19761 CS D 1" (9860-2024)."""
+    v = {(m.group(1), m.group(2).upper()) for t in textos or [] for m in _SITIO_MANZANA.finditer(t or "")}
+    return sorted(v.pop()) if len(v) == 1 else None
+
+
+def torre_aviso(textos):
+    """La torre que nombra el aviso ("departamento 201 del 2° piso, torre B"), si es una sola. Si no hay o hay varias, None."""
+    v = {m.group(1) for t in textos or [] for m in _TORRE_AVISO.finditer(t or "")}
+    return v.pop() if len(v) == 1 else None
+
+
+def _separar_dp(resto, con_a):
+    """"DPB 1803" es el departamento 1803 de la torre B. "DPA" se separa igual solo si con_a, porque el SII también la usa como
+    abreviatura de departamento."""
+    out = []
+    for t in resto:
+        if len(t) == 3 and t.startswith("DP") and (t != "DPA" or con_a):
+            out += ["DP", "~" + t[2]]              # la marca evita que la torre D se lea como la D de departamento
+        else:
+            out.append(t)
+    return out
+
+
+def _fichas(resto):
+    return sorted(t.lstrip("~") for t in resto if t not in TIPOS_SII)
+
+
 def partir(direccion, numero):
     """Separa la dirección del SII en calle, número y lo que viene después. Número exacto o, si no, sin el cero inicial."""
     d = (direccion or "").upper()
@@ -157,9 +195,20 @@ def elegir_v2(res, c, solo_hab=True):
         if not p:
             continue
         calle, resto, exacto = p
+        if c.get("torre"):
+            calle = _TORRE_SII.sub(" ", calle)        # tanda 10, "INDEPENDENCIA EDIF A 4599 DP 1004"
         cands.append({"x": x, "resto": resto, "exacto": exacto, "punt": puntaje_calle(calle, c["calle"])})
     if not cands:
         return None, "sin calce de número"
+    # Tanda 10. "DPA" es la torre A si el mismo edificio trae DPB, DPC o DPD, o si el aviso nombra su torre.
+    con_a = bool(c.get("torre")) or any(re.fullmatch(r"DP[B-Z]", t) for k in cands for t in k["resto"])
+    con_d = any(k["resto"] and re.fullmatch("[A-CE-Z]", k["resto"][0]) for k in cands)      # "A- 201", "B- 201" y "D- 201"
+    for k in cands:
+        k["resto"] = _separar_dp(k["resto"], con_a)
+        if con_d and k["resto"] and k["resto"][0] == "D":
+            k["resto"][0] = "~D"
+        t = _TORRE_SII.search((k["x"].get("address") or "").upper())
+        k["torre"] = t.group(1) if t else None
     if any(k["exacto"] for k in cands):
         cands = [k for k in cands if k["exacto"]]
     top = max(k["punt"] for k in cands)
@@ -167,16 +216,29 @@ def elegir_v2(res, c, solo_hab=True):
         return None, "sin calce de calle"
     cands = [k for k in cands if k["punt"] == top]
     if unidad:
-        def fichas(r):
-            return sorted(t for t in r if t not in TIPOS_SII)
-        ok = [k for k in cands if fichas(k["resto"]) == sorted(unidad)]
+        ok = [k for k in cands if _fichas(k["resto"]) == sorted(unidad)]
+        # Tanda 10. El aviso dice "departamento 201 ... torre B" y el SII "B- 201", "DPB 201" o "EDIF B DP 201".
+        torre = c.get("torre")
+        if torre and all(t.isdigit() for t in unidad):
+            con_torre = [k for k in cands if _fichas(k["resto"]) == sorted(unidad + [torre])]
+            if not con_torre:
+                con_torre = [k for k in cands if k["torre"] == torre and [t for t in _fichas(k["resto"]) if t.isdigit()][-len(unidad):] == unidad]
+            otras = [k for k in ok if k["torre"] and k["torre"] != torre]
+            ok = con_torre or [k for k in ok if k not in otras]
         if not ok:
-            num = [k for k in cands if [t for t in fichas(k["resto"]) if t.isdigit()] == [t for t in unidad if t.isdigit()]]
+            num = [k for k in cands if [t for t in _fichas(k["resto"]) if t.isdigit()] == [t for t in unidad if t.isdigit()]]
             if len(num) == 1:
                 return num[0]["x"], "dudosa (calza el número de la unidad, no la letra)"
             return None, "sin calce de unidad"
     else:
         ok = [k for k in cands if not k["resto"] or k["resto"][0] in LOTES]
+        # Tanda 10. "calle Holanda 901 y 903" es "HOLANDA 901 B 903" en el SII (15187-2025).
+        otros = set(c.get("otros") or [])
+        if not ok and otros:
+            ok = [k for k in cands if otros & set(k["resto"]) and all(t in otros or re.fullmatch("[A-Z]", t) for t in k["resto"])]
+        # Tanda 10. "sitio N° 01, de la manzana D" es "CS D 1" en el SII (9860-2024).
+        if not ok and c.get("loteo"):
+            ok = [k for k in cands if sorted(t.lstrip("0") for t in k["resto"] if t not in _PIEZA_SII) == c["loteo"]]
         if not ok:
             return (cands[0]["x"], "dudosa (el SII trae algo después del número)") if len(cands) == 1 else (None, "ambigua")
     if len(ok) == 1:
@@ -226,7 +288,11 @@ def partes_direccion(p):
     if not m:
         return None
     unidad = unidad.split(",")[0].strip()         # "departamento 302 D, block D" queda en "departamento 302 D"
-    return {"calle": calle, "numero": m.group(1), "unidad": unidad or None}
+    partes = {"calle": calle, "numero": m.group(1), "unidad": unidad or None}
+    otros = [n for n in re.findall(r"\d+", num_txt[m.end():]) if n != m.group(1)]
+    if otros:
+        partes["otros"] = otros                   # tanda 10, "727 y 717" busca primero el 727 y después el 717
+    return partes
 
 
 def codigo_comuna(nombre):
@@ -296,8 +362,7 @@ def _buscar_con_reintento(api, cuerpo, nombre, estados):
     return estado, res
 
 
-def buscar_direccion(api, c, estados):
-    """Hasta tres formas de buscar, igual que la versión 2. Para apenas haya resultados."""
+def _intentos(c):
     calle = re.sub(r"(?i)^(calle|pasaje|avenida|av\.?|pje\.?|psje\.?|camino)\s+", "", c["calle"]).strip()
     u = "".join(t for t in unidad_aviso(c) if t.isdigit())
     intentos = [("A", {"street": calle, "streetNumber": str(int(c["numero"])), "comunaCode": c["comunaCode"]}),
@@ -305,15 +370,35 @@ def buscar_direccion(api, c, estados):
                 ("C", {"street": sin_tildes(calle), "streetNumber": str(int(c["numero"])), "comunaCode": c["comunaCode"]})]
     if u:
         intentos[0][1]["unitNumber"] = u
-    fallas = 0
-    for nombre, cuerpo in intentos:
-        estado, res = _buscar_con_reintento(api, cuerpo, nombre, estados)
-        if estado == 200 and res:
-            return "ok", res
-        if estado not in (200, 404):
-            fallas += 1
+        if c["calle"] != calle:                   # tanda 10. "Avenida Independencia" con la unidad (14187-2024)
+            intentos.insert(1, ("Bu", {**intentos[1][1], "unitNumber": u}))
+    return intentos
+
+
+def buscar_direccion(api, c, estados):
+    """Busca hasta que la regla elige una propiedad (tanda 10, antes paraba apenas había resultados). Con dos números de calle
+    prueba cada uno. Devuelve (situación, resultados, caso). Si nada se elige, van los primeros resultados que hubo."""
+    fallas, primero, hechas = 0, None, set()
+    for i, numero in enumerate([c["numero"]] + list(c.get("otros") or [])):
+        k = {**c, "numero": numero}
+        if c.get("otros"):
+            k["otros"] = [n for n in [c["numero"]] + list(c["otros"]) if n != numero]
+        for nombre, cuerpo in _intentos(k):
+            huella = json.dumps(cuerpo, sort_keys=True)
+            if huella in hechas:
+                continue
+            hechas.add(huella)
+            estado, res = _buscar_con_reintento(api, cuerpo, nombre + (f"{numero}" if i else ""), estados)
+            if estado == 200 and res:
+                primero = primero or (res, k)
+                if elegir_v2(res, k)[1].startswith("elegida"):
+                    return "ok", res, k
+            elif estado not in (200, 404):
+                fallas += 1
+    if primero:
+        return "ok", primero[0], primero[1]
     # Si alguna forma de buscar no tuvo respuesta, no se puede decir que no existe. Queda como falla del servicio.
-    return ("falla" if fallas else "nada"), []
+    return ("falla" if fallas else "nada"), [], c
 
 
 # ─────────────────────────────────────────────────────────────────
@@ -519,8 +604,9 @@ def _tasar_una(c, api, memoria, hoy, archivo, r, tope, inicio):
             _poner(c, T_NO_HAB)
             anotar_busqueda(archivo, hoy, c, p, codigo, partes, T_NO_HAB, "el aviso dice taller o local", estados, [], rol_imp)
             return
-        caso = {**partes, "comunaCode": codigo}
-        situacion, res = buscar_direccion(api, caso, estados)
+        caso = {**partes, "comunaCode": codigo, "torre": torre_aviso(c.get("_textos")),
+                "loteo": loteo_aviso(c.get("_textos"))}
+        situacion, res, caso = buscar_direccion(api, caso, estados)
         if situacion == "falla":
             _poner(c, T_FALLA)
             r["fallas"] += 1
