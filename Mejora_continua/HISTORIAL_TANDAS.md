@@ -207,15 +207,24 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 **Corrida real.** Pendiente, la primera después de publicar.
 
-**Commits.** Pendiente de publicar. Carpeta ciclo3_tanda9.
+**Commits.** 1ac3780 (código) y b5895e8 (documentos), publicados el 21 de Diciembre a las 21:27. Carpeta ciclo3_tanda9.
 
 ---
 
-## Ciclo 3, tanda 10. Tasación no encontrada (en preparación, 21 de Diciembre de 2026)
+## Ciclo 3, tanda 10. Remates de derechos, avisos pegados y tasación (21 de Diciembre de 2026)
 
-**Qué busca arreglar.** 11 de 47 causas con "Tasación no encontrada" del 2 al 21 de Diciembre. En 3 inciti sí trajo la propiedad y la regla no la reconoció (9348-2025, 2225-2021 y 15187-2025). En otras 3 faltó buscar de otra forma (6757-2025, 2087-2024 y 14187-2024).
+**Qué busca arreglar.** Tres cosas. La decisión de Diego del 21 de Diciembre de descartar del todo los remates de derechos. Los avisos pegados después de "Secretaría.-", que escondían una causa o le quitaban el número al tribunal. Y las 11 causas con "Tasación no encontrada" del 2 al 21 de Diciembre.
 
-**Estado.** Escrita y probada en copia, sin publicar. Espera la corrida real de la tanda 9 y el script de búsquedas sin cobro. Detalle en ciclo3_tanda10/MEDICION_TANDA10.md.
+**Cambios.**
+- (DR1) Antes, un remate del 6,25% de los derechos entraba como cualquier propiedad. Ahora va a Descartadas con ese motivo (26166-2018, 10-2025).
+- (CR1) Antes, un aviso que empezaba después de "Secretaría.-" quedaba pegado al anterior (14497-2024 dentro de 3923-2025) y "VIGÉSIMO SÉPTIMO" se perdía (12684-2025 llegó sin número y es del 27° Civil). Ahora se separan.
+- (Tasación) Antes, no se leía la torre del aviso, ni el segundo número de la calle, ni el sitio y la manzana. Ahora sí.
+
+**Resultado medido.** DR1 encuentra 13 causas en 786 avisos distintos y ninguna por error. Tasación no encontrada baja de 11 a 5. Las 23 pruebas terminan bien. Detalle en ciclo3_tanda10/MEDICION_TANDA10.md.
+
+**Corrida real.** Pendiente, la del 22 de Diciembre, junto con la de la tanda 9. Diego decidió publicarla la misma noche que la tanda 9, porque en Diciembre bajó el flujo de avisos y esperar una corrida serviría de poco. Las cifras esperadas y cómo distinguir de cuál tanda viene un problema están en la medición.
+
+**Commits.** Tres de código, uno por historia (tasación, remates de derechos y avisos pegados), y uno de documentos. Los números se anotan al revisar la corrida real. Carpeta ciclo3_tanda10.
 
 ---
 

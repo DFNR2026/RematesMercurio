@@ -147,6 +147,9 @@ Actualización del ciclo 2 (8 de Noviembre). Lo de arriba queda como estaba. El 
 | M2 | Programa | Dos remates numerados con el mismo mínimo contados como uno | 1297-2023 | 1 causa, 3 avisos | Arreglado, tanda 9 ciclo 3 |
 | D4c, conteo | IA | Una lectura dice terreno sin calle y la otra sin dato | 8218-2025 | 1 causa, 4 avisos en Diciembre | Sin arreglo, no se toca |
 | Condominio sin calle | Aviso | "Unidad número cinco, condominio Las Bandadas de Piedra Roja", sin calle impresa | 13253-2025 | 1 | Sin arreglo |
+| DR1 | Regla nueva | Remates de solo una parte de los derechos sobre la propiedad, irrelevantes para los abogados. Van a Descartadas con su motivo. No cuentan los derechos en los bienes comunes ni el 100% | 26166-2018, 10-2025, 117-2024 | 13 causas en 786 avisos distintos | Arreglado, tanda 10 ciclo 3 |
+| CR1 | Programa | Aviso pegado al anterior porque empieza después de "Secretaría.-", con "EN QUINTO LLAMADO" o con "EXTRACTO PARA PUBLICACIÓN". Esconde una causa o le quita el número al tribunal | 14497-2024 dentro de 3923-2025, 12684-2025 (27° Civil), 21126-2024 (23° Civil) | 4 avisos pegados del 2 al 21 de Diciembre | Arreglado, tanda 10 ciclo 3 |
+| TAS | Programa | Tasación no encontrada por no leer la torre del aviso, "DPB 1803", el segundo número de la calle o el sitio y la manzana | 2225-2021, 21097-2023, 9348-2025, 15187-2025, 9860-2024 | 11 causas en Diciembre, quedan 5 | Arreglado, tanda 10 ciclo 3. Las 5 que quedan no tienen arreglo seguro o no interesan |
 
 ## 6. Lecciones aprendidas
 
@@ -174,6 +177,8 @@ Actualización del ciclo 2 (8 de Noviembre). Lo de arriba queda como estaba. El 
 
 18. (Ciclo 3) Cruzar por comuna no reemplaza el texto del aviso. Antes de tener las capturas, los candidatos de 17442-2023 eran cuatro y para 1297-2023 no había ninguno claro. Con el texto cada causa raíz salió en una lectura. Dos alarmas dadas sin el texto resultaron falsas (la torre de 9068-2025 estaba bien y Pasaje Pintados no es de un aviso de Diciembre).
 
+19. (Ciclo 3) Un aviso pegado a una causa ya informada se esconde sin alarma. El 14 y 15 de Diciembre 14497-2024 iba dentro de 3923-2025 y nada lo avisó. Que ningún trozo de texto quede fuera de los avisos no prueba que cada aviso esté separado. Un tribunal sin número ("Juzgado Civil de Santiago") es señal de que el corte se comió el comienzo.
+
 ## 7. Bitácora de ciclos
 
 Desde el 11 de Noviembre de 2026, Mejora_continua/HISTORIAL_TANDAS.md tiene una ficha por tanda con el problema que buscaba arreglar, cada cambio en palabras simples (antes y ahora), el resultado y la corrida real. Al publicar una tanda se agrega su ficha allí y al revisar su corrida real se completa.
@@ -192,3 +197,4 @@ Desde el 11 de Noviembre de 2026, Mejora_continua/HISTORIAL_TANDAS.md tiene una 
 | 2, tanda 7 | 14 y 15 de Noviembre de 2026 | 15 ediciones (las 14 de la tanda 6 más la del 15 de Noviembre), 1.447 avisos | PL1, G4, G5, F11 y M1 (motor/edicion.py, extraccion.py y modulo1_mercurio.py) | 4 avisos de Policía Local eliminados, 3127-2024 y 1455-2023 ganan tribunal, 7170-2026 a Excluidas por dominio 2021, 28-2025 pasa a 2 remates. Cero colores, carátulas o direcciones de otros avisos. Las 14 pruebas con TODO OK, test_tanda7 con 16 OK. Corrida real del 16 de Noviembre (log 118648913198), primer intento, rojos 3 de 78, 0 de Policía Local ese día, ningún caso de G4, G5, F11 ni M1 en la edición, 1 causa en la principal confirmada por los abogados, y el día rehecho da lo mismo que el servidor |
 | 2, tanda 8 | 16 de Noviembre de 2026 | 16 ediciones (las 15 de la tanda 7 más la del 16 de Noviembre), 1.521 avisos | NC1 y PG1 (motor/edicion.py, filtros.py y modulo1_mercurio.py) | 19 avisos no civiles eliminados y 1296-2023 de Valdivia a Descartadas, 20 filas de tabla, cero colores, carátulas o direcciones. Las 15 pruebas con TODO OK, test_tanda8 con 7 OK. Corrida real pendiente |
 | 3, tanda 9 | 21 de Diciembre de 2026 | 20 capturas del 2 al 21 de Diciembre, la del 1 y las 12 ediciones viejas del disco, 1.810 avisos, y 1.910 respuestas de Haiku | D13, D14, D15, D16 y D17 (motor/direccion.py y numeros_texto.py), M2 (motor/extraccion.py) y resguardo de talleres (motor/tasacion.py) | Rojos de Diciembre de 26 a 6 en 641 avisos leídos, 20 avisos de rojo a verde y 0 al revés, 0 filas que cambian de tabla. Las 22 pruebas terminan bien. Corrida real pendiente |
+| 3, tanda 10 | 21 de Diciembre de 2026 | Las mismas 33 ediciones (1.810 avisos, 786 textos distintos) y 73 búsquedas en inciti | DR1 (motor/filtros.py), CR1 (motor/cortador.py) y TAS (motor/tasacion.py) | 13 causas a Descartadas como remate de derechos y ninguna por error, 0 direcciones o carátulas perdidas, Tasación no encontrada de 11 a 5. Las 23 pruebas terminan bien. Corrida real pendiente |
