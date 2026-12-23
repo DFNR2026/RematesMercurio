@@ -25,6 +25,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 import sys
 import time
 from datetime import date, datetime
@@ -178,7 +179,21 @@ def _leer(fecha: date, usar_captura: bool) -> dict:
 # Textos en palabras simples para el abogado (decisión de Diego del 17 de Octubre)
 def _fallo_pagina(alarma: str, fp: str) -> str:
     pag = alarma.replace("No se pudo leer ", "").split(" (")[0]
-    return f"No se pudo leer la página {pag} del diario del {fp}. Puede ser internet lento. Vuelva a ejecutar el programa."
+    que = pag if pag.startswith("el cuerpo") else f"la página {pag}"
+    return f"No se pudo leer {que} del diario del {fp}. El sitio del diario estaba lento o no respondió."
+
+
+# Tanda 11 (23 de Diciembre de 2026). Alarmas de la navegación que quieren decir que puede faltar una parte de los remates. Antes
+# iban al final de la hoja Resumen como "Notas de la lectura (no requieren acción)" y el informe salía como completo.
+_FALTA_PARTE = re.compile(r"^(\w+) dice que (siguen|vienen) avisos (?:en|de) (\w+),.*(?:esa página no existe|Ese cuerpo no se lee)")
+
+
+def _fallo_flecha(alarma: str, fp: str) -> str | None:
+    m = _FALTA_PARTE.match(alarma)
+    if not m:
+        return None
+    return (f"En el diario del {fp}, la página {m.group(1)} dice que hay más avisos en la página {m.group(3)}, y el programa no la "
+            "encontró. Pueden faltar remates.")
 
 
 def extraer_mercurio(fecha=None, *, dry_run: bool = False, usar_captura: bool = False) -> list[dict[str, Any]]:
@@ -205,19 +220,24 @@ def extraer_mercurio(fecha=None, *, dry_run: bool = False, usar_captura: bool = 
             informe = _leer(f, usar_captura)
         except Exception as e:
             log.error("Error leyendo la edición %s: %s", f.isoformat(), e, exc_info=True)
-            fallos.append(f"No se pudo abrir el diario del {fp}. Revise internet y vuelva a ejecutar el programa.")
+            fallos.append(f"No se pudo abrir el diario del {fp}. El sitio del diario no respondió.")
             continue
         for n in informe.get("notas") or []:
             log.info("Nota de la lectura %s. %s", f.isoformat(), n)
         if not informe.get("rollos"):
-            if not informe.get("paginas_leidas"):
+            ilegibles = [str(a) for a in informe.get("alarmas") or [] if str(a).startswith("No se pudo leer ")]
+            if not informe.get("paginas_leidas") and ilegibles:
+                # La edición está y no se pudo leer ninguna página. Es una falla de lectura (código 3) y no "no publicada".
+                log.error("La edición del %s aparece en el sitio, pero no se pudo leer ninguna página", f.isoformat())
+                fallos.append(_fallo_pagina(ilegibles[0], fp))
+            elif not informe.get("paginas_leidas"):
                 no_disponibles.append(fp)
                 log.error("La edición del %s no está disponible o no tiene páginas legibles", f.isoformat())
             else:
                 avisos_programa.append(f"El diario del {fp} no trae la sección de remates de propiedades.")
                 # Solo cuenta como "sección no publicada" si todas las páginas se pudieron leer. Si alguna falló,
                 # la sección podría estar en ella y es una falla de lectura (código 3), no del diario.
-                if not any(str(a).startswith("No se pudo leer ") for a in informe.get("alarmas") or []):
+                if not ilegibles:
                     sin_seccion.append(fp)
             continue
         leidas.append(f.isoformat())
@@ -225,6 +245,8 @@ def extraer_mercurio(fecha=None, *, dry_run: bool = False, usar_captura: bool = 
             log.warning("Alarma de lectura %s. %s", f.isoformat(), al)
             if al.startswith("No se pudo leer "):
                 fallos.append(_fallo_pagina(al, fp))
+            elif _fallo_flecha(al, fp):
+                fallos.append(_fallo_flecha(al, fp))
             else:
                 avisos_programa.append(f"Diario del {fp}. {al}")
         if dry_run:
@@ -242,11 +264,10 @@ def extraer_mercurio(fecha=None, *, dry_run: bool = False, usar_captura: bool = 
                 fallos.append(f"Diario del {fp}. Un número de rol impreso no quedó dentro de ningún aviso. Revise la página en el diario.")
         if res["ia"].get("clave_invalida"):
             fallos.append(f"Diario del {fp}. {res['ia']['sin_ia']} aviso(s) quedaron sin dirección porque la clave de la "
-                          "inteligencia artificial no es válida. No es problema de internet. Avise a Diego para que la cambie.")
+                          "inteligencia artificial no es válida. Diego tiene que cambiarla.")
         elif res["ia"]["sin_ia"]:
             fallos.append(f"Diario del {fp}. {res['ia']['sin_ia']} aviso(s) quedaron sin dirección porque el servicio de "
-                          "inteligencia artificial no respondió (internet o saldo de la cuenta). Vuelva a ejecutar más tarde. "
-                          "Lo que ya se leyó no se cobra de nuevo.")
+                          "inteligencia artificial no respondió. Diego ya fue avisado.")
         resultados.append(res)
 
     if no_disponibles and not leidas:

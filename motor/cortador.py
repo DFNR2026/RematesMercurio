@@ -16,16 +16,17 @@ import re
 from dataclasses import dataclass, field
 
 # --- 1 y 2. Limpieza -------------------------------------------------------
-CORNISA_LINEAS = re.compile(r"(?m)^\s*1616\s*\n\s*Remates\s+de\s*\n\s*propiedades\s*$\n?")
+CORNISA_LINEAS = re.compile(r"(?m)^\s*1616\s+Remates\s+de\s+propiedades\s*$\n?", re.I)   # en tres renglones o en uno (tanda 11)
 SECCION_SIGUIENTE = re.compile(r"(?m)^\s*(1(?:6[2-9]\d|[7-9]\d\d))\s*\n\s*[A-ZÁÉÍÓÚ][a-záéíóúñ]+")
 FLECHAS = re.compile(r"(?:AVISOS\s+ECON[OÓ]MICOS\s+CLASIFICADOS\s+)?(?:M[AÁ]S\s+AVISOS\s+ECON[OÓ]MICOS\s+CLASIFICADOS\s+EN|VIENEN?\s+DE)\s+P[AÁ]G(?:INA|\.)?\s*[A-Z]\s*\d{1,3}(?!\d)", re.I)
 
 
 def recortar_pagina(texto: str, es_ultima: bool) -> str:
-    m = re.search(r"(?m)^\s*1616\s*\n\s*Remates\s+de\s*\n\s*propiedades\s*$", texto)
-    if not m:
-        return ""
-    t = texto[m.start():]
+    """Tanda 11 (23 de Diciembre de 2026). La navegación elige la página aunque la cornisa venga en otro formato, o sin ella
+    cuando una flecha lleva ahí. Antes esa página quedaba vacía y sus avisos se perdían sin decirlo. Ahora se lee desde la
+    cornisa en cualquier formato y, si no hay ninguna, entera."""
+    m = CORNISA_LINEAS.search(texto) or re.search(r"1616\s*Remates\s*de\s*propiedades", texto, re.I)
+    t = texto[m.start():] if m else texto
     if es_ultima:
         s = SECCION_SIGUIENTE.search(t)
         if s:

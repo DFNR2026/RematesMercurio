@@ -3,11 +3,11 @@ Módulo 5: Reporte Final
 
 Expone dos funciones públicas:
   actualizar_historial(causas, ya_informadas) → APPEND a hoja CAUSAS, una fila por causa y edición (regla de 4 días)
-  generar_reporte(causas)      → crea Reporte_YYYY-MM-DD.xlsx
+  generar_reporte(causas)      → crea "Reporte 19 de octubre del 2026.xlsx"
 
 Input:  lista de causas con los campos del contrato M1 (incluye datos CBR)
 Output 1: causas_ojv.xlsx (hoja CAUSAS actualizada — historial deduplicación)
-Output 2: Reporte_YYYY-MM-DD.xlsx con 3 pestañas y formato condicional
+Output 2: el Excel del día, con las hojas Remates y Resumen
 """
 
 import os
@@ -771,7 +771,7 @@ def nombre_ediciones(ediciones: list) -> str:
 
 def generar_reporte(causas: list[dict], metricas: dict | None = None) -> str:
     """
-    Genera el reporte semanal Reporte_YYYY-MM-DD.xlsx con:
+    Genera el Excel del día con:
       - Pestaña "Remates" (todas las causas, ordenadas por corte y tribunal)
       - Pestaña "Resumen"  (estadísticas y notas)
 

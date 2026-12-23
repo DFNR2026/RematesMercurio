@@ -1,14 +1,14 @@
 """
 main.py — Orquestador del Extractor El Mercurio Digital (M1 lectura, M5 Excel)
 
-Uso (lo normal es ejecutar_mercurio.bat, que llama a esto):
+Uso (lo normal es servidor/diario.py, que llama a esto en GitHub Actions):
     python main.py --fecha 2026-10-17                          # una edición
     python main.py --fecha 2026-10-14 --fecha-fin 2026-10-17   # varias ediciones en UN solo Excel
     python main.py --fecha 2026-10-14 --usar-captura           # usa la lectura ya guardada en capturas\\ (sin internet al diario)
     python main.py --demo                                      # 25 causas sintéticas, solo para probar el Excel
     python main.py --fecha 2026-10-17 --hasta 1                # se detiene después de la lectura (sin Excel)
 
-Códigos de salida (los lee ejecutar_mercurio.bat para mostrar el aviso correcto al abogado):
+Códigos de salida (los lee servidor/diario.py para decidir qué correo sale):
     0  terminó bien (con o sin causas nuevas)
     2  la edición no está publicada todavía
     3  no se pudo leer el diario (no hay informe)

@@ -55,7 +55,7 @@ def _bancoestado_en_aviso(c: dict) -> bool:
 _COMUNAS_EXCLUIDAS = {"estación central", "estacion central"}
 
 _CBR_ANIO_MIN = 1900
-_CBR_ANIO_MAX = 2027
+_CBR_ANIO_MAX = date.today().year + 1     # antes 2027 fijo, y desde 2028 un dominio nuevo pasaba a la principal
 
 def _extraer_ordinal(texto: str) -> int | None:
     """
@@ -308,28 +308,6 @@ def _evaluar_comuna_rm(comuna: str | None) -> tuple[bool, str]:
 
     return (False, "")
 
-def _evaluar_cbr_por_anio(anio_raw) -> dict:
-    """
-    Decide CBR a partir del año de inscripción del dominio que devolvió la IA.
-    No usa regex sobre texto; opera sobre el año ya extraído.
-    """
-    if anio_raw is None or str(anio_raw).strip() == "":
-        return {"decision": "REVISAR", "cbr_anio": None,
-                "cbr_flag_revision": True, "cbr_motivo": "Año CBR no detectado"}
-    m = re.search(r"\b(\d{4})\b", str(anio_raw))
-    if not m:
-        return {"decision": "REVISAR", "cbr_anio": None,
-                "cbr_flag_revision": True, "cbr_motivo": "Año CBR no detectado"}
-    anio = int(m.group(1))
-    if not (_CBR_ANIO_MIN <= anio <= _CBR_ANIO_MAX):
-        return {"decision": "REVISAR", "cbr_anio": None,
-                "cbr_flag_revision": True, "cbr_motivo": "Año CBR fuera de rango"}
-    if anio >= _CBR_ANIO_CORTE:
-        return {"decision": "EXCLUIR", "cbr_anio": anio,
-                "cbr_flag_revision": False, "cbr_motivo": ""}
-    return {"decision": "MANTENER", "cbr_anio": anio,
-            "cbr_flag_revision": False, "cbr_motivo": ""}
-
 
 # =====================================================================================================================
 # SEGUNDA PARTE. Reglas de Diego del 17 de Octubre de 2026
@@ -364,17 +342,20 @@ def partir_caratula(caratula: str | None) -> tuple[str, str]:
 
 # --- Observaciones en palabras simples --------------------------------------------------------------------------------
 OBS_TRIBUNAL = "No se pudo leer el tribunal en el aviso. Revisar en el diario."
+OBS_NUM_JUZGADO = "No se pudo leer el número del juzgado. Revisar en el diario."
 OBS_CORTE = "No se pudo saber a qué Corte pertenece el tribunal. Revisar."
 OBS_DIRECCION = "No se pudo comprobar la dirección. Revisar el aviso en el diario."
 OBS_SIN_DIRECCION = "El aviso no indica la dirección de la propiedad."
 OBS_CARATULA = "No se pudo leer la carátula (demandante y demandado). Revisar en el diario."
 OBS_DOMINIO = "No se encontró el año de inscripción del dominio. Revisar si es anterior a 2019."
 OBS_COMUNA = "El aviso no indica la comuna de la propiedad. Revisar."
+OBS_COMUNA_ILEGIBLE = "El juzgado es de otra región y no se pudo leer la comuna de la propiedad. Revisar si está en la Región Metropolitana."
 OBS_OTRA_REGION = "El remate es en un juzgado de otra región, pero la propiedad está en la Región Metropolitana."
 # (patrón de la alerta técnica, texto para el abogado, ¿obliga a revisar?)
 _TRADUCCION = [
     (r"^Dirección no leída|^Falla de la IA", OBS_DIRECCION, True),
     (r"^La IA no encontró la dirección", OBS_SIN_DIRECCION, False),
+    (r"número del juzgado", OBS_NUM_JUZGADO, True),
     (r"tribunal", OBS_TRIBUNAL, True),
     (r"carátula", OBS_CARATULA, True),
     (r"^Corte del aviso dudoso", "El aviso podría estar cortado o mezclado con otro. Revisar en el diario.", True),
@@ -520,11 +501,11 @@ def _unir(textos):
 _BIEN = r"(?:departamentos?|depto|inmuebles?|propiedad(?:es)?|casas?|sitios?|lotes?|parcelas?|unidad|oficinas?|bodegas?|estacionamientos?|terrenos?|viviendas?|hijuelas?)"
 _PORCION = (r"(?:(?<![\d,.])\d{1,2}(?:,\d+)?\s*%|(?<!cien )\bpor\s+ciento)\s*(?:\([^)]{0,40}\)\s*)?(?:de\s+|del\s+|sobre\s+)(?:los\s+|la\s+|el\s+|sus\s+)?"
             r"(?:acciones\s+y\s+)?(?:derechos\b|dominio\b|" + _BIEN + r"\b)")
-_DE_ALGUIEN = (r"(?<!totalidad de los )(?<!todos los )(?<!100% de los )\bderechos\s+(?:hereditarios\s+|cuotativos\s+)?(?:"
+_DE_ALGUIEN = (r"(?<!totalidad de los )(?<!todos los )(?<!100% de los )\bderechos\s+(?:hereditarios\s+|cuotativos\s+|y\s+acciones\s+)?(?:"
                r"(?:equivalentes?|iguales|ascendentes|correspondientes)\s+al?\s"
                r"|(?:del|de\s+la|de\s+los|de|de\s+el)\s+(?:don\b|doña\b|demandad|ejecutad|deudor|(?-i:[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\s+[A-ZÁÉÍÓÚÑ]))"
-               r"|(?:de\s+)?que\s+(?:es\s+dueñ|posee|tiene|le\s+corresponde)"
-               r"|(?:sobre|en)\s+(?:el\s+|la\s+|un\s+|una\s+)?" + _BIEN + r"\b)")
+               r"|(?:de\s+)?que\s+(?:(?:el|la)\s+(?:ejecutad|demandad|deudor)\w*\s+)?(?:es\s+dueñ|posee|tiene|le\s+corresponde)"
+               r"|(?:sobre|en|respecto\s+del?)\s+(?:el\s+|la\s+|un\s+|una\s+)?" + _BIEN + r"\b)")   # "respecto del" (19807-2024), tanda 11
 _DERECHOS = re.compile(rf"{_PORCION}|{_DE_ALGUIEN}", re.I)
 _VERBO_REMATE = re.compile(r"\b(?:remat|subast)\w*", re.I)
 
@@ -541,6 +522,36 @@ def remate_de_derechos(texto: str) -> str | None:
         p = re.search(r"(?<![\d,.])\d{1,2}(?:,\d+)?\s*%", t[m.start():m.end() + 160])
         return "Remate de derechos" + (f" ({p.group(0).replace(' ', '')})" if p else "")
     return None
+
+
+# --- Dos departamentos o casas rematados juntos (tanda 11, 23 de Diciembre de 2026) ---------------------------------------
+# "el departamento n° 912 del 9° piso conjuntamente con el departamento N° 1.114" (9083-2024). La IA da una dirección por
+# remate, así que salía solo el primero y se tasaba solo ese. Se cuentan los números que van con departamento o casa entre
+# el verbo rematar y el mínimo.
+_VIVIENDA = re.compile(r"\b(departamentos?|deptos?\.?|dptos?\.?|casas?)\s+(?:(?:n[uú]meros?|nros?\.?|n\s?[°º.]{1,2})\s*)?"
+                       r"(\d{1,2}\.\d{3}|\d{1,5})(?![\d%]|\s*(?:°|º|metros|m2|mts))(?:\s?[-–]?\s?(?-i:([A-Z]))(?!\w|\.\w))?"
+                       r"((?:\s*(?:,|\by\b)\s*(?:n\s?[°º.]{1,2}\s*)?\d{1,5}(?![\d%.]|\s*(?:°|º|metros|m2|mts)))*)", re.I)
+_JUNTO = re.compile(r"\b(?:conjuntamente\s+con|junto\s+(?:con|a)|adem[aá]s\s+(?:de|del)|y|e)\s+(?:de\s+|con\s+)?(?:el\s+|la\s+|los\s+|las\s+)?$", re.I)
+OBS_VARIAS = "El aviso remata juntos {}. La dirección y la tasación pueden mostrar solo uno. Revisar en el diario."
+
+
+def unidades_juntas(texto: str) -> list:
+    """['departamento 912', 'departamento 1114'] si el aviso remata dos o más viviendas distintas. Si no, lista vacía."""
+    from motor.numeros_texto import palabras_a_cifras
+    t = re.sub(r"\s+", " ", texto or "")
+    verbo = re.search(r"\b(?:remat|subast)(?:ar[aá]|a|e)\w*", t, re.I)
+    fin = re.search(r"m[ií]nim[oa]|\bdeslind", t, re.I)
+    t = palabras_a_cifras(t[verbo.end() if verbo else 0:fin.start() if fin else len(t)]) or ""
+    out, ultimo = [], None
+    for m in _VIVIENDA.finditer(t):
+        u = ("casa " if m.group(1).lower().startswith("casa") else "departamento ") + m.group(2).replace(".", "") + (m.group(3) or "").upper()
+        if ultimo is not None and not _JUNTO.search(t[ultimo:m.start()]):
+            continue
+        ultimo = m.end()
+        # "los departamentos 602 y 603". Solo en plural, porque "departamento 602, 603 metros" no es otra unidad
+        mas = re.findall(r"\d+", m.group(4)) if m.group(1).lower().rstrip(".").endswith("s") else []
+        out += [x for x in [u] + [u.split()[0] + " " + n for n in mas] if x not in out]
+    return out if len(out) > 1 else []
 
 
 # --- Reparto en las tablas del Excel ------------------------------------------------------------------------------------
@@ -690,9 +701,16 @@ def aplicar(resultados: list, historico: dict, corte_de=None) -> dict:
             if not corte:
                 obs.append(OBS_CORTE); revisar = True
             elif corte not in _CORTES_RM:
-                if not _alguna_comuna_rm(c):
+                # Tanda 11 (Diego, 23 de Diciembre de 2026). Sin comuna decide la Corte, salvo que falte porque la IA no
+                # respondió o la lectura quedó en rojo. Un dato que no se pudo leer nunca descarta una causa.
+                ilegible = any(not (p.get("comuna") or "").strip() and p["aviso"].get("dir_color") not in ("verde", "sin_dato")
+                               for p in _todas)
+                if ilegible and not _alguna_comuna_rm(c):
+                    obs.append(OBS_COMUNA_ILEGIBLE); revisar = True
+                elif not _alguna_comuna_rm(c):
                     descartados.append({**base, "motivo": "Solo RM", "monto": None}); continue
-                obs.append(OBS_OTRA_REGION)
+                else:
+                    obs.append(OBS_OTRA_REGION)
         # 2. Banco Estado, sobre la carátula entera
         caratula = c.get("caratula") or ""
         if any(b in caratula.lower() for b in _BANCOS_ESTADO) or (not caratula and _bancoestado_en_aviso(c)):
@@ -737,6 +755,11 @@ def aplicar(resultados: list, historico: dict, corte_de=None) -> dict:
             obs.append(OBS_DOMINIO); revisar = True
         if any(e[0]["dir_ok"] and not (e[0]["comuna"] or "").strip() for e in pasan):
             obs.append(OBS_COMUNA); revisar = True
+        juntas = next((u for av in c["avisos"] if (av.get("n_remates") or 1) == 1 for u in [unidades_juntas(av["texto"])] if u), [])
+        if juntas:
+            obs.append(OBS_VARIAS.format(" y ".join([", ".join(f"el {u}" if u[0] == "d" else f"la {u}" for u in juntas[:-1])]
+                                                    + [f"el {juntas[-1]}" if juntas[-1][0] == "d" else f"la {juntas[-1]}"])))
+            revisar = True
         dem, ddo = partir_caratula(caratula)
         anios_ok = [e[4] for e in pasan if e[4]]
         principal.append({**base, "corte": corte, "demandante": dem, "demandado": ddo,
@@ -748,7 +771,7 @@ def aplicar(resultados: list, historico: dict, corte_de=None) -> dict:
                           "ediciones": sorted({av.get("edicion", "") for av in c["avisos"]} - {""}),
                           # Para motor/tasacion.py (24 de Noviembre de 2026). No van al Excel.
                           "_tasar": [{k: e[0].get(k) for k in ("direccion", "dir_base", "calle", "comuna", "dir_ok", "tipo")} for e in pasan],
-                          "_textos": [av.get("texto") or "" for av in c["avisos"]]})
+                          "_textos": [av.get("texto") or "" for av in c["avisos"]], "_varias_unidades": juntas})
     sin_rol, por_huella = [], {}
     for res in resultados:
         for av in res["sin_rol"]:

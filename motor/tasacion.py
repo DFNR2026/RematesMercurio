@@ -85,7 +85,8 @@ CAMPOS = ["fecha", "hora", "causa", "rol_avaluo", "comuna_code", "comuna", "dire
 
 # ─────────────────────────────────────────────────────────────────
 # Regla para elegir la propiedad. Copia de Exploracion_tasacion/prueba_inciti_regla_estricta.py (versión 2), fijada por
-# Diego el 24 de Noviembre de 2026 (última calibración). El único agregado es solo_hab=False, que sirve para decir
+# Diego el 24 de Noviembre de 2026. Las tandas 9 y 10 (21 de Diciembre) la cambiaron, ver DISENO_VALOR_COMERCIAL.md sección 10,
+# así que ya no es igual a la de ese script. También se agregó solo_hab=False, que sirve para decir
 # "No es casa ni departamento" cuando lo que calza es una bodega, un estacionamiento o una oficina.
 # ─────────────────────────────────────────────────────────────────
 
@@ -321,6 +322,8 @@ class Inciti:
     def __init__(self, key):
         self._key = key
         self.busquedas = 0
+        self.sin_respuesta = 0        # pedidos seguidos sin respuesta (23 de Diciembre de 2026)
+        self.rechazo = None           # 401, 402 o 403, la key o la cuenta no sirven
 
     def _post(self, servicio, cuerpo, timeout):
         req = urllib.request.Request(BASE + servicio, data=json.dumps(cuerpo).encode("utf-8"), method="POST",
@@ -331,13 +334,23 @@ class Inciti:
         except urllib.error.HTTPError as e:
             estado, texto = e.code, e.read().decode("utf-8", "replace")
         except Exception:
+            self.sin_respuesta += 1
             return None, {}
+        self.sin_respuesta = 0
+        if estado in (401, 402, 403):
+            self.rechazo = estado
         try:
             return estado, json.loads(texto)
         except Exception:
             return estado, {}
 
+    def cortado(self):
+        """True si no vale la pena seguir hoy. inciti rechazó la cuenta, o no respondió 6 veces seguidas (hasta 3 minutos)."""
+        return bool(self.rechazo) or self.sin_respuesta >= 6
+
     def buscar(self, servicio, cuerpo):
+        if self.cortado():
+            return None, []
         time.sleep(ESPERA_BUSQUEDA)
         self.busquedas += 1
         estado, datos = self._post("searchengine/" + servicio, cuerpo, 30)
@@ -356,7 +369,8 @@ def _buscar_con_reintento(api, cuerpo, nombre, estados):
     estado, res = api.buscar("get_results_by_address", cuerpo)
     if (estado != 200 and estado != 404) or (estado == 200 and not res and "unitNumber" in cuerpo):
         estados.append(f"{nombre} {estado} {len(res)}, reintento")
-        time.sleep(3)
+        if not getattr(api, "cortado", lambda: False)():
+            time.sleep(3)
         estado, res = api.buscar("get_results_by_address", cuerpo)
     estados.append(f"{nombre} {estado} {len(res)}")
     return estado, res
@@ -538,6 +552,10 @@ def tasar_causas(causas, metricas=None, api=None, hoy=None, archivo=None, resume
                 _poner(c, T_FALLA)
                 r["fallas"] += 1
                 continue
+            if time.time() - inicio > TIEMPO_MAX:       # se mira también antes de buscar, no solo antes de pagar
+                _poner(c, T_TOPE)
+                r["tope_alcanzado"] = True
+                continue
             _tasar_una(c, api, memoria, hoy, archivo, r, tope, inicio)
         except Exception as e:
             print(f"  Tasación de {c.get('rol')}-{c.get('año')} con error ({type(e).__name__}). Sigue la corrida.")
@@ -545,6 +563,7 @@ def tasar_causas(causas, metricas=None, api=None, hoy=None, archivo=None, resume
                 _poner(c, T_FALLA)
                 r["fallas"] += 1
     r["busquedas"] = api.busquedas
+    r["rechazo"] = getattr(api, "rechazo", None)
     try:
         mes = hoy.isoformat()[:7]
         filas = leer_memoria(archivo)
@@ -561,7 +580,7 @@ def tasar_causas(causas, metricas=None, api=None, hoy=None, archivo=None, resume
 def _tasar_una(c, api, memoria, hoy, archivo, r, tope, inicio):
     clave = _clave(c)
     props = c.get("_tasar") or []
-    if len(props) > 1 or (c.get("n_propiedades") or 0) > 1:
+    if len(props) > 1 or (c.get("n_propiedades") or 0) > 1 or c.get("_varias_unidades"):
         _poner(c, T_VARIAS)
         return
     if len(props) != 1 or not props[0].get("dir_ok") or not props[0].get("direccion"):

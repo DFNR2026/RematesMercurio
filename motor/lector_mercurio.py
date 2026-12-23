@@ -47,16 +47,23 @@ CUERPOS_SIN_LECTURA = frozenset("AERT")
 # Funciones que corren DENTRO de la página del visor. Mismo método probado en Chrome el 2026-10-14.
 JS_LISTAR_CUERPOS = r"""
 async ([d, letras]) => {
-  const out = {};
+  const out = {}, errores = {}, t0 = Date.now();
   for (const s of letras) {
-    let html = '';
-    try { html = await (await fetch(`/${d}/${s}`)).text(); } catch (e) { continue; }
+    let html = null, err = 'sin tiempo';
+    for (let k = 0; k < 3 && html === null && Date.now() - t0 < 120000; k++) {   // 2 minutos para todos los cuerpos
+      if (k) await new Promise(r => setTimeout(r, 2000 * k));
+      try {
+        const r = await fetch(`/${d}/${s}`, { signal: AbortSignal.timeout(30000) });
+        if (r.status >= 500 || r.status === 429) err = 'respuesta ' + r.status; else html = await r.text();
+      } catch (e) { err = String(e).slice(0, 80); }
+    }
+    if (html === null) { errores[s] = err; continue; }
     const fe = (html.match(/fechaEdicion\s*=\s*['"]([\d\/]+)['"]/) || [])[1] || '';
     const ids = [...new Map([...html.matchAll(/gotoPage\s*\(\s*'(\w)'\s*,\s*'([^']+)'\s*,\s*(\d+)/g)]
                  .filter(m => m[1] === s).map(m => [m[2], +m[3]])).entries()].sort((a, b) => a[1] - b[1]);
     if (ids.length) out[s] = { fe, ids };
   }
-  return out;
+  return { cuerpos: out, errores };
 }
 """
 
@@ -176,9 +183,15 @@ async def leer_edicion(fecha: date, visible: bool = False, union: str = "salto",
             avance("Sesión ya activa")
 
         avance("Listando cuerpos del día")
-        cuerpos = await page.evaluate(JS_LISTAR_CUERPOS, [d, LETRAS])
+        listado = await page.evaluate(JS_LISTAR_CUERPOS, [d, LETRAS])
+        cuerpos = listado["cuerpos"]
         avance("Cuerpos encontrados. " + (", ".join(f"{s}({v['fe']}, {len(v['ids'])} págs)" for s, v in sorted(cuerpos.items())) or "ninguno"))
         notas, alarmas, paginas = [], [], []
+        # Tanda 11 (23 de Diciembre de 2026). Un cuerpo que no se pudo pedir se saltaba sin decir nada.
+        for s, err in sorted(listado["errores"].items()):
+            avance(f"No se pudo pedir el cuerpo {s}. {err}")
+            if s not in CUERPOS_SIN_LECTURA:
+                alarmas.append(f"No se pudo leer el cuerpo {s} (completo). {err}")
         if not cuerpos:
             alarmas.append("El sitio no devolvió ningún cuerpo para esta fecha")
         else:

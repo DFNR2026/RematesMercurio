@@ -450,7 +450,9 @@ def tribunal(texto: str) -> dict:
     """Devuelve {'tribunal': {valor, cita}, 'alertas': [...]}. Forma única. '7° Juzgado Civil de Santiago',
     'Juzgado de Letras de Colina', 'Juzgado de Cobranza Laboral y Previsional de Santiago'."""
     alertas = []
-    m = _TRIBUNAL.search(texto[:400]) or _tribunal_tras_rol(texto) or _TRIB_SIN_JUZ.match(texto)     # tanda 6 G3, tanda 7 G5
+    # Tanda 11. El tribunal tiene que empezar en los primeros 400 caracteres, pero se lee completo (12813-2026 daba "Santiag").
+    m = _TRIBUNAL.search(texto)
+    m = (m if m and m.start() < 400 else None) or _tribunal_tras_rol(texto) or _TRIB_SIN_JUZ.match(texto)     # tanda 6 G3, tanda 7 G5
     if not m:
         alertas.append(("revisar_lectura", "No se encontró el tribunal al comienzo del aviso."))
         return {"tribunal": {"valor": None, "cita": None}, "alertas": alertas}
@@ -480,6 +482,8 @@ def tribunal(texto: str) -> dict:
         tipo = "civil"                                            # en Santiago los juzgados de letras numerados son los civiles
     tipo = {"civil": "Civil"}.get(tipo, "de " + _titulo(tipo))
     valor = (f"{num}° " if num else "") + f"Juzgado {tipo} de {ciudad}"
+    if not num and tipo == "Civil" and ciudad == "Santiago":              # tanda 11. Santiago tiene 30 juzgados civiles
+        alertas.append(("revisar_lectura", "No se leyó el número del juzgado."))
     return {"tribunal": {"valor": valor, "cita": cita}, "alertas": alertas}
 
 
@@ -494,9 +498,12 @@ _NUM_INS = r"(\d{1,3}(?:\.\s?\d{3})+|\d+)"
 _FOJAS = re.compile(rf"\b(?:f\.\s*|(?:fojas?\.?\s+(?:fs\.?\s*)?|fj?s\.?\s*)){_NUM_INS}\s*(?:vuelta|vta\.?|v(?![a-záéíóúñ])|f(?![a-záéíóúñ]))?\s*[,.]?\s*(?:y\s+)?(?:bajo\s+(?:el\s+)?)?"
                     rf"(?:n[uú]meros?|nro\.?|n\.?\s*[°º]|no\.?(?=\s*\d)|N\s3(?=\s+\d)|N(?=\d))\s*{_NUM_INS}", re.I)
 # "del año 2009", "de 2011", "del 2021", "Propiedad 2018", "Santiago, 2005", "año 2.007"
-_ANIO_INS = re.compile(r"(?:\ba[ñn]o|\bdel?|\bpropiedad|,)\s+((?:19|20)\d\d|[12]\.\d{3})(?!\d)", re.I)
+# Tanda 11. "del Año2021" pegado (6415-2024) y "CBR Talagante 2020" (4343-2025).
+_ANIO_INS = re.compile(r"(?:(?:\ba[ñn]o|\bdel?|\bpropiedad|,|\bcbr\s+(?:de\s+)?(?-i:[A-ZÁÉÍÓÚÑ])\w+(?:\s+(?-i:[A-ZÁÉÍÓÚÑ])\w+)?)\s+|\ba[ñn]o)"
+                       r"((?:19|20)\d\d|[12]\.\d{3})(?!\d)", re.I)
 _CBR = re.compile(r"Conservador\s+(?:de\s+)?Bienes\s+Ra[íi]ces\s+(?:de\s+|del\s+)?([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+(?:de\s+|del\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?)")
-_HIPOTECA = re.compile(r"hipotecas?|grav[áa]menes|prohibiciones", re.I)
+# Tanda 11 (23 de Diciembre de 2026). También el embargo, que se inscribe en el Registro de Interdicciones (1315-2025).
+_HIPOTECA = re.compile(r"hipotecas?|grav[áa]menes|prohibiciones|interdicciones|\bembargo", re.I)
 
 
 def inscripcion(texto: str, fecha_edicion: str | None = None) -> dict:

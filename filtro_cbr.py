@@ -1,74 +1,8 @@
-"""
-Filtro de Antigüedad CBR
-Heurística para detectar año de inscripción del dominio en el Conservador
-de Bienes Raíces y decidir si excluir, mantener o mandar a revisión manual.
+"""Año de corte del dominio (Conservador de Bienes Raíces).
 
-Regla: dominio inscrito >= 2019 -> EXCLUIR
-       dominio inscrito < 2019  -> MANTENER
-       año no detectado/ambiguo -> REVISAR
+Dominio inscrito desde este año, la causa va a Excluidas. Antes de este año sigue. Sin año legible queda en la tabla principal
+con su Observación. La regla vive en motor/filtros.py (_cbr). Hasta el 23 de Diciembre de 2026 este archivo traía además una
+función vieja que buscaba el año en el texto del aviso, que nadie usaba y seguía otra regla.
 """
-
-import re
 
 _CBR_ANIO_CORTE = 2019   # hasta el 10 de Noviembre de 2026 era 2020 (pedido de los abogados, deuda muy cerca del valor comercial)
-_CBR_ANIO_MIN   = 1900
-_CBR_ANIO_MAX   = 2027
-_CBR_VENTANA    = 150
-
-_CBR_ANCLAS = re.compile(
-    r"registro\s+(?:de\s+)?propiedad"
-    r"|conservador"
-    r"|bienes\s+ra[ií]ces"
-    r"|c\.?\s*b\.?\s*r\.?"
-    r"|inscri(?:t[oa]|pci[oó]n)"
-    r"|fojas?", re.IGNORECASE)
-_CBR_ANIO_TAG = re.compile(r"a[ñn]o(?:\s+de)?\s+(\d{4})", re.IGNORECASE)
-_CBR_VIGENTE  = re.compile(r"actual|vigente", re.IGNORECASE)
-
-
-def evaluar_antiguedad_cbr(bloque_texto: str) -> dict:
-    """
-    Evalúa la antigüedad del dominio según el año de inscripción en el CBR.
-
-    Retorna un dict con:
-      - decision: "EXCLUIR", "MANTENER", o "REVISAR"
-      - cbr_anio: int o None
-      - cbr_flag_revision: bool
-      - cbr_motivo: str (glosa si va a revisión, vacío en otro caso)
-    """
-    def _revisar(motivo):
-        return {"decision": "REVISAR", "cbr_anio": None,
-                "cbr_flag_revision": True, "cbr_motivo": motivo}
-
-    texto = re.sub(r"\s+", " ", (bloque_texto or "").lower())
-    anclas = [m.start() for m in _CBR_ANCLAS.finditer(texto)]
-    if not anclas:
-        return _revisar("Año CBR no detectado")
-
-    candidatos = []
-    for m in _CBR_ANIO_TAG.finditer(texto):
-        a = int(m.group(1))
-        if not (_CBR_ANIO_MIN <= a <= _CBR_ANIO_MAX):
-            continue
-        pos = m.start()
-        if any(abs(pos - ap) <= _CBR_VENTANA for ap in anclas):
-            candidatos.append((a, pos))
-
-    if not candidatos:
-        return _revisar("Año CBR no detectado")
-
-    valores = {a for a, _ in candidatos}
-    if len(valores) == 1:
-        anio = next(iter(valores))
-    else:
-        marca = _CBR_VIGENTE.search(texto)
-        if marca:
-            anio = min(candidatos, key=lambda c: abs(c[1] - marca.start()))[0]
-        else:
-            return _revisar("Año CBR ambiguo")
-
-    if anio >= _CBR_ANIO_CORTE:
-        return {"decision": "EXCLUIR", "cbr_anio": anio,
-                "cbr_flag_revision": False, "cbr_motivo": ""}
-    return {"decision": "MANTENER", "cbr_anio": anio,
-            "cbr_flag_revision": False, "cbr_motivo": ""}
