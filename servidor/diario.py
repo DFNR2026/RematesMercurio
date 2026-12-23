@@ -2,8 +2,10 @@
 
 Pasos.
 1. Si la edición de hoy ya se envió (marca en Supabase), no hace nada. Si quedó procesada pero
-   el correo no salió, reenvía el Excel guardado.
+   el correo no salió, reenvía el Excel guardado. Esto se mira antes que la marca de "hoy no hubo informe".
 2. Baja de Supabase el historial (estado/causas_ojv.xlsx) y las respuestas de Haiku (estado/ia_respuestas.zip).
+   Si un intento anterior de hoy alcanzó a guardar el historial y se cayó antes de mandar el correo, parte del
+   respaldo de antes de hoy, para que las causas de hoy no salgan como ya informadas (22 de Diciembre de 2026).
 3. Corre main.py --fecha HOY, el mismo programa del PC.
 4. Según el código de salida de main.py guarda la memoria nueva y manda el correo.
    0 o 4 con Excel  respaldo del historial viejo, historial nuevo, respuestas y Excel a Supabase. Correo con el Excel.
@@ -20,7 +22,7 @@ Pasos.
                     sin_informe), por ejemplo si el intento de las 7:05 nunca corrió.
 5. Tasación con inciti (24 de Noviembre de 2026). Baja estado/tasaciones.csv antes de main.py y la sube después de
    cualquier intento en que cambió (con respaldo), para no pagar dos veces una tasación. Si no se pudo bajar, ese
-   intento no tasa. Con Excel, manda a Diego (solo a Diego) el correo de las tasaciones del día y su costo.
+   intento no tasa. El correo con Excel lleva una línea con el conteo del día y del mes, sin costos.
 
 Variables de entorno.
     MODO            real (por defecto) o ensayo. En ensayo el correo va solo a CORREO_DIEGO,
@@ -54,6 +56,7 @@ HORA_AVISO = 6        # desde esta hora, un aviso de que todavía no hay informe
 ULTIMO_INTENTO = "7:05"
 HORA_ULTIMO_EXTRA = 10   # sin sección 1616 a las 7, se sigue a las 8, 9 y 10 (decisión de Diego, 17 de Diciembre de 2026)
 EXTENDIDO = False        # True si hoy ya se avisó que no aparece la sección 1616. Lo fija main()
+CORREO = ""              # "pendiente" con el Excel guardado y sin mandar, "enviado" cuando el correo salió. Lo fija main()
 P = "" if MODO == "real" else "pruebas/ensayo/"
 MARCA = f"{P}enviados/{FECHA}.txt"
 MARCA_6AM = f"{P}avisos/{FECHA}_todavia_no.txt"
@@ -208,7 +211,12 @@ def bajar_historial() -> None:
     """Baja el historial. En modo ensayo usa el respaldo que guardó la corrida real de esa fecha antes de anotar sus causas
     (respaldos/causas_ojv_antes_FECHA.xlsx). Así el ensayo ve las mismas causas nuevas que vio la corrida real y no las
     toma como ya informadas (1 de Diciembre de 2026, el ensayo del 24 de Noviembre no tasó nada por eso). Si ese día no
-    hay respaldo, usa el historial de siempre. El modo real no cambia."""
+    hay respaldo, usa el historial de siempre.
+
+    Modo real (22 de Diciembre de 2026). Si ya existe el respaldo de HOY y se llegó hasta aquí, un intento anterior guardó
+    el historial con las causas de hoy y se cayó antes de mandar el correo. Se parte del respaldo. Con el historial nuevo
+    todas saldrían como ya informadas y al abogado le llegaría "Sin causas nuevas". Solo vale para la edición de hoy. En una
+    fecha pasada se perderían las filas de los días siguientes."""
     if MODO != "real":
         respaldo = f"respaldos/causas_ojv_antes_{FECHA}.xlsx"
         if E.existe(respaldo):
@@ -216,6 +224,10 @@ def bajar_historial() -> None:
             log(f"Ensayo con el historial de antes de la corrida real del día ({respaldo})")
             return
         log("Ensayo sin respaldo de la corrida real del día. Se usa el historial de siempre")
+    elif FECHA == AHORA.date().isoformat() and E.existe(f"respaldos/causas_ojv_antes_{FECHA}.xlsx"):
+        E.bajar(f"respaldos/causas_ojv_antes_{FECHA}.xlsx", RAIZ / "causas_ojv.xlsx")
+        log("Un intento anterior de hoy guardó el historial y no alcanzó a mandar el correo. Se parte del historial de antes de hoy")
+        return
     E.bajar("estado/causas_ojv.xlsx", RAIZ / "causas_ojv.xlsx")
 
 
@@ -387,6 +399,15 @@ def aviso_sin_1616() -> None:
     log("Aviso de las 7 enviado (no aparece la sección 1616, se sigue a las 8, 9 y 10)")
 
 
+def aviso_correo_pendiente(detalle: str) -> None:
+    """Solo a Diego. El Excel de hoy está guardado en Supabase y falló el correo. Al abogado no se le dice que no hay
+    informe, porque los intentos de las 8, 9 y 10 lo reenvían (22 de Diciembre de 2026)."""
+    enviar([os.environ["CORREO_DIEGO"]], f"AVISO Mercurio {FECHA}. El Excel está listo y no salió el correo",
+           f"El Excel del {fecha_texto()} quedó guardado en Supabase, en informes/, pero falló el correo al abogado.\n"
+           "Se vuelve a mandar solo a las 8, a las 9 y a las 10.\n\n"
+           f"Corrida en GitHub\n{link_corrida()}\n\n{detalle}\n")
+
+
 def avisos_de_falla(codigo: int, salida: str, solo_diego: bool = False, intentos: int = 0) -> None:
     ft = fecha_texto()
     simple = motivo_simple(codigo)
@@ -413,13 +434,10 @@ def avisos_de_falla(codigo: int, salida: str, solo_diego: bool = False, intentos
 
 
 def main() -> int:
-    global EXTENDIDO
+    global EXTENDIDO, CORREO
     EXTENDIDO = E.existe(MARCA_SIN_1616)
     log(f"Edición {FECHA}. Modo {MODO}. Hora {AHORA:%H:%M}. Último intento {'sí' if es_final() else 'no'}"
         + (". Hoy se sigue hasta las 10 porque a las 7 no aparecía la sección 1616" if EXTENDIDO else ""))
-    if MODO == "real" and not os.environ.get("INTENTO_FINAL") and E.existe(MARCA_FINAL):
-        log("Hoy ya se avisó que no hubo informe. No se intenta más")
-        return 0
     if MODO == "real" and E.existe(MARCA):
         E.bajar(MARCA, RAIZ / "_marca.txt")
         marca = (RAIZ / "_marca.txt").read_text(encoding="utf-8")
@@ -429,11 +447,16 @@ def main() -> int:
         if marca.startswith("pendiente_correo excel="):
             nombre = marca.split("=", 1)[1].strip()
             log(f"El Excel {nombre} quedó guardado pero el correo no salió. Se reenvía")
+            CORREO = "pendiente"
             INFORMES.mkdir(exist_ok=True)
             E.bajar(f"{P}informes/{nombre}", INFORMES / nombre)
             correo_excel(INFORMES / nombre, "", "INCOMPLETO" in nombre)
+            CORREO = "enviado"
             E.subir_texto(f"enviado excel={nombre} (reenviado)", MARCA)
             return 0
+    if MODO == "real" and not os.environ.get("INTENTO_FINAL") and E.existe(MARCA_FINAL):
+        log("Hoy ya se avisó que no hubo informe. No se intenta más")
+        return 0
 
     intentos = 1
     if E.existe(CONTADOR):
@@ -485,7 +508,9 @@ def main() -> int:
         E.subir(excel, f"{P}informes/{excel.name}",
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
         E.subir_texto(f"pendiente_correo excel={excel.name}", MARCA)
+        CORREO = "pendiente"
         correo_excel(excel, salida, incompleto=(codigo == 4))
+        CORREO = "enviado"
         E.subir_texto(f"enviado excel={excel.name}", MARCA)
         return 0
     if codigo == 0:
@@ -518,17 +543,28 @@ def main() -> int:
     return 1
 
 
+def al_fallar(detalle: str) -> None:
+    """Un error inesperado cortó el intento. Decide a quién se le avisa."""
+    print(detalle, flush=True)
+    if CORREO == "enviado":
+        log("El correo con el Excel sí salió. Falló solo guardar la marca de enviado")
+        return
+    if not es_final():
+        return
+    try:
+        if CORREO == "pendiente" and not FORZADO and AHORA.hour < HORA_ULTIMO_EXTRA:
+            aviso_correo_pendiente(detalle)
+            return
+        avisos_de_falla(1, detalle)
+        # Marca de fin del día, para que un intento de las 8 a las 10 no vuelva a avisar (17 de Diciembre de 2026)
+        E.subir_texto("código 1, error inesperado", MARCA_FINAL)
+    except Exception:
+        traceback.print_exc()
+
+
 if __name__ == "__main__":
     try:
         sys.exit(main())
     except Exception:
-        detalle = traceback.format_exc()
-        print(detalle, flush=True)
-        if es_final():
-            try:
-                avisos_de_falla(1, detalle)
-                # Marca de fin del día, para que un intento de las 8 a las 10 no vuelva a avisar (17 de Diciembre de 2026)
-                E.subir_texto("código 1, error inesperado", MARCA_FINAL)
-            except Exception:
-                traceback.print_exc()
+        al_fallar(traceback.format_exc())
         sys.exit(1)

@@ -10,7 +10,7 @@
 # A mano (Run workflow) corre por defecto en modo ensayo, que manda el correo solo a CORREO_DIEGO.
 # Despertador principal (19 de Octubre). cron-job.org llama a la API de GitHub (workflow_dispatch) con
 # origen=automatico y modo=real en los mismos horarios. Esa corrida se trata igual que un horario de GitHub
-# (ventana de 5:00 a 7:10 y último intento desde las 7:00). El horario de GitHub queda de respaldo, porque
+# (ventana de 5:00 a 10:10 y último intento desde las 7:00, o a las 10 si a las 7 no aparecía la sección 1616). El horario de GitHub queda de respaldo, porque
 # desde fines de Agosto de 2026 GitHub atrasa o no dispara los horarios en muchos repositorios.
 name: Corrida diaria del Mercurio
 

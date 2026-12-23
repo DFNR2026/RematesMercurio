@@ -4,10 +4,27 @@ La dirección y la clave vienen de las variables de entorno SUPABASE_URL y SUPAB
 (secretos de GitHub). Nunca se imprimen.
 """
 from __future__ import annotations
-import os, urllib.error, urllib.parse, urllib.request
+import http.client, os, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 BUCKET = "mercurio"
+PAUSAS = (3, 10)      # segundos antes del segundo y del tercer intento (22 de Diciembre de 2026)
+
+
+def _abrir(req: urllib.request.Request, segundos: int) -> tuple[int, bytes]:
+    """Hace el pedido y devuelve (respuesta, contenido). Si Supabase falla por un momento (sin conexión, 429 o 5xx),
+    lo repite hasta 2 veces. Un 400 o un 404 no se repite, porque quiere decir que el archivo no está."""
+    for pausa in (*PAUSAS, None):
+        try:
+            with urllib.request.urlopen(req, timeout=segundos) as r:
+                return r.status, r.read()
+        except urllib.error.HTTPError as e:
+            if pausa is None or (e.code < 500 and e.code != 429):
+                raise
+        except (OSError, http.client.HTTPException):
+            if pausa is None:
+                raise
+        time.sleep(pausa)
 
 
 def _url(remoto: str) -> str:
@@ -23,8 +40,7 @@ def _cabeceras() -> dict:
 def existe(remoto: str) -> bool:
     req = urllib.request.Request(_url(remoto), headers=_cabeceras(), method="GET")
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return r.status == 200
+        return _abrir(req, 60)[0] == 200
     except urllib.error.HTTPError as e:
         if e.code in (400, 404):
             return False
@@ -34,8 +50,7 @@ def existe(remoto: str) -> bool:
 def bajar(remoto: str, local: Path) -> None:
     req = urllib.request.Request(_url(remoto), headers=_cabeceras(), method="GET")
     try:
-        with urllib.request.urlopen(req, timeout=120) as r:
-            Path(local).write_bytes(r.read())
+        Path(local).write_bytes(_abrir(req, 120)[1])
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"Supabase no entregó {remoto} (respuesta {e.code}). {e.read()[:300]!r}") from None
 
@@ -45,9 +60,9 @@ def subir(local: Path, remoto: str, tipo: str = "application/octet-stream") -> N
     cab = _cabeceras() | {"Content-Type": tipo, "x-upsert": "true"}
     req = urllib.request.Request(_url(remoto), data=datos, headers=cab, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=120) as r:
-            if r.status != 200:
-                raise RuntimeError(f"Supabase no guardó {remoto} (respuesta {r.status})")
+        respuesta = _abrir(req, 120)[0]
+        if respuesta != 200:
+            raise RuntimeError(f"Supabase no guardó {remoto} (respuesta {respuesta})")
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"Supabase no guardó {remoto} (respuesta {e.code}). {e.read()[:300]!r}") from None
 
