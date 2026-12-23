@@ -8,6 +8,16 @@ Fuera por ahora. Las librerías de .venv, Agendar_Remates y Regiones (solo lectu
 
 Origen de la prueba. (C) Claude lo comprobó por su cuenta. (A) lo comprobó un auditor ejecutándolo o citándolo, y Claude no lo repitió.
 
+## Actualización del 23 de Diciembre de 2026, tarde
+
+Los 22 puntos de la sección 1 se publicaron (ed7e5ed, 05d8a32 y 5c2f34d). Diego respondió las seis preguntas y pidió hacer de corrido lo de la sección 2. Los puntos 23 a 38, 40 y 41 quedaron escritos, probados y puestos en el disco, sin publicar. El 39 también, y ESTADO entra a git en vez de ir a Google Drive (Diego trabaja solo con GitHub).
+
+- 36. Un informe incompleto se reintenta y solo se manda en el último intento.
+- 37. Sin comuna legible, a la principal con Observación.
+- 38. La edición que falta a las 7 se sigue a las 8, 9 y 10.
+- 40. En vez de un commit al mes, el robot le avisa a Diego desde los 45 días sin commits.
+- 41. Aplicado en pjud_pagina.js versión 6. Falta probarlo en el PJUD.
+
 ## 1. Corregido
 
 | N° | Categoría | Dimensión | Dónde | Escenario o impacto | Severidad |

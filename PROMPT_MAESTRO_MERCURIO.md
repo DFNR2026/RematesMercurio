@@ -1,7 +1,7 @@
 # Prompt Maestro. Extractor El Mercurio Digital (RM)
-# Versión 5.11 (23 de Diciembre de 2026). Versión 4.0 aprobada por Diego el 21 de Octubre de 2026
+# Versión 5.12 (23 de Diciembre de 2026). Versión 4.0 aprobada por Diego el 21 de Octubre de 2026
 
-> Uno de los dos documentos base del proyecto. Este dice cómo funciona el programa y sus reglas, y cambia poco. ESTADO_PROYECTO.md (en D:\Mercurio, fuera de git) dice en qué estamos, las decisiones y los pendientes. Reemplaza a PROMPT_MAESTRO_MERCURIO_v3_1.md (de Julio, borrado el 6 de Noviembre de 2026 con el resto de documentos/historia, queda en el historial de git). La experiencia para mejorar la lectura de dirección y carátula está en Mejora_continua/GUIA_MEJORA_LECTURA.md. Todo proceso de mejora continua (Kaizen) se anota tanda por tanda en Mejora_continua/HISTORIAL_TANDAS.md, al publicar y al revisar su corrida real. Ante cualquier diferencia con el código, el árbitro es el código.
+> Uno de los dos documentos base del proyecto. Este dice cómo funciona el programa y sus reglas, y cambia poco. ESTADO_PROYECTO.md (en git desde el 23 de Diciembre de 2026) dice en qué estamos, las decisiones y los pendientes. Reemplaza a PROMPT_MAESTRO_MERCURIO_v3_1.md (de Julio, borrado el 6 de Noviembre de 2026 con el resto de documentos/historia, queda en el historial de git). La experiencia para mejorar la lectura de dirección y carátula está en Mejora_continua/GUIA_MEJORA_LECTURA.md. Todo proceso de mejora continua (Kaizen) se anota tanda por tanda en Mejora_continua/HISTORIAL_TANDAS.md, al publicar y al revisar su corrida real. Ante cualquier diferencia con el código, el árbitro es el código.
 
 ## Qué es
 
@@ -43,11 +43,11 @@ Intenta cada 20 minutos de 5:03 a 7:05 de Chile, 7 intentos. Desde el 17 de Dici
 | Código | Qué pasó | Qué hace el robot |
 |---|---|---|
 | 0 con Excel | Bien | Respalda el historial viejo, sube el nuevo, las respuestas y el Excel. Correo con el Excel al abogado y a Diego, con asunto "El Mercurio, jueves 3 de diciembre del 2026 SIN PJUD (posee inciti)" desde el 4 de Diciembre de 2026 (antes "Remates El Mercurio, ...") |
-| 4 con Excel | Excel que puede estar incompleto | Igual que el 0, con el asunto "Puede estar incompleto" |
+| 4 con Excel | Le faltó leer algo | Reintenta, sin tocar el historial ni mandar el Excel, que queda guardado en incompletos/ de Supabase. En el último intento manda lo que haya, con el asunto "Puede estar incompleto". Si ese último intento falla del todo, manda el incompleto guardado (Diego, 23 de Diciembre de 2026, antes se mandaba al primer intento) |
 | 0 sin Excel | No hubo causas nuevas (puede haber ya informadas) | Sube las respuestas, y el historial si cambió. Correo "Sin causas nuevas" |
-| 2 | La edición aún no está publicada | Reintenta |
+| 2 | El diario todavía no muestra la edición | Reintenta. En el intento de las 7 hace lo mismo que el código 5, avisa y sigue a las 8, 9 y 10 (Diego, 23 de Diciembre de 2026) |
 | 3 | No pudo leer el diario | Reintenta. No sube el historial |
-| 5 | Leyó el diario completo y ninguna página trae la sección 1616 (desde el 17 de Diciembre de 2026) | Reintenta. En el intento de las 7 no se rinde. Avisa al abogado y a Diego "No se ha encontrado la sección 1616 en ninguna parte de El Mercurio... Se presume que todavía no se ha publicado... Se seguirá intentando a las 8, a las 9 y el último intento será a las 10" (asunto "Todavía no aparecen los remates") y deja avisos/FECHA_sin_1616.txt. Con esa marca los intentos de las 8 y las 9 no mandan correos si fallan y el de las 10 es el último, que avisa "entre las 5 y las 10". Si alguna página no se pudo leer, sigue siendo código 3 |
+| 5 | Leyó el diario completo y ninguna página trae la sección 1616 (desde el 17 de Diciembre de 2026) | Reintenta. En el intento de las 7 no se rinde. Avisa al abogado y a Diego "No se ha encontrado la sección 1616 en ninguna parte de El Mercurio... Se presume que todavía no se ha publicado... Se seguirá intentando a las 8, a las 9 y el último intento será a las 10" (asunto "Todavía no aparecen los remates") y deja avisos/FECHA_sin_1616.txt. Con esa marca los intentos de las 8 y las 9 no mandan correos si fallan y el de las 10 es el último, que avisa "entre las 5 y las 10". Si alguna página o algún cuerpo no se pudo leer, sigue siendo código 3 |
 | 1 | Error inesperado | Reintenta. No sube el historial |
 | 4 sin Excel | Sin causas nuevas pero faltó leer algo | Reintenta. En el último intento avisa al abogado que puede faltar algo y a Diego con detalle |
 
@@ -56,6 +56,10 @@ Tasación (desde el 2 de Diciembre de 2026). Antes de main.py baja estado/tasaci
 Asunto SIN PJUD (decisión de Diego del 1 de Diciembre de 2026). El correo con Excel dice que no trae la deuda del PJUD, para distinguirlo del correo final "<fecha> INCITI + PJUD" que manda la tarea de la Deuda. Los correos sin Excel (Sin causas nuevas, Todavía no hay informe, Hoy no hay informe) siguen con "Remates El Mercurio, ...".
 
 Deuda del PJUD (fuera del robot, desde Diciembre de 2026). Estado al 23 de Diciembre, en pausa. Se probó en el PC de Diego hasta el 4 de Diciembre, el correo final va solo al buzón del robot y la instalación en el PC del abogado quedó pospuesta sin fecha. Lo que sigue es el diseño. El PJUD bloquea a los servidores, así que la deuda no la saca el robot. La saca una tarea programada de Claude que el abogado ejecuta a mano en su PC, solo los días que le sirve. Toma el Excel del correo SIN PJUD, busca cada causa de la tabla principal en la Oficina Judicial Virtual con el Chrome real, agrega Deuda UF, Deuda CLP, Observación deuda y Otros créditos, guarda el Excel final y lo manda al buzón del robot con asunto "<fecha> INCITI + PJUD". Instrucciones y scripts en Exploracion_PJUD/instrucciones, historia en Exploracion_PJUD/BITACORA_PJUD.md.
+
+Límites de tiempo (23 de Diciembre de 2026). main.py se corta a los 30 minutos y cuenta como código 1, porque GitHub mata la corrida a los 40 y ahí no sale ningún aviso. Haiku tiene 60 segundos por llamada. Con inciti se deja de insistir tras 6 pedidos seguidos sin respuesta, o al primero si rechaza la cuenta (401, 402 o 403), y en ese caso le llega un correo solo a Diego.
+
+Aviso de commits (pedido de Diego, 23 de Diciembre de 2026). GitHub apaga los horarios de un repositorio público a los 60 días sin actividad. Desde los 45 días sin commits el robot le escribe a Diego cada 5 días, y todos los días desde el 57.
 
 Desde las 6:00, una sola vez, avisa al abogado y a Diego que todavía no hay informe y que el último intento es a las 7:05. A las 7:05 avisa cuántos intentos se hicieron y que no se intenta más. A Diego le llega además el detalle con las últimas líneas del programa y el enlace a la corrida.
 
@@ -81,6 +85,7 @@ Motor traído de Agendar_Remates el 17 de Octubre (etapas A a F del traspaso).
    - Desde la tanda 9 (21 de Diciembre) se acepta el taller como unidad, la unidad que el aviso imprime en otra parte ("casa A13"), el punto o la coma de miles en el número de la calle ("19.761"), "B-cuatrocientos cinco" como B-405 y el pasaje cuyo nombre es un número y no tiene numeración (sale con su lote y manzana).
    - Los remates numerados "1.-" y "2.-" con el mismo mínimo se cuentan por separado.
    - Desde la tanda 10 (21 de Diciembre) el corte reconoce también el aviso que empieza después de "Secretaría.-", con "EN QUINTO LLAMADO" (del primero al sexto) y con "EXTRACTO PARA PUBLICACIÓN", que antes quedaba pegado al anterior.
+   - Desde la tanda 11 (23 de Diciembre) no se toma como dominio la inscripción de un embargo, se lee "Año2021" pegado y "CBR Talagante 2020", y un juzgado civil de Santiago sin número lleva Observación. Una página elegida sin la cornisa en su formato exacto se lee igual, antes se perdía entera. Un cuerpo que no se pudo pedir, o una flecha a una página que no está, cuentan como informe incompleto.
 4. motor/conjunto.py. Si la dirección quedó comprobada, el aviso trae un remate y dice condominio o edificio, arma la celda Dirección con el tipo y nombre del condominio o edificio, la dirección, la calle interior, los estacionamientos y bodegas, y la entrada si es otra calle. Solo código, sin IA (desde el 9 de Noviembre). Desde la tanda 4 (11 de Noviembre) un nombre de edificio de 3 o 4 letras (ONIX, Fam, Novo) ya no se toma como subdivisión, que queda para una o dos letras o un código con número (B, AB, B2, A-1), y el nombre puede empezar con "de", "del" o "la" (Edificio de La Recoleta Urbano).
 5. motor/filtros.py. Reglas de negocio y tablas del Excel.
 6. motor/tasacion.py (desde el 2 de Diciembre de 2026). Tasación comercial con la API de inciti, solo para la tabla principal y solo si existe la key INCITI_API_KEY. Por causa con una sola casa o departamento de dirección comprobada en la RM busca la propiedad en inciti (búsqueda gratis, por el rol de avalúo impreso en el aviso o por dirección, con la regla fijada el 24 de Noviembre de 2026, versión 2) y la tasa (/get_appraisal, se cobra cada respuesta 200, UF 0,0348 con el plan de Diciembre, COSTO_UF y BASE_PLAN en el archivo). Las Condes, Vitacura y Lo Barnechea no se tasan (decisión del abogado). Un taller o un local no se busca y dice "No es casa ni departamento" (desde la tanda 9). Desde la tanda 10 la regla usa la torre que nombra el aviso ("DPB 1803" es el 1803 de la torre B), el segundo número cuando la calle trae dos y el sitio con su manzana ("CS D 1"), y sigue buscando hasta que elige una propiedad. Una tasación guardada de la misma causa o del mismo rol de avalúo no se vuelve a pagar, y con más de 6 meses se muestra en amarillo con su antigüedad y no se vuelve a tasar. Tope de 40 tasaciones pagadas por corrida y 25 minutos (desde el 1 de Diciembre de 2026, antes 20 y 15, para que no se alcance en las corridas diarias). Nunca detiene la corrida, el Excel sale igual. Sin la key el Excel queda exactamente como antes. Detalle del diseño en Exploracion_tasacion/DISENO_VALOR_COMERCIAL.md.
@@ -88,6 +93,8 @@ Motor traído de Agendar_Remates el 17 de Octubre (etapas A a F del traspaso).
 ## Reglas de negocio vigentes
 
 - Solo RM por comuna de la propiedad. Desde la tanda 6 (14 de Noviembre) la comuna de la propiedad manda sobre la Corte del tribunal. Un remate de un juzgado de otra región entra si alguna propiedad trae una comuna de la RM, con la Observación de otra región, y la Corte decide solo cuando no hay comuna. Los juzgados 2° y 3° de Antofagasta encuentran su Corte.
+- Si el juzgado es de otra región y la comuna falta porque la lectura no se pudo comprobar, la causa va a la principal con su Observación (Diego, 23 de Diciembre). Si el aviso se leyó bien y no trae comuna, decide la Corte.
+- Dos o más departamentos o casas rematados juntos con un solo mínimo llevan una Observación que los nombra y no se tasan (tanda 11, caso 9083-2024).
 - No BancoEstado (mira la carátula entera, y si la carátula no se pudo leer, busca el nombre del banco en el aviso fuera de las frases de pago, desde el 10 de Noviembre).
 - No Estación Central.
 - Año del rol desde 2018.
@@ -153,7 +160,7 @@ Memoria (hoja CAUSAS). Se anota una fila por causa y por edición en que salió,
 
 ## Pruebas del código
 
-Son 24 archivos pruebas/test_*.py. Se corren uno por uno desde la raíz de una copia, con Python 3.14 y las librerías de requirements.txt, con `python pruebas/test_X.py`. Cada uno termina con código 0. En una copia sin config.py hay que copiar antes config_template.py como config.py. No usan internet ni cobran. Ningún flujo de GitHub las corre solo, así que se corren todas antes de cada commit de código.
+Son 25 archivos pruebas/test_*.py. Se corren uno por uno desde la raíz de una copia, con Python 3.14 y las librerías de requirements.txt, con `python pruebas/test_X.py`. Cada uno termina con código 0. En una copia sin config.py hay que copiar antes config_template.py como config.py. No usan internet ni cobran. Ningún flujo de GitHub las corre solo, así que se corren todas antes de cada commit de código.
 
 ## Si algo sale mal
 
@@ -165,6 +172,7 @@ Son 24 archivos pruebas/test_*.py. Se corren uno por uno desde la raíz de una c
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| 5.12 | 23 de Diciembre de 2026 | Ciclo 3, tanda 11, y segunda parte de continuidad. Informe incompleto se reintenta, la edición que falta a las 7 se sigue hasta las 10, límites de tiempo, aviso de commits y de la cuenta de inciti (servidor/diario.py, motor/tasacion.py, ia_comun.py, lector_mercurio.py y modulo1_mercurio.py), y los arreglos de lectura (motor/extraccion.py, filtros.py y cortador.py). Pruebas test_tanda11 y test_continuidad |
 | 5.11 | 23 de Diciembre de 2026 | Auditoría integral. Un corte de Supabase o de Gmail a mitad de camino ya no deja al abogado sin sus causas (servidor/diario.py, servidor/estado.py y pruebas/test_continuidad.py). Documento corregido, con las reglas largas en viñetas y dos secciones nuevas, Pruebas del código y Si algo sale mal |
 | 5.10 | 21 de Diciembre de 2026 | Ciclo 3, tanda 10. Remates de derechos a Descartadas (motor/filtros.py), avisos pegados después de "Secretaría.-" (motor/cortador.py) y tasación con la torre, el segundo número de la calle y el sitio con su manzana (motor/tasacion.py), y pruebas/test_tanda10.py |
 | 5.9 | 21 de Diciembre de 2026 | Ciclo 3 de mejora de la lectura, tanda 9, dirección no comprobada. Taller, unidad impresa en otra parte, miles en el número de la calle, letra con guion y número en palabras, pasaje con nombre de número y remates numerados con el mismo mínimo (motor/direccion.py, numeros_texto.py, extraccion.py y tasacion.py, y pruebas/test_tanda9.py) |

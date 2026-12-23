@@ -228,6 +228,28 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 ---
 
+## Ciclo 3, tanda 11. Hallazgos de la auditoría integral (23 de Diciembre de 2026)
+
+**Qué busca arreglar.** Las fallas de lectura que encontró la auditoría del 22 y 23 de Diciembre (auditoria_2026-12-22/AUDITORIA.md), con un caso que llegó mal al abogado, 9083-2024.
+
+**Cambios.**
+- (U1) Antes, dos departamentos rematados juntos salían como uno y se tasaba solo ese (9083-2024, 912 y 1.114). Ahora llevan una Observación que nombra los dos y no se tasan.
+- (F12) Antes, el año de un embargo contaba como dominio (1315-2025). Ahora se salta.
+- (F13) Antes, "Año2021" pegado y "CBR Talagante 2020" no se leían. Ahora sí (6415-2024 y 4343-2025 van a Excluidas, 17739-2023 gana su año).
+- (G6) Antes, el tribunal se cortaba en el carácter 400 ("Santiag", 12813-2026). Ahora se lee completo, y un juzgado civil de Santiago sin número lleva Observación (12802-2025, 14497-2024).
+- (DR2) Antes, "los derechos respecto del departamento" no contaba como remate de derechos (19807-2024). Ahora va a Descartadas.
+- (CO1) Antes, una página sin la cornisa en su formato exacto se perdía entera sin aviso. Ahora se lee.
+- (CO2) Antes, un cuerpo que no se pudo pedir, o una flecha a una página que no está, salían como "no requieren acción". Ahora cuentan como informe incompleto.
+- (RM2) Antes, un juzgado de otra región sin comuna legible se descartaba. Ahora va a la principal con su Observación (decisión de Diego).
+
+**Resultado medido.** En 33 ediciones, 1.787 avisos (819 textos distintos), cambian solo los casos buscados. 0 direcciones, carátulas o colores distintos. U1 encuentra 1 causa y ninguna por error. RM2 no mueve ninguna fila en las 22 ediciones de Diciembre. Las 25 pruebas terminan bien. Detalle en ciclo3_tanda11/MEDICION_TANDA11.md.
+
+**Corrida real.** Pendiente.
+
+**Commits.** Pendiente.
+
+---
+
 ## En espera
 
 Cuatro detalles vistos el 22 de Diciembre de 2026, medidos en 813 avisos distintos de 33 ediciones. No se arreglan por ahora, por ser muy pocos y sin daño en el Excel.
@@ -237,15 +259,7 @@ Cuatro detalles vistos el 22 de Diciembre de 2026, medidos en 813 avisos distint
 - El diario escribió el rol de avalúo en lugar del número del departamento (1297-2023, "departamento 5755-133" es el 1003, 1 causa).
 - 784-2024 es una casa en condominio y se tasó como departamento (1 de 21 tasaciones pagadas en Diciembre). El valor lo calcula inciti, pero el tipo se lo manda el programa (tipo_sii en motor/tasacion.py, sin m² de terreno manda "departamento"). inciti exige los m² de terreno para tasar una casa y el SII no los trae para esta. Diego no quiere abrir este tema (22 de Diciembre), se deja como está.
 
-Vistos en la auditoría integral del 22 y 23 de Diciembre de 2026, para medir en la tanda 11. El detalle y los ejemplos están en auditoria_2026-12-22/AUDITORIA.md.
-
-- Dos departamentos rematados juntos salen como uno y se tasa solo uno (9083-2024, 1 caso con daño real).
-- El año de un embargo se toma como año del dominio (1315-2025, 1 de unos 785 avisos).
-- "Los derechos respecto del departamento" no se reconoce como remate de derechos (19807-2024).
-- El tribunal sale sin número o con la ciudad cortada, y sin Observación (12802-2025, 12813-2026).
-- "Año2021" pegado y "CBR Talagante 2020" no se leen como año de dominio (6415-2024, 4343-2025, 5 avisos).
-- Una página que no trae la cornisa en el formato exacto se pierde entera sin aviso (0 casos en 33 ediciones, simulado).
-- Una flecha a una página que no existe, o un cuerpo que no se pudo listar, queda como nota "no requiere acción" (0 casos en Diciembre, simulado).
+De la auditoría integral quedan en espera, para decidir con Diego. Dominio con dos años distintos (10806-2025). Lotes de población de la RM que se eliminan como terrenos sin calle (12275-2022). Reutilizar una tasación cuando la causa trae otra propiedad. Nuda propiedad y usufructo. La Corte de Colina, que figura como San Miguel y podría ser Santiago.
 
 Nota anterior. Nada por ahora. F11, M1, G4 y G5 entraron a la tanda 7 por decisión de Diego del 14 de Noviembre. Texto anterior, que queda como registro.
 
