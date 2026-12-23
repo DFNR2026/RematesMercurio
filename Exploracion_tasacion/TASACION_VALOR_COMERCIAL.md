@@ -1,6 +1,8 @@
 # Columna "Valor comercial" con inciti. Estado al 24 de Noviembre de 2026, 16:45
 
-Documento único de este tema. Reúne lo probado, lo decidido y lo pendiente. Los anteriores (EXPLORACION_INCITI.md del 14 de Noviembre, EXPLORACION_ALTERNATIVAS.md y RESPUESTA_INCITI_24NOV.md del 24 de Noviembre) quedan como registro. Fase de diseño, sin cambios en el robot.
+**Publicado en main desde el 1 de Diciembre de 2026.** Lo vigente está en motor/tasacion.py, en el paso 6 de la lectura del prompt maestro y en la última sección de este archivo. Precio UF 0,0348 por tasación y tope de 40 por corrida. Todo lo demás es el registro del diseño de Noviembre.
+
+Documento único de este tema. Reúne lo probado, lo decidido y lo pendiente. Los anteriores (EXPLORACION_INCITI.md del 14 de Noviembre, EXPLORACION_ALTERNATIVAS.md y RESPUESTA_INCITI_24NOV.md del 24 de Noviembre) quedan como registro.
 
 Marcas. (verificado) lo vi en la fuente o lo medí. (supuesto) falta comprobarlo. n es el número de casos.
 
@@ -112,7 +114,7 @@ La información sobre el funcionamiento de la plataforma que recibe el usuario e
 - Vigencia de una tasación guardada antes de pagar otra (ejemplo, 6 meses). Sin decidir.
 - La tabla de tasaciones en Supabase, solo agrega filas, con rol, comuna, dirección del SII, coordenadas, fecha, valor UF y pesos, m², destino y pdfUrl. Nunca datos de propietarios.
 
-## 6. Pendientes, en orden (actualizado a las 16:20)
+## 6. Pendientes del 24 de Noviembre (registro, todos cerrados)
 
 1. Diego corre prueba_inciti_cobertura.py (solo búsquedas, gratis, unas 200 a 400 consultas, de 3 a 5 minutos). Mide con 200 inmuebles de la RM de las ediciones guardadas cuántos se encuentran, cuántos se tasarían y, en los 18 con rol impreso, si la dirección da el mismo rol.
 2. Diego revisa DISENO_VALOR_COMERCIAL.md (paso 2) y decide sus 6 puntos abiertos.

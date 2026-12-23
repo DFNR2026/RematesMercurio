@@ -185,7 +185,7 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 **Resultado medido.** En 16 ediciones y 1.521 avisos, salen 19 avisos no civiles y 1296-2023 pasa a Descartadas. Cero colores, carátulas o direcciones en lo demás. Las 15 pruebas con TODO OK y test_tanda8 con 7 OK.
 
-**Corrida real.** Pendiente, la primera después de publicar.
+**Corrida real.** 17 de Noviembre. Salió con su correo y su captura (visto en Supabase). No se revisó con su log, porque Diego decidió revisarla solo si los abogados reportaban algo, y no reportaron nada. (Completado el 23 de Diciembre de 2026, decía "Pendiente".)
 
 **Commits.** ec94c8c (código) y ea0f43a (documentos), publicados el 16 de Noviembre. Carpeta ciclo2_tanda8.
 
@@ -230,12 +230,22 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 ## En espera
 
-Tres detalles vistos el 22 de Diciembre de 2026, medidos en 813 avisos distintos de 33 ediciones. No se arreglan por ahora, por ser muy pocos y sin daño en el Excel.
+Cuatro detalles vistos el 22 de Diciembre de 2026, medidos en 813 avisos distintos de 33 ediciones. No se arreglan por ahora, por ser muy pocos y sin daño en el Excel.
 
 - "N 3 123" por N° 123 en el departamento, el diario imprimió el ° como 3 (9747-2025, 1 causa). Es la misma falla del diario de G1 y G2. Haría fallar la búsqueda en inciti si la comuna se tasara, y Las Condes no se tasa.
 - Una calle que se llama "Oficina" (Oficina Lastenia, 10393-2025, y Oficina Lina, 5158 del 6 de Octubre, 2 causas) hace que la causa se tome por oficina. Las dos son de Antofagasta, fuera de la RM.
 - El diario escribió el rol de avalúo en lugar del número del departamento (1297-2023, "departamento 5755-133" es el 1003, 1 causa).
 - 784-2024 es una casa en condominio y se tasó como departamento (1 de 21 tasaciones pagadas en Diciembre). El valor lo calcula inciti, pero el tipo se lo manda el programa (tipo_sii en motor/tasacion.py, sin m² de terreno manda "departamento"). inciti exige los m² de terreno para tasar una casa y el SII no los trae para esta. Diego no quiere abrir este tema (22 de Diciembre), se deja como está.
+
+Vistos en la auditoría integral del 22 y 23 de Diciembre de 2026, para medir en la tanda 11. El detalle y los ejemplos están en auditoria_2026-12-22/AUDITORIA.md.
+
+- Dos departamentos rematados juntos salen como uno y se tasa solo uno (9083-2024, 1 caso con daño real).
+- El año de un embargo se toma como año del dominio (1315-2025, 1 de unos 785 avisos).
+- "Los derechos respecto del departamento" no se reconoce como remate de derechos (19807-2024).
+- El tribunal sale sin número o con la ciudad cortada, y sin Observación (12802-2025, 12813-2026).
+- "Año2021" pegado y "CBR Talagante 2020" no se leen como año de dominio (6415-2024, 4343-2025, 5 avisos).
+- Una página que no trae la cornisa en el formato exacto se pierde entera sin aviso (0 casos en 33 ediciones, simulado).
+- Una flecha a una página que no existe, o un cuerpo que no se pudo listar, queda como nota "no requiere acción" (0 casos en Diciembre, simulado).
 
 Nota anterior. Nada por ahora. F11, M1, G4 y G5 entraron a la tanda 7 por decisión de Diego del 14 de Noviembre. Texto anterior, que queda como registro.
 

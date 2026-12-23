@@ -1,4 +1,6 @@
-# Diseño de la columna "Valor comercial" (paso 2). Borrador del 24 de Noviembre de 2026
+# Diseño de la columna "Valor comercial" (paso 2). Diseño del 24 de Noviembre de 2026
+
+**Publicado en main desde el 1 de Diciembre de 2026.** Lo vigente está en motor/tasacion.py, en el paso 6 de la lectura del prompt maestro y en las secciones 9 y 10 de este archivo. Precio UF 0,0348 por tasación y tope de 40 por corrida. Todo lo demás es el registro del diseño de Noviembre.
 
 Propuesta para que Diego la apruebe o la corrija. No toca el robot. Las decisiones ya tomadas por Diego y el abogado están en TASACION_VALOR_COMERCIAL.md (secciones 4 y 4b). Lo marcado **(por decidir)** necesita la respuesta de Diego.
 
@@ -99,7 +101,7 @@ Publicación en dos noches. Primera, la tasación con sus columnas. Segunda, el 
 
 ## 7b. Regla para elegir la propiedad (fijada el 24 de Noviembre de 2026, 17:45)
 
-Última calibración, por decisión de Diego. Es la regla de Exploracion_tasacion/prueba_inciti_regla_estricta.py (versión 2) y el robot la copia tal cual.
+Última calibración, por decisión de Diego. Es la regla de Exploracion_tasacion/prueba_inciti_regla_estricta.py (versión 2). El robot partió de ella y las tandas 9 y 10 la cambiaron, ver la sección 10. No se corrige el código para que vuelva a calzar con esta lista.
 1. Si el aviso trae el rol de avalúo, se busca por rol. Si no, por dirección, con hasta tres formas de escribirla. Si inciti responde con error o vacío buscando con unidad, espera 3 segundos y reintenta una vez.
 2. Solo cuenta lo HABITACIONAL. Nunca bodegas, estacionamientos, oficinas ni bienes comunes.
 3. El número de la calle calza exacto, con su cero inicial. Solo si el SII no trae ese número exacto se acepta sin el cero.
@@ -124,3 +126,10 @@ Escribir motor/tasacion.py y los cambios de main.py, modulo5_reporte.py y servid
 ## 9. Publicado (1 y 2 de Diciembre de 2026)
 
 La rama tasacion se unió a main el 1 de Diciembre (92083bb), después de un ensayo con tasación real que calzó con las cifras esperadas. Cambios respecto de lo escrito arriba. Las columnas son Rol avalúo, Valor UF, Valor CLP e Informe, entre Comuna y Observaciones (Fs. ya no se muestra). El tope es de 40 tasaciones y 25 minutos por corrida. El conteo del mes en el correo de Diego quedó descartado. Desde el 2 de Diciembre las búsquedas que terminan sin tasación quedan en estado/busquedas_no_encontradas.csv. El detalle está en TASACION_VALOR_COMERCIAL.md, sección Cierre.
+
+## 10. Cambios después de publicar
+
+- 1 de Diciembre. El precio pasó de UF 0,0371 a 0,0348 y la base del plan de 27 a 100 (COSTO_UF y BASE_PLAN).
+- 14 de Diciembre (6e0b8ac). Ya no hay correo aparte con el costo. El correo con Excel lleva una línea con el conteo, sin costos.
+- 21 de Diciembre, tanda 9 (1ac3780). Un taller o un local no se busca.
+- 21 de Diciembre, tanda 10 (545a53f). La regla usa la torre del aviso, "DPB 1803" como torre B, el segundo número de la calle y el sitio con su manzana, y sigue buscando hasta que elige. Tasación no encontrada bajó de 11 a 5. Detalle en Mejora_continua/ciclo3_tanda10/MEDICION_TANDA10.md.
