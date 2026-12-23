@@ -30,7 +30,15 @@ jobs:
       - name: Instalar librerías y el navegador Chromium
         run: |
           python -m pip install -r requirements.txt
-          python -m playwright install --with-deps chromium
+          python -m playwright install chromium
+          # 23 de Diciembre de 2026. Las librerías que usa Chromium ya vienen en la máquina de GitHub. Bajarlas otra vez con
+          # apt-get solo traía tipografías, y ese día tardó 16 minutos. Se bajan únicamente si el navegador no abre.
+          if python -c "from playwright.sync_api import sync_playwright as s; p = s().start(); b = p.chromium.launch(); g = b.new_page(); g.set_content('<p>listo</p>'); print('Navegador', b.version, g.inner_text('p')); b.close(); p.stop()"; then
+            echo "El navegador abre sin bajar nada más"
+          else
+            echo "El navegador no abrió. Se bajan las librerías del sistema"
+            python -m playwright install-deps chromium
+          fi
 
       - name: Armar config.py desde la plantilla (las claves se leen de los secretos al correr, no quedan escritas)
         run: |
