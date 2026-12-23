@@ -1,6 +1,6 @@
 # Estado del proyecto Mercurio
 
-Actualizado el 23 de Diciembre de 2026 a las 17:50. En git desde ese día, por decisión de Diego (antes quedaba fuera porque el repositorio es público). Por eso aquí nunca va una clave.
+Actualizado el 23 de Diciembre de 2026 a las 19:35. En git desde ese día, por decisión de Diego (antes quedaba fuera porque el repositorio es público). Por eso aquí nunca va una clave.
 
 Para saber en qué estamos basta el "Resumen vigente", que va justo después de este encabezado. Es el único vigente. Desde "## En qué estamos" en adelante todo es registro por fecha, salvo "Cómo opera", "Decisiones de Diego" y "Carpetas".
 
@@ -10,15 +10,15 @@ Regla del prompt de apertura (pedida por Diego el 10 de Noviembre de 2026). Cada
 
 Regla del cierre de cada mensaje (pedida por Diego el 10 de Noviembre de 2026). Cada mensaje de Claude termina con el punteo "Dónde estamos y orden de lo que viene", con lo hecho, lo que sigue en orden y los pendientes de la línea de trabajo, según el estado real comprobado.
 
-### Resumen vigente al 23 de Diciembre de 2026, 17:50 (auditoría y tanda 11 publicadas)
+### Resumen vigente al 23 de Diciembre de 2026, 19:35 (auditoría, instalación y tandas 11 y 12)
 
-- Git. main en fe4f904, igual a origin/main y a origin/tanda11. En la tarde del 23 entraron e5ae48f (lectura, tanda 11), e1276e0 (corrida diaria, segunda parte), 4365c3a (PJUD) y fe4f904 (documentos). Las 25 pruebas pasaron y la lectura del diario real desde la rama salió bien (ejecución 51429042839, cuerpos A de 8 páginas, B de 12 y C de 12).
-- En el disco, sin publicar. La instalación (diario.yml y prueba_entrada.yml), este archivo, el prompt maestro 5.13 y HISTORIAL_TANDAS.
-- Diego decidió publicar todo el 23, así que la corrida del 24 de Diciembre a las 5:03 estrena juntas las dos partes (ed7e5ed y la tanda 11). Si algo falla se distingue por el log.
-- Cifras esperadas del 24 de Diciembre. Código 0 y correo al primer intento. Aparece "Se sumaron 5 tasaciones pagadas en ensayos" una sola vez y el conteo del mes sube en 5, sin costo. No aparece "Un intento anterior de hoy guardó el historial". Sin avisos de commits ni de inciti. Si le falta leer algo, no llega correo a las 5:03 y el log dice "Queda guardado ... y se vuelve a intentar".
-- Instalación en GitHub, aprobada por Diego el 23 de Diciembre y lista en el disco (diario.yml y prueba_entrada.yml). Ya no se baja nada con apt-get si el navegador abre. Ese día el servidor de Ubuntu estuvo lento y el paso tomó cerca de 16 minutos. En 3 logs (24 de Noviembre, 1 y 2 de Diciembre) lo único nuevo que instalaba eran tipografías, y las librerías de Chromium ya venían en la máquina. El texto del diario se saca del PDF y no de lo que se dibuja en pantalla, así que las tipografías no lo cambian. Si el navegador no abre, se bajan las librerías como antes. No corta nada a la mitad. Falta comprobarlo en GitHub desde la rama instalacion, comparando los caracteres por página con la ejecución 51429042839.
+- Git. Antes de la tanda 12, main en 8a0e8a4, igual a origin/main. Lo último es 5c009ce (instalación) y 8a0e8a4 (documentos). En la tarde del 23 entraron e5ae48f (lectura, tanda 11), e1276e0 (corrida diaria, segunda parte), 4365c3a (PJUD) y fe4f904 (documentos). Las 25 pruebas pasaron y la lectura del diario real desde la rama salió bien (ejecución 51429042839, cuerpos A de 8 páginas, B de 12 y C de 12).
+- Tanda 12 (motor/filtros.py y pruebas/test_tanda12.py), prompt maestro 5.14 y documentos. Diego decidió publicarla el mismo 23 de Diciembre en la noche. Este archivo va en ese commit, y git log dice si quedó publicada.
+- Diego decidió publicar todo el 23, así que la corrida del 24 de Diciembre a las 5:03 estrena juntos los cuatro cambios (ed7e5ed, la tanda 11, la instalación y la tanda 12). Si algo falla se distingue por el log.
+- Cifras esperadas del 24 de Diciembre. Código 0 y correo al primer intento. Aparece "Se sumaron 5 tasaciones pagadas en ensayos" una sola vez y el conteo del mes sube en 5, sin costo. No aparece "Un intento anterior de hoy guardó el historial". Sin avisos de commits ni de inciti. De la tanda 12 no se espera nada especial, solo se nota si sale un caso (4 causas en 33 ediciones). Si le falta leer algo, no llega correo a las 5:03 y el log dice "Queda guardado ... y se vuelve a intentar".
+- Instalación en GitHub, aprobada por Diego y publicada el 23 de Diciembre (diario.yml y prueba_entrada.yml). Ya no se baja nada con apt-get si el navegador abre. Ese día el servidor de Ubuntu estuvo lento y el paso tomó cerca de 16 minutos. En 3 logs (24 de Noviembre, 1 y 2 de Diciembre) lo único nuevo que instalaba eran tipografías, y las librerías de Chromium ya venían en la máquina. El texto del diario se saca del PDF y no de lo que se dibuja en pantalla, así que las tipografías no lo cambian. Si el navegador no abre, se bajan las librerías como antes. No corta nada a la mitad. Comprobado en GitHub (ejecución 51436199300). El navegador abrió sin bajar nada más, las 24 páginas de los cuerpos B y C trajeron los mismos caracteres que en la ejecución 51429042839, y la instalación pasó de 16 min 56 s a 20 s. El camino en que el navegador no abre solo se probó simulado.
 - Páginas con 0 caracteres. Son normales. En 22 ediciones de Diciembre hubo entre 0 y 18 por día, ninguna dentro de la sección de clasificados. No se vio qué traen.
-- Lo que sigue, en orden. 1) Revisar la corrida del 24. 2) Los puntos en espera de HISTORIAL_TANDAS.
+- Lo que sigue, en orden. 1) Revisar la corrida del 24. 2) Completar en HISTORIAL_TANDAS la corrida real de las tandas 11 y 12 y los commits de la 12.
 - 9083-2024. Diego ya le avisó al abogado (confirmado el 23 de Diciembre). Cerrado, no se vuelve a mencionar.
 - Decisiones pendientes. Los Excel del PJUD en el repositorio, la rama prueba-ojv-nube, el worktree D:\Mercurio_prueba_ojv, prueba_nube, las copias v5 y v6 de las instrucciones y el escrito de ejemplo del vale vista que está suelto en la raíz.
 - PJUD. Pospuesto sin fecha. Al retomarlo, probar pjud_pagina.js versión 6.

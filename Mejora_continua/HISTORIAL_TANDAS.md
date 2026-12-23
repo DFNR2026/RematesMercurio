@@ -250,6 +250,23 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 ---
 
+## Ciclo 3, tanda 12. Reglas aprobadas tras la auditoría (23 de Diciembre de 2026)
+
+**Qué busca arreglar.** Los puntos que quedaban en espera de la auditoría, con las respuestas de Diego del 23 de Diciembre.
+
+**Cambios.**
+- (DO1) Antes, una propiedad con un dominio anterior a 2019 y otro posterior pasaba sin decir nada (10806-2025, 2018 y 2024). Ahora sigue en la principal y la Observación muestra los años (decisión de Diego).
+- (SP1) Antes, el sitio de una población sin calle se eliminaba como terreno (12275-2022, Batuco II). Ahora, si es de la RM o no se sabe la comuna, va a la tabla aparte del final (decisión de Diego). Parcelas, lotes y lo de fuera de la RM se eliminan igual que antes.
+- (CO3) Antes, el Juzgado de Letras de Colina figuraba con la Corte de San Miguel. Ahora con la de Santiago (pjud.cl, noticia 136961).
+
+**Resultado medido.** En 33 ediciones, 1.787 avisos, DO1 cambia 1 causa, SP1 cambia 3 y CO3 ninguna. 0 cambios fuera de lo buscado. Las 26 pruebas terminan bien. Detalle en ciclo3_tanda12/MEDICION_TANDA12.md.
+
+**Corrida real.** Pendiente, la del 24 de Diciembre a las 5:03, junto con la tanda 11.
+
+**Commits.** Pendiente.
+
+---
+
 ## En espera
 
 Cuatro detalles vistos el 22 de Diciembre de 2026, medidos en 813 avisos distintos de 33 ediciones. No se arreglan por ahora, por ser muy pocos y sin daño en el Excel.
@@ -259,7 +276,7 @@ Cuatro detalles vistos el 22 de Diciembre de 2026, medidos en 813 avisos distint
 - El diario escribió el rol de avalúo en lugar del número del departamento (1297-2023, "departamento 5755-133" es el 1003, 1 causa).
 - 784-2024 es una casa en condominio y se tasó como departamento (1 de 21 tasaciones pagadas en Diciembre). El valor lo calcula inciti, pero el tipo se lo manda el programa (tipo_sii en motor/tasacion.py, sin m² de terreno manda "departamento"). inciti exige los m² de terreno para tasar una casa y el SII no los trae para esta. Diego no quiere abrir este tema (22 de Diciembre), se deja como está.
 
-De la auditoría integral quedan en espera, para decidir con Diego. Dominio con dos años distintos (10806-2025). Lotes de población de la RM que se eliminan como terrenos sin calle (12275-2022). Reutilizar una tasación cuando la causa trae otra propiedad. Nuda propiedad y usufructo. La Corte de Colina, que figura como San Miguel y podría ser Santiago. (Anotado el 23 de Diciembre en la tarde. Colina no necesita decisión, es un error. El Poder Judicial publica que la Corte de Santiago revisó un fallo del Juzgado de Letras de Colina, causa 548-2024, pjud.cl noticia 136961. Se corrige en la próxima tanda, en motor/filtros.py. Nuda propiedad y usufructo no aparecen en ninguna de las 49 páginas de remates revisadas.)
+De la auditoría integral no queda nada en espera. Dominio con dos años, sitios de población y Corte de Colina entraron a la tanda 12. Descartado, tasar de nuevo si la causa vuelve con otra propiedad (0 casos en 489 causas repetidas, y Diego lo encontró extraño), y nuda propiedad y usufructo (0 casos en 49 páginas de remates).
 
 Nota anterior. Nada por ahora. F11, M1, G4 y G5 entraron a la tanda 7 por decisión de Diego del 14 de Noviembre. Texto anterior, que queda como registro.
 
