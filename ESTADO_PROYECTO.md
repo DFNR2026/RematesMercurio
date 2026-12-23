@@ -1,6 +1,6 @@
 # Estado del proyecto Mercurio
 
-Actualizado el 23 de Diciembre de 2026 a las 18:30. En git desde ese día, por decisión de Diego (antes quedaba fuera porque el repositorio es público). Por eso aquí nunca va una clave.
+Actualizado el 23 de Diciembre de 2026 a las 17:50. En git desde ese día, por decisión de Diego (antes quedaba fuera porque el repositorio es público). Por eso aquí nunca va una clave.
 
 Para saber en qué estamos basta el "Resumen vigente", que va justo después de este encabezado. Es el único vigente. Desde "## En qué estamos" en adelante todo es registro por fecha, salvo "Cómo opera", "Decisiones de Diego" y "Carpetas".
 
@@ -10,7 +10,23 @@ Regla del prompt de apertura (pedida por Diego el 10 de Noviembre de 2026). Cada
 
 Regla del cierre de cada mensaje (pedida por Diego el 10 de Noviembre de 2026). Cada mensaje de Claude termina con el punteo "Dónde estamos y orden de lo que viene", con lo hecho, lo que sigue en orden y los pendientes de la línea de trabajo, según el estado real comprobado.
 
-### Resumen vigente al 23 de Diciembre de 2026, 18:30 (auditoría publicada, tanda 11 y segunda parte de continuidad sin publicar)
+### Resumen vigente al 23 de Diciembre de 2026, 17:50 (auditoría y tanda 11 publicadas)
+
+- Git. main en fe4f904, igual a origin/main y a origin/tanda11. En la tarde del 23 entraron e5ae48f (lectura, tanda 11), e1276e0 (corrida diaria, segunda parte), 4365c3a (PJUD) y fe4f904 (documentos). Las 25 pruebas pasaron y la lectura del diario real desde la rama salió bien (ejecución 51429042839, cuerpos A de 8 páginas, B de 12 y C de 12).
+- En el disco, sin publicar. La instalación (diario.yml y prueba_entrada.yml), este archivo, el prompt maestro 5.13 y HISTORIAL_TANDAS.
+- Diego decidió publicar todo el 23, así que la corrida del 24 de Diciembre a las 5:03 estrena juntas las dos partes (ed7e5ed y la tanda 11). Si algo falla se distingue por el log.
+- Cifras esperadas del 24 de Diciembre. Código 0 y correo al primer intento. Aparece "Se sumaron 5 tasaciones pagadas en ensayos" una sola vez y el conteo del mes sube en 5, sin costo. No aparece "Un intento anterior de hoy guardó el historial". Sin avisos de commits ni de inciti. Si le falta leer algo, no llega correo a las 5:03 y el log dice "Queda guardado ... y se vuelve a intentar".
+- Instalación en GitHub, aprobada por Diego el 23 de Diciembre y lista en el disco (diario.yml y prueba_entrada.yml). Ya no se baja nada con apt-get si el navegador abre. Ese día el servidor de Ubuntu estuvo lento y el paso tomó cerca de 16 minutos. En 3 logs (24 de Noviembre, 1 y 2 de Diciembre) lo único nuevo que instalaba eran tipografías, y las librerías de Chromium ya venían en la máquina. El texto del diario se saca del PDF y no de lo que se dibuja en pantalla, así que las tipografías no lo cambian. Si el navegador no abre, se bajan las librerías como antes. No corta nada a la mitad. Falta comprobarlo en GitHub desde la rama instalacion, comparando los caracteres por página con la ejecución 51429042839.
+- Páginas con 0 caracteres. Son normales. En 22 ediciones de Diciembre hubo entre 0 y 18 por día, ninguna dentro de la sección de clasificados. No se vio qué traen.
+- Lo que sigue, en orden. 1) Revisar la corrida del 24. 2) Los puntos en espera de HISTORIAL_TANDAS.
+- 9083-2024. Diego ya le avisó al abogado (confirmado el 23 de Diciembre). Cerrado, no se vuelve a mencionar.
+- Decisiones pendientes. Los Excel del PJUD en el repositorio, la rama prueba-ojv-nube, el worktree D:\Mercurio_prueba_ojv, prueba_nube, las copias v5 y v6 de las instrucciones y el escrito de ejemplo del vale vista que está suelto en la raíz.
+- PJUD. Pospuesto sin fecha. Al retomarlo, probar pjud_pagina.js versión 6.
+- No se toca. Derechos de agua, el vigilante, la fila equivocada de la memoria de 21355-2023, las lecturas de la IA que se contradicen (D4c, D4d y D11), la carátula pegada al tribunal (C2a) y la tasación de casas en condominio. Agendar_Remates y Matriz_Causas_Activas, solo lectura.
+
+## En qué estamos
+
+### Resumen anterior, del 23 de Diciembre de 2026, 18:30 (auditoría publicada, tanda 11 y segunda parte de continuidad sin publicar)
 
 - Git. main en 5c2f34d, igual a origin/main. Ahí está la primera parte de la auditoría, ed7e5ed (corrida diaria), 05d8a32 (PJUD) y 5c2f34d (documentos). Su primera corrida real es la del 24 de Diciembre a las 5:03.
 - En el disco, sin publicar. La tanda 11, la segunda parte de continuidad, pjud_pagina.js versión 6, el prompt maestro 5.12, y TRIAGE.md, Vale_vista, Investigacion_causas y este archivo para entrar a git.
@@ -22,15 +38,7 @@ Regla del cierre de cada mensaje (pedida por Diego el 10 de Noviembre de 2026). 
 - PJUD. Pospuesto sin fecha. Al retomarlo, probar pjud_pagina.js versión 6.
 - No se toca. Derechos de agua, el vigilante, la fila equivocada de la memoria de 21355-2023, las lecturas de la IA que se contradicen (D4c, D4d y D11), la carátula pegada al tribunal (C2a) y la tasación de casas en condominio. Agendar_Remates y Matriz_Causas_Activas, solo lectura.
 
-## En qué estamos" en adelante todo es registro por fecha, salvo "Cómo opera", "Decisiones de Diego" y "Carpetas".
-
-El proyecto tiene dos documentos base. PROMPT_MAESTRO_MERCURIO.md (en git) dice cómo funciona el programa y cuáles son sus reglas. Este archivo dice en qué estamos, qué se decidió y qué falta. Qué se lee en cada chat lo dice TRIAGE.md. En el módulo 1, el prompt maestro completo y de este archivo solo el encabezado y el Resumen vigente. Lo que cambie se anota aquí. Ante una diferencia con el código, manda el código.
-
-Regla del prompt de apertura (pedida por Diego el 10 de Noviembre de 2026). Cada vez que Diego pida un prompt de apertura para un chat nuevo, Claude deja primero este archivo completamente actualizado y recién después entrega el prompt. Antes de entregarlo comprueba contra el disco, git y Supabase que aquí estén la fecha de "Actualizado el", el último commit, lo publicado y lo que falta publicar, las cifras esperadas de la próxima corrida, la bitácora de cifras, las decisiones del chat, la hoja de ruta y los pendientes. El prompt de apertura no repite el estado, manda a leer este archivo, así que lo que no quede anotado aquí se pierde para el chat siguiente.
-
-Regla del cierre de cada mensaje (pedida por Diego el 10 de Noviembre de 2026). Cada mensaje de Claude termina con el punteo "Dónde estamos y orden de lo que viene", con lo hecho, lo que sigue en orden y los pendientes de la línea de trabajo, según el estado real comprobado.
-
-### Resumen vigente al 23 de Diciembre de 2026, 11:00 (auditoría integral)
+### Resumen anterior, del 23 de Diciembre de 2026, 11:00 (auditoría integral)
 
 - Git. main en e83d6f6, igual a origin/main. En el disco hay cambios sin publicar de la auditoría, listos para Claude Code. Código del robot en servidor/diario.py, servidor/estado.py, el comentario de diario.yml y pruebas/test_continuidad.py. Excel de la Deuda en excel_deuda.py y test_corte_tribunal.py. Y los documentos.
 - Robot. La corrida del 23 de Diciembre salió al primer intento, correo a las 5:05 (visto en Supabase, sin log), todavía con el código anterior.
@@ -41,8 +49,6 @@ Regla del cierre de cada mensaje (pedida por Diego el 10 de Noviembre de 2026). 
 - Decisiones pendientes. Las preguntas de Mejora_continua/auditoria_2026-12-22/AUDITORIA.md. Si TRIAGE.md, Vale_vista e Investigacion_causas entran a git y dónde se respalda este archivo, porque hoy existen solo en este PC. Los Excel del PJUD en el repositorio, la rama prueba-ojv-nube, el worktree D:\Mercurio_prueba_ojv, prueba_nube, las copias v5 y v6 de las instrucciones y el escrito de ejemplo del vale vista que está suelto en la raíz.
 - PJUD. Pospuesto sin fecha.
 - No se toca. Derechos de agua, el vigilante, la fila equivocada de la memoria de 21355-2023, las lecturas de la IA que se contradicen (D4c, D4d y D11), la carátula pegada al tribunal (C2a) y la tasación de casas en condominio. Agendar_Remates y Matriz_Causas_Activas, solo lectura.
-
-## En qué estamos
 
 Desde aquí es registro por fecha y no describe el estado de hoy. Lo nuevo se agrega al final de las líneas con fecha, justo antes del primer "### Resumen al". Al escribir un Resumen vigente nuevo, el anterior pasa a ser el primero de esa lista.
 

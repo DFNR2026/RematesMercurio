@@ -1,5 +1,5 @@
 # Prompt Maestro. Extractor El Mercurio Digital (RM)
-# Versión 5.12 (23 de Diciembre de 2026). Versión 4.0 aprobada por Diego el 21 de Octubre de 2026
+# Versión 5.13 (23 de Diciembre de 2026). Versión 4.0 aprobada por Diego el 21 de Octubre de 2026
 
 > Uno de los dos documentos base del proyecto. Este dice cómo funciona el programa y sus reglas, y cambia poco. ESTADO_PROYECTO.md (en git desde el 23 de Diciembre de 2026) dice en qué estamos, las decisiones y los pendientes. Reemplaza a PROMPT_MAESTRO_MERCURIO_v3_1.md (de Julio, borrado el 6 de Noviembre de 2026 con el resto de documentos/historia, queda en el historial de git). La experiencia para mejorar la lectura de dirección y carátula está en Mejora_continua/GUIA_MEJORA_LECTURA.md. Todo proceso de mejora continua (Kaizen) se anota tanda por tanda en Mejora_continua/HISTORIAL_TANDAS.md, al publicar y al revisar su corrida real. Ante cualquier diferencia con el código, el árbitro es el código.
 
@@ -172,6 +172,7 @@ Son 25 archivos pruebas/test_*.py. Se corren uno por uno desde la raíz de una c
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| 5.13 | 23 de Diciembre de 2026 | La instalación en GitHub baja las librerías del sistema solo si el navegador no abre (diario.yml y prueba_entrada.yml) |
 | 5.12 | 23 de Diciembre de 2026 | Ciclo 3, tanda 11, y segunda parte de continuidad. Informe incompleto se reintenta, la edición que falta a las 7 se sigue hasta las 10, límites de tiempo, aviso de commits y de la cuenta de inciti (servidor/diario.py, motor/tasacion.py, ia_comun.py, lector_mercurio.py y modulo1_mercurio.py), y los arreglos de lectura (motor/extraccion.py, filtros.py y cortador.py). Pruebas test_tanda11 y test_continuidad |
 | 5.11 | 23 de Diciembre de 2026 | Auditoría integral. Un corte de Supabase o de Gmail a mitad de camino ya no deja al abogado sin sus causas (servidor/diario.py, servidor/estado.py y pruebas/test_continuidad.py). Documento corregido, con las reglas largas en viñetas y dos secciones nuevas, Pruebas del código y Si algo sale mal |
 | 5.10 | 21 de Diciembre de 2026 | Ciclo 3, tanda 10. Remates de derechos a Descartadas (motor/filtros.py), avisos pegados después de "Secretaría.-" (motor/cortador.py) y tasación con la torre, el segundo número de la calle y el sitio con su manzana (motor/tasacion.py), y pruebas/test_tanda10.py |

@@ -244,9 +244,9 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 **Resultado medido.** En 33 ediciones, 1.787 avisos (819 textos distintos), cambian solo los casos buscados. 0 direcciones, carátulas o colores distintos. U1 encuentra 1 causa y ninguna por error. RM2 no mueve ninguna fila en las 22 ediciones de Diciembre. Las 25 pruebas terminan bien. Detalle en ciclo3_tanda11/MEDICION_TANDA11.md.
 
-**Corrida real.** Pendiente.
+**Corrida real.** Pendiente, la del 24 de Diciembre a las 5:03. Estrena también ed7e5ed.
 
-**Commits.** Pendiente.
+**Commits.** e5ae48f (lectura), e1276e0 (corrida diaria, segunda parte de continuidad) y fe4f904 (documentos), publicados el 23 de Diciembre de 2026 en la tarde. Antes de unir a main se leyó el diario real del día desde la rama tanda11, sin IA ni cobro (ejecución 51429042839).
 
 ---
 
@@ -259,7 +259,7 @@ Cuatro detalles vistos el 22 de Diciembre de 2026, medidos en 813 avisos distint
 - El diario escribió el rol de avalúo en lugar del número del departamento (1297-2023, "departamento 5755-133" es el 1003, 1 causa).
 - 784-2024 es una casa en condominio y se tasó como departamento (1 de 21 tasaciones pagadas en Diciembre). El valor lo calcula inciti, pero el tipo se lo manda el programa (tipo_sii en motor/tasacion.py, sin m² de terreno manda "departamento"). inciti exige los m² de terreno para tasar una casa y el SII no los trae para esta. Diego no quiere abrir este tema (22 de Diciembre), se deja como está.
 
-De la auditoría integral quedan en espera, para decidir con Diego. Dominio con dos años distintos (10806-2025). Lotes de población de la RM que se eliminan como terrenos sin calle (12275-2022). Reutilizar una tasación cuando la causa trae otra propiedad. Nuda propiedad y usufructo. La Corte de Colina, que figura como San Miguel y podría ser Santiago.
+De la auditoría integral quedan en espera, para decidir con Diego. Dominio con dos años distintos (10806-2025). Lotes de población de la RM que se eliminan como terrenos sin calle (12275-2022). Reutilizar una tasación cuando la causa trae otra propiedad. Nuda propiedad y usufructo. La Corte de Colina, que figura como San Miguel y podría ser Santiago. (Anotado el 23 de Diciembre en la tarde. Colina no necesita decisión, es un error. El Poder Judicial publica que la Corte de Santiago revisó un fallo del Juzgado de Letras de Colina, causa 548-2024, pjud.cl noticia 136961. Se corrige en la próxima tanda, en motor/filtros.py. Nuda propiedad y usufructo no aparecen en ninguna de las 49 páginas de remates revisadas.)
 
 Nota anterior. Nada por ahora. F11, M1, G4 y G5 entraron a la tanda 7 por decisión de Diego del 14 de Noviembre. Texto anterior, que queda como registro.
 
