@@ -1,6 +1,6 @@
-# Texto nuevo de la tarea programada "Deuda del PJUD para el informe del día" (versión 6, sin aplicar)
+# Texto vigente de la tarea programada "Deuda del PJUD para el informe del día" (versión 7)
 
-Se aplica con update_trigger a trig_019FWxfwVhYBqEcT7D5LkXDe justo antes del día 1 de V3, después de copiar instrucciones_v6 sobre instrucciones. La tarea está atada al PC, así que el texto nuevo pide la aprobación de Diego en una conversación vinculada a este PC.
+Copia del texto que ya tiene la tarea trig_019FWxfwVhYBqEcT7D5LkXDe, aplicado el 3 de Diciembre de 2026. Para cambiarlo se usa update_trigger en una conversación vinculada a este PC, con la aprobación de Diego. No copiar instrucciones_v6 sobre instrucciones, es más vieja y borra el aviso rojo de los tribunales lentos.
 
 ---
 

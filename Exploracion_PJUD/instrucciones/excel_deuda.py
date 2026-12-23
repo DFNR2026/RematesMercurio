@@ -32,6 +32,7 @@ import unicodedata
 from copy import copy
 
 import openpyxl
+from openpyxl.cell.rich_text import CellRichText, TextBlock
 
 COLS_NUEVAS = [("Deuda UF", 13, "#,##0.0000"), ("Deuda CLP", 15, '"$"#,##0'), ("Observación deuda", 60, None),
                ("Otros créditos", 45, None)]
@@ -71,13 +72,20 @@ def nlineas(texto, ancho):
     return n
 
 
-def ajustar_hoja(ws):
+def es_angosta(c, fin, angostas):
+    """Corte y Tribunal van angostos y cortados a propósito (Diego, 12 de Diciembre de 2026). No se ajustan ni dan alto."""
+    if c.row <= fin and c.column in angostas:
+        return True
+    return isinstance(c.value, CellRichText) and any(isinstance(b, TextBlock) and b.font.sz == 6 for b in c.value)
+
+
+def ajustar_hoja(ws, fin=1, angostas=()):
     """Texto largo ajustado y alto de fila calculado en toda la hoja (menos filas combinadas)."""
     combinadas = {r for rg in ws.merged_cells.ranges for r in range(rg.min_row, rg.max_row + 1)}
     for r in range(2, ws.max_row + 1):
         if r in combinadas:
             continue
-        celdas = [c for c in ws[r] if c.value not in (None, "")]
+        celdas = [c for c in ws[r] if c.value not in (None, "") and not es_angosta(c, fin, angostas)]
         if not celdas:
             continue
         maximo = 1
@@ -169,10 +177,11 @@ def main():
 
     letra_fin = ws.cell(1, ultima).column_letter
     ws.auto_filter.ref = f"A1:{letra_fin}{fin}"
-    ajustar_hoja(ws)
-    wb.save(a.salida)
-
+    ajustar_hoja(ws, fin, {c_trib, enc.get("corte")})
     sobrantes = [f"{k[0]}-{k[1]} {k[2]}" for k in por_llave if k not in usados]
+    if not sobrantes:
+        wb.save(a.salida)
+
     print(f"Tabla principal {fin - 1} causas. Llenas {llenas}. Sin revisar {len(sin)}.")
     for s in sin:
         print(f"  sin revisar {s}")

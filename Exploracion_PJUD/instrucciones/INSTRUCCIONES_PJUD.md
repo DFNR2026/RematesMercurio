@@ -1,20 +1,20 @@
 ---
 name: pjud-deuda-mercurio
-description: Completar la Deuda de cada causa del informe diario del robot Mercurio consultando la Oficina Judicial Virtual del PJUD en el Chrome del PC prendido. Úsala en la tarea programada de cada mañana o cuando pidan "completar la deuda" o "revisar el PJUD" del informe del día.
+description: Completar la Deuda de cada causa del informe diario del robot Mercurio consultando la Oficina Judicial Virtual del PJUD en el Chrome del PC prendido. Úsala en la tarea programada (se ejecuta a mano, no todos los días) o cuando pidan "completar la deuda" o "revisar el PJUD" del informe del día.
 ---
 
 # Deuda del PJUD para el informe del Mercurio
 
-Versión 7 del 3 de Diciembre de 2026 (después del día 1 de V3), con la redacción de Otros créditos por partes del escrito agregada en 4g.3 a las 17:00. El 5 de Diciembre de 2026 se agrega el estado TABLA_NO_CARGO de pjud_pagina.js versión 5, que espera a que la lista de folios termine de cargar. El 11 de Diciembre de 2026 el Excel final pasa a quedar para descargar en la conversación de la tarea (paso 6.1) y la tabla de datos separa la fase de pruebas de la definitiva. Versión 6 del 2 de Diciembre de 2026. Armada con las pruebas V1 y tanda 2 (20 causas seguidas sin CAPTCHA), corregida después de una prueba en frío hecha por otra instancia de Claude sobre 5 causas y después de la primera corrida de la tarea definitiva (V2c, 1 de Diciembre). La versión 6 agrega el correo final al buzón de los abogados (paso 6), la columna Otros créditos (4g) y la búsqueda del correo del robot con su asunto nuevo (paso 1). La versión 7 abre solo los 2 "Tenga presente" más recientes, lee entero el escrito que sí es un crédito y corrige detalles del correo final. Si algo de lo que ves en la página no calza con este documento, te detienes y avisas a Diego en vez de adivinar.
+Versión 7 del 3 de Diciembre de 2026, con cambios del 5, el 11 y el 23 de Diciembre. La historia de las versiones está en BITACORA_PJUD.md. Si algo de lo que ves en la página no calza con este documento, te detienes y avisas a Diego en vez de adivinar.
 
 ## Para qué sirve
 
-El robot Mercurio corre cada madrugada en GitHub Actions y manda por correo un Excel con los remates del día (con la tasación de inciti desde el 2 de Diciembre de 2026). Este procedimiento toma ese Excel, busca cada causa de la tabla principal en la Oficina Judicial Virtual (OJV) del PJUD y agrega cuatro columnas a una copia, Deuda UF, Deuda CLP, Observación deuda y Otros créditos. Esa copia es el Excel final. Se guarda en el PC y se manda por correo al buzón que usan los abogados. El robot no se toca. El PJUD bloquea a los servidores (filtro F5, verificado una vez desde GitHub), por eso esta parte se hace en el Chrome real de un PC prendido.
+El robot Mercurio corre cada madrugada en GitHub Actions y manda por correo un Excel con los remates del día (con la tasación de inciti desde el 2 de Diciembre de 2026). Este procedimiento toma ese Excel, busca cada causa de la tabla principal en la Oficina Judicial Virtual (OJV) del PJUD y agrega cuatro columnas a una copia, Deuda UF, Deuda CLP, Observación deuda y Otros créditos. Esa copia es el Excel final. Se guarda en el PC y se manda por correo a quien dice la tabla de datos según la fase. El robot no se toca. El PJUD bloquea a los servidores (filtro F5, verificado una vez desde GitHub), por eso esta parte se hace en el Chrome real de un PC prendido.
 
 ## Cómo se usa cada día (decisión de Diego del 28 de Noviembre de 2026)
 
 1. El robot manda el informe por correo cerca de las 5 de la mañana.
-2. El abogado prende su PC, abre la app de escritorio de Claude, entra a tareas programadas y ejecuta a mano la tarea de la Deuda del PJUD. La tarea no tiene horario, porque una tarea atada al PC no corre si el PC está apagado a su hora (verificado el 28 de Noviembre). No se usa todos los días (decisión de Diego del 3 de Diciembre de 2026). El abogado la ejecuta solo los días que le sirve, por ejemplo cuando llegan 10 o 15 causas. Los días en que las causas nuevas no valen la pena (el 2 y el 3 de Diciembre eran de Las Condes o quedaban fuera por la tasación), no la ejecuta y ese día solo existe el correo del robot "SIN PJUD".
+2. Mientras la instalación en el PC del abogado siga pospuesta (11 de Diciembre de 2026), la ejecuta Diego en su PC. El diseño final es que el abogado prende su PC, abre la app de escritorio de Claude, entra a tareas programadas y ejecuta a mano la tarea de la Deuda del PJUD. La tarea no tiene horario, porque una tarea atada al PC no corre si el PC está apagado a su hora (verificado el 28 de Noviembre). No se usa todos los días (decisión de Diego del 3 de Diciembre de 2026). El abogado la ejecuta solo los días que le sirve, por ejemplo cuando llegan 10 o 15 causas. Los días en que las causas nuevas no valen la pena (el 2 y el 3 de Diciembre eran de Las Condes o quedaban fuera por la tasación), no la ejecuta y ese día solo existe el correo del robot "SIN PJUD".
 3. La tarea va de corrido, sin pausas ni preguntas, desde el paso 1 hasta el paso 6. Solo se detiene si aparece un CAPTCHA, un bloqueo del PJUD o falta algo de la lista de abajo.
 4. Al empezar avisa con el mensaje 5 de "Mensajes al abogado", para que nadie use esa ventana de Chrome.
 5. Al terminar manda sola el correo final del paso 6, sin preguntar. Decisión de Diego del 1 de Diciembre de 2026. Los abogados son personas mayores y la tarea tiene que ser lo más autónoma posible, sin confirmaciones ni cosas que escribir.
@@ -25,11 +25,11 @@ Hay dos fases (decisión de Diego del 11 de Diciembre de 2026). Mientras duren l
 
 | Dato | Valor en el PC de Diego (pruebas) | Valor en la fase definitiva |
 |---|---|---|
-| Carpeta donde queda el Excel final | D:\Mercurio\INFORMES_REPORTES | D:\Mercurio\INFORMES_REPORTES |
-| Carpeta de los registros de tiempo | D:\Mercurio\Exploracion_PJUD | D:\Mercurio\Exploracion_PJUD |
+| Carpeta donde queda el Excel final ({{CARPETA_SALIDA}}) | D:\Mercurio\INFORMES_REPORTES | D:\Mercurio\INFORMES_REPORTES |
+| Carpeta de los registros de tiempo ({{CARPETA_REGISTROS}}) | D:\Mercurio\Exploracion_PJUD | D:\Mercurio\Exploracion_PJUD |
 | A quién se manda el correo final | Solo a dnr.fernando2026@gmail.com, el buzón del robot, que es también el correo de Diego. Nunca al abogado | A todos los destinatarios del campo Para del correo del robot del día (paso 1.2), que son Diego y el abogado. La dirección del abogado no se escribe en este archivo, se toma de ese correo |
 | Comienzo del asunto del correo final mientras duren las pruebas | PRUEBA (con un espacio después) | vacío |
-| Carpeta de estos archivos (instrucciones y scripts) | D:\Mercurio\Exploracion_PJUD\instrucciones | D:\Mercurio\Exploracion_PJUD\instrucciones |
+| Carpeta de estos archivos, instrucciones y scripts ({{CARPETA_INSTRUCCIONES}}) | D:\Mercurio\Exploracion_PJUD\instrucciones | D:\Mercurio\Exploracion_PJUD\instrucciones |
 
 ## Lo que tiene que estar disponible
 
@@ -43,7 +43,7 @@ Si falta cualquiera de los tres primeros, se detiene y se avisa en palabras simp
 ## Reglas que nunca se rompen
 
 1. Todo en el Chrome real, a paso de persona. Nada de navegadores automatizados propios (Playwright, Selenium, Chromium), nada de ocultar la automatización.
-2. Si aparece un CAPTCHA ("no soy un robot") o la página "La URL solicitada ha sido rechazada" / "The requested URL was rejected", se detiene todo y se avisa. Nunca se resuelve un CAPTCHA por medios automáticos y nunca se reintenta después de un bloqueo. El CAPTCHA lo resuelve una persona y después dice "sigue".
+2. Si aparece un CAPTCHA ("no soy un robot") o la página "La URL solicitada ha sido rechazada" / "The requested URL was rejected", se detiene todo y se avisa. Nunca se resuelve un CAPTCHA por medios automáticos y nunca se reintenta después de un bloqueo. El CAPTCHA lo resuelve una persona y después dice "sigue". Detener quiere decir no tocar más la página del PJUD. Con un bloqueo se manda el mensaje 2 y se sigue con los pasos 5 y 6 con lo que se alcanzó a leer (las demás quedan "No revisada."). Con un CAPTCHA se manda el mensaje 1 y se espera. Después del "sigue" se revisa que las funciones sigan cargadas (4a.1) y se repite la causa que quedó a medias.
 3. No se abre la pestaña Litigantes del detalle (trae RUT).
 4. No se descargan PDF al disco. Se leen en pantalla.
 5. No se anotan RUT, nombres ni domicilios de demandados, teléfonos ni correos que salgan en los documentos.
@@ -62,7 +62,7 @@ Si falta cualquiera de los tres primeros, se detiene y se avisa en palabras simp
 
 ## Paso 2. Armar la lista de causas
 
-En la hoja Remates, la tabla principal empieza en la fila 2 y termina en la primera fila sin ROL numérico. Las columnas se buscan por el nombre del encabezado de la fila 1 (ROL, Año, Corte, Tribunal), nunca por su letra, porque cuando entre inciti el Excel tendrá más columnas. Las demás tablas de la hoja (avisos sin rol, ya informadas, excluidas, descartadas) no se revisan.
+En la hoja Remates, la tabla principal empieza en la fila 2 y termina en la primera fila sin ROL numérico. Las columnas se buscan por el nombre del encabezado de la fila 1 (ROL, Año, Corte, Tribunal), nunca por su letra, porque las columnas cambian. Las demás tablas de la hoja (avisos sin rol, ya informadas, excluidas, descartadas) no se revisan.
 
 Se anota la cantidad de causas y se compara con N del correo. Si no calzan, se avisa y se sigue con la tabla.
 
@@ -89,7 +89,7 @@ Qué hacer según el campo estado.
 | estado | Qué hacer |
 |---|---|
 | ok | Seguir con 4b. Si tribunal_aproximado es true, el Excel y el PJUD nombran distinto al tribunal y se usó el único candidato con el mismo número y la misma ciudad. Se sigue normal y la observación lo menciona |
-| CAPTCHA_O_BLOQUEO_... | Detener todo y avisar (regla 2) |
+| CAPTCHA_O_BLOQUEO_... | Detener todo y avisar (regla 2). Vale también si el JSON trae bloqueo o captcha en true, sea cual sea el estado, incluido SIN_FORMULARIO |
 | SIN_FORMULARIO | Volver a la portada (paso 3) y repetir una vez |
 | CORTE_NO_ENCONTRADA o TRIBUNAL_NO_ENCONTRADO | Sin monto. Observación "No se encontró este tribunal en la página del Poder Judicial. Hay que revisarla a mano en la Oficina Judicial Virtual." Anotar en el registro las opciones que trae el JSON |
 | SIN_RESULTADO | Sin monto. Observación "La página del Poder Judicial no muestra esta causa con este rol, año y tribunal. Hay que revisarla a mano." |
@@ -143,7 +143,7 @@ Formas vistas en 21 causas.
 
 Nunca se convierte una moneda en la otra. Si el documento trae las dos, van las dos y la observación dice la fecha de la equivalencia.
 
-Control obligatorio cuando vienen las dos. Pesos dividido por UF tiene que dar el valor de la UF de esa fecha. Si el documento cita el valor de la UF, se compara contra ese valor. Si no lo cita, el resultado tiene que caer entre 30.000 y 45.000 (la UF fue de unos 33.000 en el 2022 y de unos 41.000 a fines del 2026, este rango se revisa cada año). Si no calza, se relee el documento con zoom. Si releído sigue sin calzar, se aplica la regla de la cifra mal escrita.
+Control obligatorio cuando vienen las dos. Pesos dividido por UF tiene que dar el valor de la UF de esa fecha. Si el documento cita el valor de la UF, se compara contra ese valor. Si no lo cita, el resultado tiene que caer entre 26.500 y 31.100 si esa fecha es del 2018 al 2021, y entre 30.900 y 45.000 si es del 2022 en adelante (la UF partió el 2018 en 26.799 y el 2022 en 30.997, valores del SII, y fue de unos 41.000 a fines del 2026. El tope se revisa cada año). Si la fecha es anterior al 2018 el rango no se usa y la observación lo dice. Si no calza, se relee el documento con zoom. Si releído sigue sin calzar, se aplica la regla de la cifra mal escrita.
 
 Cifra mal escrita en el propio documento (regla fijada por Diego el 1 de Diciembre de 2026, caso C-4438-2025). Si una cifra viene mal escrita en el documento (le falta o le sobra un dígito, o no pasa el control de la UF aunque se releyó), se anota solo la cifra que está bien escrita, la mala queda vacía y la observación la cita tal cual entre comillas y pide revisar el documento. Nunca se completa ni se corrige una cifra. Antes se mira en la lista de folios si hay una resolución posterior que la corrija, y si la hay se usa esa (como con "Rectifica mandamiento").
 
@@ -181,7 +181,7 @@ Además de la deuda del mandamiento o de la liquidación, se informan las deudas
 
 1. Escribir resultados.json con un objeto por cada causa que se buscó en el PJUD (rol, anio, tribunal tal como viene en el Excel, deuda_uf, deuda_clp, observacion, otros_creditos). Eso incluye las que quedaron sin monto por cualquier estado del paso 4a, con montos null y su observación. Solo quedan fuera las que no se alcanzaron a buscar (por ejemplo por un CAPTCHA), y a esas el script les pone "No revisada.".
 2. Dónde se corre. El adjunto del correo queda en la nube de Claude y el script está en el PC. Se copia el adjunto y resultados.json al PC con device_commit_files, a la carpeta {{CARPETA_REGISTROS}}/corridas/AAAA-MM-DD (la fecha del correo). El adjunto se guarda como "<nombre> (correo).xlsx" y la salida del script como salida_excel_deuda.txt en la misma carpeta. Si la carpeta ya existe (una segunda corrida el mismo día), se agrega "_2" al nombre de la carpeta, y se corre el script en la consola del PC (device_bash), desde la carpeta de la corrida y con la ruta completa del script, con `python3 "<ruta>/excel_deuda.py" --entrada "<copia del Excel del correo>" --resultados resultados.json --salida "{{CARPETA_SALIDA}}/Reporte <día> de <mes> del <año> INCITI + PJUD.xlsx"` (por ejemplo "Reporte 3 de diciembre del 2026 INCITI + PJUD.xlsx", con " INCOMPLETO" al final del nombre si el informe del robot venía incompleto). Antes se comprueba que el archivo de salida no exista, para no pisar nada. Si existe, se agrega " (2)" al nombre.
-3. Revisar la salida del script. Si dice ATENCIÓN (un resultado no calzó con ninguna fila), hay un error de rol, año o tribunal y se corrige antes de entregar.
+3. Revisar la salida del script. Si dice ATENCIÓN (un resultado no calzó con ninguna fila), el script no guardó ningún Excel. Hay un error de rol, año o tribunal y se corrige antes de entregar.
 4. Dejar la copia en {{CARPETA_SALIDA}}. Ese es el Excel final.
 
 ## Paso 6. Entregar y registrar

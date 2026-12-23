@@ -111,6 +111,15 @@ if p.returncode == 0:
     d = w2.cell(f, e2.index("Observación deuda") + 1)
     revisar("Observación deuda no se achica", not d.alignment.shrink_to_fit)
     revisar("Tribunal sigue enriquecido en el Excel final", isinstance(w2.cell(f, e2.index("Tribunal") + 1).value, CellRichText))
+    # 22 de Diciembre de 2026. Corte y Tribunal van cortados a propósito. Ajustarlos dejaba filas de 84 puntos de alto.
+    revisar("Tribunal no se ajusta ni agranda la fila", not w2.cell(f, e2.index("Tribunal") + 1).alignment.wrap_text
+            and w2.row_dimensions[f].height <= 60, w2.row_dimensions[f].height)
+# Con un resultado que no calza con ninguna fila no se guarda nada, para que el Excel malo no quede con el nombre bueno.
+json.dump([{"rol": "999", "anio": "2024", "tribunal": "27° Juzgado Civil de Santiago"}], open(res, "w", encoding="utf-8"))
+malo = os.path.join(tmp, "malo.xlsx")
+p = subprocess.run([sys.executable, str(RAIZ / "Exploracion_PJUD/instrucciones/excel_deuda.py"), "--entrada", ruta,
+                    "--resultados", res, "--salida", malo], capture_output=True, text=True)
+revisar("Con ATENCIÓN no se guarda el Excel", p.returncode == 2 and not os.path.exists(malo), p.stdout[-200:])
 
 print("TODO OK" if fallas == 0 else f"{fallas} FALLA(S)")
 sys.exit(1 if fallas else 0)
