@@ -8,13 +8,16 @@ Pasos.
    respaldo de antes de hoy, para que las causas de hoy no salgan como ya informadas (22 de Diciembre de 2026).
 3. Corre main.py --fecha HOY, el mismo programa del PC.
 4. Según el código de salida de main.py guarda la memoria nueva y manda el correo.
+   4 con Excel      le faltó leer algo. Si no es el último intento, el Excel queda guardado en incompletos/ y se vuelve a
+                    intentar. Solo en el último intento se manda lo que haya, con el aviso de que puede estar incompleto
+                    (decisión de Diego del 23 de Diciembre de 2026, antes se mandaba al primer intento).
    0 o 4 con Excel  respaldo del historial viejo, historial nuevo, respuestas y Excel a Supabase. Correo con el Excel.
    0 sin Excel      no hubo causas nuevas. Guarda las respuestas, y el historial si cambió (regla de los 4 días).
                     Correo que lo dice.
    otro caso        no se sube el historial. Si no es el último intento, sale para que el siguiente reintente.
                     Desde las 6:00, una sola vez, avisa que todavía no hay informe y que el último intento es a las 7:05.
                     En el último intento (desde las 7:00) avisa cuántos intentos se hicieron y que no se intenta más.
-   5 a las 7        (17 de Diciembre de 2026) se leyó el diario completo y no aparece la sección 1616. En vez de
+   2 o 5 a las 7    (el 2 desde el 23 de Diciembre de 2026) el diario todavía no muestra la edición, o (17 de Diciembre) se leyó el diario completo y no aparece la sección 1616. En vez de
                     rendirse, avisa al abogado y a Diego que se presume que no la han publicado y que se seguirá
                     intentando a las 8, a las 9 y por última vez a las 10. Deja la marca avisos/FECHA_sin_1616.txt.
                     Con esa marca los intentos de las 8 y las 9 no mandan correos si fallan, y el de las 10 es el último.
@@ -35,7 +38,7 @@ Variables de entorno.
                     (40 en real, 5 en ensayo si no viene).
 """
 from __future__ import annotations
-import html, json, os, re, shutil, subprocess, sys, time, traceback, zipfile
+import csv, html, json, os, re, shutil, signal, subprocess, sys, time, traceback, zipfile
 from datetime import date, datetime
 from pathlib import Path
 
@@ -56,12 +59,15 @@ HORA_AVISO = 6        # desde esta hora, un aviso de que todavía no hay informe
 ULTIMO_INTENTO = "7:05"
 HORA_ULTIMO_EXTRA = 10   # sin sección 1616 a las 7, se sigue a las 8, 9 y 10 (decisión de Diego, 17 de Diciembre de 2026)
 EXTENDIDO = False        # True si hoy ya se avisó que no aparece la sección 1616. Lo fija main()
+LIMITE_MAIN = 30 * 60    # main.py se corta a los 30 minutos. GitHub mata la corrida entera a los 40 y ahí no sale ningún aviso
+DIAS_SIN_COMMIT = 45     # GitHub apaga los horarios de un repositorio público a los 60 días sin actividad
 CORREO = ""              # "pendiente" con el Excel guardado y sin mandar, "enviado" cuando el correo salió. Lo fija main()
 P = "" if MODO == "real" else "pruebas/ensayo/"
 MARCA = f"{P}enviados/{FECHA}.txt"
 MARCA_6AM = f"{P}avisos/{FECHA}_todavia_no.txt"
 MARCA_FINAL = f"{P}avisos/{FECHA}_sin_informe.txt"
 MARCA_SIN_1616 = f"{P}avisos/{FECHA}_sin_1616.txt"
+INCOMPLETO = f"{P}incompletos/{FECHA}"           # Excel, historial y nombre del mejor intento incompleto de hoy
 CONTADOR = f"{P}intentos/{FECHA}.txt"
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 INFORMES = RAIZ / "Informe final"
@@ -106,6 +112,52 @@ def para_todos() -> list[str]:
         return [diego]
     abogado = os.environ.get("CORREO_ABOGADO", "").strip()
     return list(dict.fromkeys(x for x in (abogado, diego) if x))
+
+
+def correr_main(entorno: dict) -> tuple[int, str]:
+    """Corre main.py y devuelve (código, salida). Si pasa de LIMITE_MAIN lo corta, con el navegador incluido, y lo trata como
+    error (código 1), para que alcance a salir el aviso y a guardarse lo que se tasó (23 de Diciembre de 2026)."""
+    p = subprocess.Popen([sys.executable, "main.py", "--fecha", FECHA], env=entorno, stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", start_new_session=True)
+    try:
+        salida, _ = p.communicate(timeout=LIMITE_MAIN)
+        return p.returncode, salida or ""
+    except subprocess.TimeoutExpired:
+        if hasattr(os, "killpg"):
+            os.killpg(p.pid, signal.SIGKILL)
+        else:
+            p.kill()
+        salida, _ = p.communicate()
+        return 1, (salida or "") + f"\nmain.py pasó de {LIMITE_MAIN // 60} minutos y se cortó. Algún servicio dejó de responder.\n"
+
+
+def dias_sin_commit() -> tuple[int, date] | None:
+    """Días desde el último commit de la copia que bajó GitHub, y su fecha. None si no se puede saber."""
+    try:
+        s = subprocess.check_output(["git", "log", "-1", "--format=%ct"], cwd=RAIZ, text=True, stderr=subprocess.DEVNULL).strip()
+        d = datetime.fromtimestamp(int(s)).date()
+        return (AHORA.date() - d).days, d
+    except Exception:
+        return None
+
+
+def vigilar_commits() -> None:
+    """Aviso solo a Diego desde los 45 días sin commits, cada 5 días y todos los días desde el 57 (pedido de Diego del 23 de
+    Diciembre de 2026). Nunca detiene la corrida."""
+    try:
+        r = dias_sin_commit()
+        if not r or r[0] < DIAS_SIN_COMMIT or ((r[0] - DIAS_SIN_COMMIT) % 5 and r[0] < 57):
+            return
+        dias, d = r
+        quedan = 60 - dias
+        enviar([os.environ["CORREO_DIEGO"]], f"AVISO Mercurio. {dias} días sin commits en GitHub",
+               f"No se ha hecho ningún commit en RematesMercurio desde el {d.day} de {MESES[d.month - 1]} del {d.year}, hace {dias} días.\n"
+               + (f"Si en {quedan} día(s) más no se hace uno, GitHub apaga el flujo y el robot deja de correr.\n" if quedan > 0 else
+                  "GitHub puede apagar el flujo en cualquier momento, y el robot dejaría de correr.\n")
+               + "Basta con publicar cualquier cambio de un documento con Claude Code.")
+        log(f"Aviso a Diego. {dias} días sin commits")
+    except Exception as e:
+        log(f"No se pudo revisar la fecha del último commit ({type(e).__name__}). La corrida sigue")
 
 
 def link_corrida() -> str:
@@ -243,10 +295,28 @@ def bajar_tasaciones() -> bool:
             log("Memoria de tasaciones bajada de Supabase")
         else:
             log("Todavía no hay memoria de tasaciones en Supabase. Se empieza una nueva")
+        sumar_tasaciones_de_ensayo()
         return True
     except Exception as e:
         log(f"No se pudo bajar la memoria de tasaciones ({type(e).__name__}). Este intento no tasa")
         return False
+
+
+def sumar_tasaciones_de_ensayo() -> None:
+    """Agrega a la memoria las tasaciones que pagó un ensayo y no están (23 de Diciembre de 2026). Los ensayos guardan aparte,
+    en pruebas/ensayo/, y sin esto la misma propiedad se pagaba otra vez. Solo agrega filas."""
+    otra, tmp = "pruebas/ensayo/estado/tasaciones.csv", RAIZ / "_tasaciones_ensayo.csv"
+    if not E.existe(otra):
+        return
+    E.bajar(otra, tmp)
+    from motor.tasacion import agregar_memoria, leer_memoria
+    clave = lambda f: tuple(f.get(k) for k in ("fecha", "hora", "causa", "rol_avaluo"))  # noqa: E731
+    hay = {clave(f) for f in leer_memoria(TASACIONES)}
+    nuevas = [f for f in leer_memoria(tmp) if f.get("cobrada") == "si" and clave(f) not in hay]
+    for f in nuevas:
+        agregar_memoria(f, TASACIONES)
+    if nuevas:
+        log(f"Se sumaron {len(nuevas)} tasaciones pagadas en ensayos")
 
 
 def bajar_busquedas() -> None:
@@ -356,10 +426,13 @@ def correo_sin_causas(con_fallos: bool) -> None:
 def motivo_simple(codigo: int) -> str:
     ft = fecha_texto()
     return {
-        2: (f"El Mercurio Digital todavía no publica la edición del {ft}.\n"
+        2: (f"El Mercurio Digital todavía no muestra la edición del {ft}.\n"
             "Por eso no hay informe de hoy. No es un problema de su computador."),
         3: (f"El programa no pudo leer El Mercurio del {ft}.\n"
             "Esto NO significa que no haya remates. Significa que el programa no logró entrar al diario.\n"
+            "No es un problema de su computador."),
+        4: (f"El programa leyó El Mercurio del {ft}, pero le faltó una parte.\n"
+            "Para no mandarle un informe incompleto, lo está intentando de nuevo.\n"
             "No es un problema de su computador."),
         5: (f"No se ha encontrado la sección 1616 en ninguna parte de El Mercurio del {ft}.\n"
             "Se presume que El Mercurio todavía no la ha publicado.\n"
@@ -373,9 +446,9 @@ def aviso_todavia_no(codigo: int) -> None:
     ft = fecha_texto()
     texto = (f"Todavía no es posible hacer el informe de remates del {ft}.\n"
              f"{motivo_simple(codigo).replace('Por eso no hay informe de hoy. ', '')}\n"
-             + ("El programa lo seguirá intentando solo hasta las 7:05. Si a esa hora la sección todavía no aparece, "
+             + ("El programa lo seguirá intentando solo hasta las 7:05. Si a esa hora todavía no aparece, "
                 "se intentará también a las 8, a las 9 y por última vez a las 10 de la mañana.\n"
-                if codigo == 5 else
+                if codigo in (2, 5) else
                 f"El programa lo seguirá intentando solo. El último intento será a las {ULTIMO_INTENTO} de la mañana.\n")
              + "Si sale bien antes, le llegará el informe como siempre.")
     pref = "ENSAYO. " if MODO != "real" else ""
@@ -383,20 +456,21 @@ def aviso_todavia_no(codigo: int) -> None:
     log("Aviso de las 6 enviado")
 
 
-def aviso_sin_1616() -> None:
-    """17 de Diciembre de 2026. A las 7, una sola vez, cuando se leyó el diario completo y no aparece la sección 1616.
+def aviso_sin_1616(codigo: int = 5) -> None:
+    """Desde el 23 de Diciembre de 2026 también cuando a las 7 no aparece la edición entera (código 2). 17 de Diciembre de 2026. A las 7, una sola vez, cuando se leyó el diario completo y no aparece la sección 1616.
     Va al abogado y a Diego. Texto pedido por Diego."""
     ft = fecha_texto()
     texto = (f"Todavía no es posible hacer el informe de remates del {ft}.\n"
-             f"No se ha encontrado la sección 1616 en ninguna parte de El Mercurio del {ft}. "
-             "Se presume que todavía no se ha publicado.\n"
+             + (f"No se ha encontrado la sección 1616 en ninguna parte de El Mercurio del {ft}. " if codigo == 5 else
+                f"El Mercurio Digital todavía no muestra la edición del {ft}. ")
+             + "Se presume que todavía no se ha publicado.\n"
              "No es un problema de su computador ni del programa.\n"
              "Se seguirá intentando a las 8, a las 9 y el último intento será a las 10 de la mañana.\n"
              "Si sale bien antes, le llegará el informe como siempre.")
     pref = "ENSAYO. " if MODO != "real" else ""
     enviar(para_todos(), f"{pref}Remates El Mercurio, {ft}. Todavía no aparecen los remates",
            f"Buenos días.\n\n{texto}\n\n{PIE}")
-    log("Aviso de las 7 enviado (no aparece la sección 1616, se sigue a las 8, 9 y 10)")
+    log(f"Aviso de las 7 enviado (código {codigo}, se sigue a las 8, 9 y 10)")
 
 
 def aviso_correo_pendiente(detalle: str) -> None:
@@ -416,6 +490,9 @@ def avisos_de_falla(codigo: int, salida: str, solo_diego: bool = False, intentos
         simple = (f"La sección 1616 siguió sin aparecer en El Mercurio del {ft}.\n"
                   "Se presume que El Mercurio no la publicó hoy o la publicará más tarde.\n"
                   "No es un problema de su computador ni del programa.")
+    if codigo == 2 and EXTENDIDO:
+        simple = (f"El Mercurio Digital siguió sin mostrar la edición del {ft}.\n"
+                  "No es un problema de su computador ni del programa.")
     if intentos:
         simple = (f"Se hicieron {intentos} intento(s) entre las 5 y las {hasta} de la mañana y el problema sigue. "
                   "No se intentará más por hoy.\n" + simple)
@@ -433,11 +510,45 @@ def avisos_de_falla(codigo: int, salida: str, solo_diego: bool = False, intentos
     log("Avisos de falla enviados")
 
 
+def guardar_incompleto(excel: Path, salida: str) -> None:
+    """Deja en Supabase el Excel y el historial de un intento incompleto, por si el último intento falla del todo."""
+    E.subir(excel, f"{INCOMPLETO}.xlsx")
+    E.subir(RAIZ / "causas_ojv.xlsx", f"{INCOMPLETO}_causas_ojv.xlsx")
+    m = re.search(r"Causas nuevas \d+\. Avisos sin rol \d+", salida)
+    E.subir_texto(f"{excel.name}\n{m.group(0) if m else ''}", f"{INCOMPLETO}.txt")
+    log(f"El Excel puede estar incompleto y no es el último intento. Queda guardado ({excel.name}) y se vuelve a intentar")
+
+
+def traer_incompleto() -> tuple[Path, str]:
+    E.bajar(f"{INCOMPLETO}.txt", RAIZ / "_incompleto.txt")
+    nombre, _, linea = (RAIZ / "_incompleto.txt").read_text(encoding="utf-8").partition("\n")
+    INFORMES.mkdir(exist_ok=True)
+    E.bajar(f"{INCOMPLETO}.xlsx", INFORMES / nombre)
+    E.bajar(f"{INCOMPLETO}_causas_ojv.xlsx", RAIZ / "causas_ojv.xlsx")
+    return INFORMES / nombre, linea
+
+
+def avisar_key_inciti() -> None:
+    """Solo a Diego, una vez al día, si inciti rechazó la key o la cuenta (23 de Diciembre de 2026). Antes se veía igual que
+    una falla pasajera del servicio. Nunca detiene la corrida."""
+    try:
+        r = json.loads(TAS_RESUMEN.read_text(encoding="utf-8")) if TAS_RESUMEN.exists() else {}
+        marca = f"{P}avisos/{FECHA}_key_inciti.txt"
+        if not r.get("rechazo") or E.existe(marca):
+            return
+        enviar([os.environ["CORREO_DIEGO"]], f"AVISO Mercurio {FECHA}. inciti rechazó la cuenta",
+               f"inciti respondió {r['rechazo']} y hoy no se pudo tasar. No es una falla pasajera. Puede ser la key vencida, "
+               "la cuenta suspendida o el plan sin saldo.\nMientras no se arregle, el informe sale igual pero sin tasaciones.")
+        E.subir_texto(f"respuesta {r['rechazo']}", marca)
+    except Exception as e:
+        log(f"No se pudo avisar por la key de inciti ({type(e).__name__}). La corrida sigue")
+
+
 def main() -> int:
     global EXTENDIDO, CORREO
     EXTENDIDO = E.existe(MARCA_SIN_1616)
     log(f"Edición {FECHA}. Modo {MODO}. Hora {AHORA:%H:%M}. Último intento {'sí' if es_final() else 'no'}"
-        + (". Hoy se sigue hasta las 10 porque a las 7 no aparecía la sección 1616" if EXTENDIDO else ""))
+        + (". Hoy se sigue hasta las 10 porque a las 7 no aparecía la edición o la sección 1616" if EXTENDIDO else ""))
     if MODO == "real" and E.existe(MARCA):
         E.bajar(MARCA, RAIZ / "_marca.txt")
         marca = (RAIZ / "_marca.txt").read_text(encoding="utf-8")
@@ -464,6 +575,8 @@ def main() -> int:
         intentos = int((RAIZ / "_intentos.txt").read_text(encoding="utf-8").strip() or 0) + 1
     E.subir_texto(str(intentos), CONTADOR)
     log(f"Intento número {intentos} de hoy")
+    if intentos == 1 and MODO == "real" and not FORZADO:
+        vigilar_commits()
 
     bajar_historial()
     shutil.copy2(RAIZ / "causas_ojv.xlsx", RAIZ / "_causas_antes.xlsx")
@@ -490,11 +603,8 @@ def main() -> int:
         entorno["TASACION_TOPE"] = "5"          # en ensayo se pagan pocas tasaciones
 
     inicio = time.time()
-    proc = subprocess.run([sys.executable, "main.py", "--fecha", FECHA], env=entorno,
-                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
-    salida = proc.stdout or ""
+    codigo, salida = correr_main(entorno)
     print(salida, flush=True)
-    codigo = proc.returncode
     excels = sorted((p for p in INFORMES.glob("Reporte *.xlsx") if p.stat().st_mtime >= inicio - 1),
                     key=lambda p: p.stat().st_mtime)
     excel = excels[-1] if excels else None
@@ -502,7 +612,16 @@ def main() -> int:
     guardar_captura(salida)
     subir_tasaciones()
     subir_busquedas()
+    avisar_key_inciti()
 
+    if codigo == 4 and excel and not es_final():
+        guardar_incompleto(excel, salida)
+        guardar_memoria(con_historial=False)
+        excel = None                       # sigue abajo como un intento que no salió bien
+    elif (codigo not in (0, 4) or (codigo == 4 and not excel)) and es_final() and E.existe(f"{INCOMPLETO}.txt"):
+        excel, salida = traer_incompleto()
+        codigo = 4
+        log(f"El último intento falló. Se manda el Excel incompleto de un intento anterior ({excel.name})")
     if codigo in (0, 4) and excel:
         guardar_memoria(con_historial=True)
         E.subir(excel, f"{P}informes/{excel.name}",
@@ -521,10 +640,10 @@ def main() -> int:
         correo_sin_causas(con_fallos=False)
         E.subir_texto("enviado sin causas nuevas", MARCA)
         return 0
-    if codigo == 5 and FINAL and not FORZADO and not EXTENDIDO and AHORA.hour < HORA_ULTIMO_EXTRA:
-        aviso_sin_1616()
+    if codigo in (2, 5) and FINAL and not FORZADO and not EXTENDIDO and AHORA.hour < HORA_ULTIMO_EXTRA:
+        aviso_sin_1616(codigo)
         E.subir_texto(f"avisado a las {AHORA:%H:%M}, {intentos} intentos", MARCA_SIN_1616)
-        log("No aparece la sección 1616. Se sigue intentando a las 8, 9 y 10")
+        log("No aparece la edición o la sección 1616. Se sigue intentando a las 8, 9 y 10")
         return 0
     if not es_final():
         if not EXTENDIDO and AHORA.hour >= HORA_AVISO and not E.existe(MARCA_6AM):
@@ -554,6 +673,11 @@ def al_fallar(detalle: str) -> None:
     try:
         if CORREO == "pendiente" and not FORZADO and AHORA.hour < HORA_ULTIMO_EXTRA:
             aviso_correo_pendiente(detalle)
+            return
+        if not FORZADO and AHORA.hour in (8, 9):
+            # A las 8 y a las 9 solo a Diego y el día sigue abierto. Con Supabase caído toda la mañana, el abogado recibía el
+            # mismo "Hoy no hay informe" en cada intento (23 de Diciembre de 2026).
+            avisos_de_falla(1, detalle, solo_diego=True)
             return
         avisos_de_falla(1, detalle)
         # Marca de fin del día, para que un intento de las 8 a las 10 no vuelva a avisar (17 de Diciembre de 2026)

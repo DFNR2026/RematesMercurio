@@ -137,7 +137,15 @@ def main_de_mentira(*a, **k):
     return Proc("Causas nuevas 7. Avisos sin rol 0")
 
 
-D.subprocess.run = main_de_mentira
+_main = [main_de_mentira]
+
+
+def correr(entorno):
+    p = _main[0]()
+    return p.returncode, p.stdout
+
+
+D.correr_main, D.vigilar_commits = correr, lambda: None
 
 
 def intento(supa, hora, minuto=3, dia=22, forzado=False):
@@ -222,5 +230,120 @@ bien(D.MARCA_FINAL not in s.hay, s.hay.keys())
 s = Supa()
 s.hay[D.MARCA_FINAL] = b"x"
 bien(intento(s, 8, 0) == 0 and correos == [], correos)
+
+# --- 3. Segunda parte (23 de Diciembre de 2026) -------------------------------------------------------------------
+class ProcC(Proc):
+    def __init__(self, codigo, texto=""):
+        self.returncode, self.stdout = codigo, texto
+
+
+def main_que_da(codigo, excel=None, texto="Causas nuevas 7. Avisos sin rol 0"):
+    def m(*a, **k):
+        if excel:
+            h = TMP / "causas_ojv.xlsx"
+            h.write_bytes(h.read_bytes() + b"hoy;")
+            (D.INFORMES / "Reporte 22 de diciembre del 2026 INCOMPLETO.xlsx").write_bytes(excel)
+        return ProcC(codigo, texto)
+    return m
+
+
+INC = f"incompletos/{HOY}"
+D.INCOMPLETO = INC
+
+# 3a. Un informe incompleto a las 5 no se manda. Si el siguiente sale bien, llega completo y una sola vez.
+s = Supa()
+_main[0] = main_que_da(4, b"a medias")
+bien(intento(s, 5) == 0 and correos == [] and D.MARCA not in s.hay, correos)
+bien(s.hay["estado/causas_ojv.xlsx"] == b"viejo;" and s.hay[f"{INC}.xlsx"] == b"a medias", "el historial no se toca")
+_main[0] = main_de_mentira
+bien(intento(s, 5, 23) == 0 and len(con_excel()) == 1 and "incompleto" not in correos[0][1], correos)
+
+# 3b. Incompleto toda la mañana. A las 6 se avisa que se sigue intentando y a las 7:05 se manda lo que haya.
+s = Supa()
+_main[0] = main_que_da(4, b"a medias")
+intento(s, 5)
+intento(s, 6)
+bien(len(correos) == 1 and correos[0][1].endswith("Todavía no hay informe"), correos)
+bien(intento(s, 7, 5) == 0 and len(con_excel()) == 1 and "Puede estar incompleto" in correos[0][1], correos)
+bien(s.hay["estado/causas_ojv.xlsx"] == b"viejo;hoy;", "ahora sí se guarda el historial")
+
+# 3c. Incompleto a las 5 y a las 7:05 el programa falla del todo, o no saca Excel. Se manda el que quedó guardado.
+for ultimo in (main_que_da(3), main_que_da(4)):
+    s = Supa()
+    _main[0] = main_que_da(4, b"a medias")
+    intento(s, 5)
+    _main[0] = ultimo
+    bien(intento(s, 7, 5) == 0 and len(con_excel()) == 1 and "Puede estar incompleto" in correos[0][1], correos)
+    bien(s.hay["estado/causas_ojv.xlsx"] == b"viejo;hoy;", s.hay["estado/causas_ojv.xlsx"])
+
+# 3d. La edición entera no aparece (código 2). A las 7:05 se avisa y se sigue a las 8, 9 y 10. A las 9 sale.
+s = Supa()
+_main[0] = main_que_da(2)
+bien(intento(s, 7, 5) == 0 and len(correos) == 1 and "abogado@x" in correos[0][0] and D.MARCA_FINAL not in s.hay, correos)
+intento(s, 8, 0)
+bien(correos == [], correos)
+_main[0] = main_de_mentira
+bien(intento(s, 9, 0) == 0 and len(con_excel()) == 1, correos)
+
+# 3e. Supabase caído toda la mañana. El abogado recibe el aviso a las 7 y a las 10, no en cada intento.
+class SupaCaida(Supa):
+    def existe(self, ruta):
+        raise RuntimeError("Supabase caído")
+
+
+s, al_abogado = SupaCaida(), 0
+for h, m in ((5, 3), (6, 3), (7, 5), (8, 0), (9, 0), (10, 0)):
+    intento(s, h, m)
+    n = sum("abogado@x" in c[0] for c in correos)
+    al_abogado += n
+    bien(n == (1 if h in (7, 10) else 0), (h, correos))
+bien(al_abogado == 2, al_abogado)
+
+# 3f. main.py colgado se corta de verdad y queda como código 1 (con el correr_main real y un main.py de mentira).
+import importlib  # noqa: E402
+import subprocess as SP  # noqa: E402
+real = importlib.util.spec_from_file_location("diario_real", RAIZ / "servidor/diario.py")
+R = importlib.util.module_from_spec(real)
+real.loader.exec_module(R)
+os.chdir(TMP)
+(TMP / "main.py").write_text("import subprocess,sys,time\nprint('empieza', flush=True)\nsubprocess.Popen([sys.executable,'-c','import time;time.sleep(60)'])\ntime.sleep(60)\n")
+R.LIMITE_MAIN = 2
+import time as _t  # noqa: E402
+t0 = _t.time()
+if hasattr(os, "killpg"):                    # en Windows no se puede cortar también al hijo. El robot corre en Linux
+    codigo, salida = R.correr_main(dict(os.environ))
+    bien(codigo == 1 and "empieza" in salida and "se cortó" in salida and _t.time() - t0 < 20, (codigo, salida))
+(TMP / "main.py").write_text("print('hola')\nraise SystemExit(4)\n")
+R.LIMITE_MAIN = 30
+bien(R.correr_main(dict(os.environ)) == (4, "hola\n"), "código y salida normales")
+os.chdir(RAIZ)
+
+# 3g. Aviso de los 45 días sin commits. Solo a Diego.
+from datetime import date  # noqa: E402
+R.enviar, R.AHORA = enviar, datetime(2027, 2, 6, 5, 3)
+for dias, sale in ((0, 0), (44, 0), (45, 1), (46, 0), (50, 1), (56, 0), (57, 1), (58, 1), (61, 1)):
+    R.dias_sin_commit = lambda dias=dias: (dias, date(2026, 12, 23))
+    correos.clear()
+    R.vigilar_commits()
+    bien(len(correos) == sale and all(c[0] == ("diego@x",) for c in correos), (dias, correos))
+
+# 3h. Tasaciones que pagó un ensayo. Se suman una sola vez a la memoria.
+from motor import tasacion as T  # noqa: E402
+fila = {"fecha": "2026-12-01", "hora": "20:15:00", "causa": "1-2020|x", "rol_avaluo": "1-1", "resultado": "tasada", "cobrada": "si"}
+T.agregar_memoria(fila, TMP / "ens.csv")
+s = Supa()
+s.hay["pruebas/ensayo/estado/tasaciones.csv"] = (TMP / "ens.csv").read_bytes()
+D.E = s
+for _ in range(2):
+    D.sumar_tasaciones_de_ensayo()
+bien(len(T.leer_memoria(D.TASACIONES)) == 1, "una sola fila")
+
+# 3i. inciti rechaza la cuenta. Un solo aviso a Diego.
+D.TAS_RESUMEN.write_text('{"rechazo": 401}', encoding="utf-8")
+correos.clear()
+D.avisar_key_inciti()
+D.avisar_key_inciti()
+bien(len(correos) == 1 and correos[0][0] == ("diego@x",), correos)
+D.TAS_RESUMEN.unlink()
 
 print(f"test_continuidad {ok} OK")

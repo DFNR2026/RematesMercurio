@@ -34,4 +34,6 @@ def cliente_desde_config():
     import importlib.util, anthropic
     spec = importlib.util.spec_from_file_location("config", RAIZ / "config.py")
     c = importlib.util.module_from_spec(spec); spec.loader.exec_module(c)
-    return anthropic.Anthropic(api_key=c.ANTHROPIC_API_KEY)
+    # Límite de 60 segundos por llamada (23 de Diciembre de 2026). El de fábrica son 10 minutos, y con Haiku colgado la corrida
+    # llegaba a los 40 minutos en que GitHub la mata sin aviso.
+    return anthropic.Anthropic(api_key=c.ANTHROPIC_API_KEY, timeout=60.0, max_retries=2)

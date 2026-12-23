@@ -105,7 +105,7 @@ def intento(hora, codigo, supa, forzado=False):
         os.environ["INTENTO_FINAL"] = "1"
     else:
         os.environ.pop("INTENTO_FINAL", None)
-    D.subprocess.run = lambda *a, **k: Proc(codigo)
+    D.correr_main = lambda entorno: (codigo, Proc(codigo).stdout)
     correos.clear()
     return D.main()
 
