@@ -215,13 +215,14 @@ def buscar_corte(nombre_tribunal: str) -> str | None:
     nombre_lower = nombre_limpio.lower()
     _SAN_MIGUEL_KEYWORDS = (
         "san miguel", "san bernardo", "puente alto", "buin",
-        "talagante", "colina", "melipilla", "peñaflor",
+        "talagante", "melipilla", "peñaflor",
     )
     for kw in _SAN_MIGUEL_KEYWORDS:
         if kw in nombre_lower:
             log.debug("Fallback corte por nombre: '%s' → 'C.A. de San Miguel'", nombre_limpio)
             return "C.A. de San Miguel"
-    if "santiago" in nombre_lower:
+    # Colina es de la Corte de Santiago (tanda 12). pjud.cl noticia 136961, esa Corte revisó un fallo de este juzgado.
+    if "santiago" in nombre_lower or "colina" in nombre_lower:
         log.debug("Fallback corte por nombre: '%s' → 'C.A. de Santiago'", nombre_limpio)
         return "C.A. de Santiago"
 
@@ -348,6 +349,7 @@ OBS_DIRECCION = "No se pudo comprobar la dirección. Revisar el aviso en el diar
 OBS_SIN_DIRECCION = "El aviso no indica la dirección de la propiedad."
 OBS_CARATULA = "No se pudo leer la carátula (demandante y demandado). Revisar en el diario."
 OBS_DOMINIO = "No se encontró el año de inscripción del dominio. Revisar si es anterior a 2019."
+OBS_DOS_ANIOS = "El aviso trae inscripciones de dominio de {}. Revisar cuál corresponde."
 OBS_COMUNA = "El aviso no indica la comuna de la propiedad. Revisar."
 OBS_COMUNA_ILEGIBLE = "El juzgado es de otra región y no se pudo leer la comuna de la propiedad. Revisar si está en la Región Metropolitana."
 OBS_OTRA_REGION = "El remate es en un juzgado de otra región, pero la propiedad está en la Región Metropolitana."
@@ -434,10 +436,12 @@ _CASA = re.compile(r"(?i)\b(?:casas?|viviendas?|edificad[ao]s?|edificaci[oó]n(?
 _OFICINA = re.compile(r"(?i)\boficinas?\b")
 _TERRENO = re.compile(r"(?i)\bterrenos?\b")
 _SITIO = re.compile(r"(?i)\bsitios?\b")
-_NOMBRE_CLASE = {"oficina": "oficina", "terreno": "terreno", "sitio": "sitio sin casa"}
+_POBLACION = re.compile(r"(?i)\b(?:poblaci[oó]n|villa|conjunto\s+habitacional|manzana)\b")
+_NOMBRE_CLASE = {"oficina": "oficina", "terreno": "terreno", "sitio": "sitio sin casa",
+                 "sitio_poblacion": "sitio de una población (puede tener casa)"}
 
 
-def clase_inmueble(direccion, tipo, cita, texto="", n_remates=1):
+def clase_inmueble(direccion, tipo, cita, texto="", n_remates=1, comuna=None):
     """Ciclo 2, tanda 6. None si la propiedad va como siempre. "terreno_sin_calle" si Haiku la dio sin calle y su frase no
     dice casa (T1, desaparece). "oficina", "terreno" o "sitio" si la dirección comprobada trae esa palabra (T2, tabla
     aparte). El sitio no se aparta si su frase, o el aviso de un solo remate, dice casa o vivienda. Lote no cuenta."""
@@ -445,7 +449,14 @@ def clase_inmueble(direccion, tipo, cita, texto="", n_remates=1):
         return None
     cita = cita or ""
     if tipo == "sin_calle":
-        return None if _CASA.search(cita) else "terreno_sin_calle"
+        if _CASA.search(cita):
+            return None
+        # Tanda 12 (Diego, 23 de Diciembre de 2026). El sitio de una población de la RM ya no desaparece, va a la tabla aparte
+        # (12275-2022, sitio 15 de la manzana 6, Población Batuco II). Con comuna de fuera de la RM se elimina como antes.
+        todo = f"{direccion} {cita}"
+        if _SITIO.search(todo) and _POBLACION.search(todo) and _comuna({"comuna": comuna})[0]:
+            return "sitio_poblacion"
+        return "terreno_sin_calle"
     if _OFICINA.search(direccion):
         return "oficina"
     if _TERRENO.search(direccion):
@@ -459,7 +470,7 @@ def _clase(p: dict):
     if not p.get("dir_ok"):
         return None
     av = p.get("aviso") or {}
-    return clase_inmueble(p.get("direccion"), p.get("tipo"), p.get("cita"), av.get("texto"), av.get("n_remates") or 1)
+    return clase_inmueble(p.get("direccion"), p.get("tipo"), p.get("cita"), av.get("texto"), av.get("n_remates") or 1, p.get("comuna"))
 
 
 def _cbr(p: dict) -> tuple[str, int | None]:
@@ -470,6 +481,12 @@ def _cbr(p: dict) -> tuple[str, int | None]:
     if any(a < _CBR_ANIO_CORTE for a in validos):
         return "pasa", min(validos)
     return "falla", max(validos)
+
+
+def _anios_a_cada_lado(p: dict) -> list:
+    """Los años de inscripción si hay alguno anterior al corte y otro del corte o más. Si no, lista vacía."""
+    validos = sorted({a for a in p["anios"] if _CBR_ANIO_MIN <= a <= _CBR_ANIO_MAX})
+    return validos if validos and validos[0] < _CBR_ANIO_CORTE <= validos[-1] else []
 
 
 def _comuna(p: dict) -> tuple[bool, str]:
@@ -753,6 +770,11 @@ def aplicar(resultados: list, historico: dict, corte_de=None) -> dict:
             obs.append(f"{len(fuera)} propiedad{'es' if len(fuera) > 1 else ''} excluida{'s' if len(fuera) > 1 else ''} de este rol ({'; '.join(det)}).".replace(";", ","))
         if n <= MAX_PROPIEDADES_CON_FILTRO and any(e[3] == "sin_dato" for e in pasan):
             obs.append(OBS_DOMINIO); revisar = True
+        # Tanda 12 (Diego, 23 de Diciembre de 2026). Una inscripción anterior al corte y otra posterior en la misma propiedad.
+        # Sigue pasando por la más antigua, y la Observación muestra los años (10806-2025, 2018 y 2024).
+        dos = next((a for e in pasan for a in [_anios_a_cada_lado(e[0])] if a), []) if n <= MAX_PROPIEDADES_CON_FILTRO else []
+        if dos:
+            obs.append(OBS_DOS_ANIOS.format(", ".join(map(str, dos[:-1])) + f" y {dos[-1]}")); revisar = True
         if any(e[0]["dir_ok"] and not (e[0]["comuna"] or "").strip() for e in pasan):
             obs.append(OBS_COMUNA); revisar = True
         juntas = next((u for av in c["avisos"] if (av.get("n_remates") or 1) == 1 for u in [unidades_juntas(av["texto"])] if u), [])
@@ -780,7 +802,7 @@ def aplicar(resultados: list, historico: dict, corte_de=None) -> dict:
                 por_huella[h]["_otras"].append(res["fecha"])
                 continue
             d = av.get("direcciones") or []
-            _cs = [clase_inmueble(x.get("direccion"), x.get("tipo"), x.get("cita"), av.get("texto"), av.get("n_remates") or 1)
+            _cs = [clase_inmueble(x.get("direccion"), x.get("tipo"), x.get("cita"), av.get("texto"), av.get("n_remates") or 1, x.get("comuna"))
                    for x in d] if av.get("dir_color") == "verde" else []
             if _cs and all(x == "terreno_sin_calle" for x in _cs):
                 terrenos_eliminados.append("sin rol"); continue          # tanda 6, T1
