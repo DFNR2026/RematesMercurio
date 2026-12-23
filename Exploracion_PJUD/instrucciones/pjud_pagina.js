@@ -1,4 +1,6 @@
 // Script de página para la Consulta de causas de la Oficina Judicial Virtual (OJV) del PJUD.
+// Versión 6 (23 de Diciembre de 2026). Un bloqueo se informa como bloqueo aunque no haya formulario, un detalle a medio cargar da
+// DETALLE_NO_CARGO y una Corte vacía da CORTE_NO_ENCONTRADA. Probado con node, falta en el PJUD (auditoría del 22 de Diciembre).
 // Versión 5 (5 de Diciembre de 2026). Espera a que la tabla de folios tenga filas y no cambie antes de leerla (bitácora sección 29).
 // Versión 4 (3 de Diciembre de 2026). Otros créditos con solo los 2 "Tenga presente" más recientes (bitácora sección 28).
 // Versión 3 (2 de Diciembre de 2026). Agrega la lista de otros créditos (bitácora secciones 25 y 25b).
@@ -101,8 +103,9 @@
     R.pasos = [];
 
     for (let i = 0; i < 30 && !document.getElementById('competencia'); i++) await sl(500);
-    if (!document.getElementById('competencia')) return fin('SIN_FORMULARIO');
     if (cap() || bloqueo()) return fin('CAPTCHA_O_BLOQUEO_ANTES_DE_EMPEZAR');
+    if (!document.getElementById('competencia')) return fin('SIN_FORMULARIO');
+    if (!N(P.CORTE)) return fin('CORTE_NO_ENCONTRADA');
 
     // 1. Cerrar el detalle de la causa anterior, si quedó abierto.
     const mo = document.querySelector('#modalDetalleCivil');
@@ -152,7 +155,7 @@
       m = document.querySelector('#modalDetalleCivil');
       if (m && m.innerText.includes(RIT) && /Proc\./.test(m.innerText) && !/Cargando/.test(m.innerText)) break;
     }
-    if (!m || !m.innerText.includes(RIT)) return fin('DETALLE_NO_CARGO');
+    if (!m || !m.innerText.includes(RIT) || !/Proc\./.test(m.innerText)) return fin('DETALLE_NO_CARGO');
     const tx = m.innerText;
     R.proc = S((tx.match(/Proc\.:\s*([^\t\n]+)/) || [])[1]);
     R.etapa = S((tx.match(/Etapa:\s*([^\t\n]+)/) || [])[1]);
