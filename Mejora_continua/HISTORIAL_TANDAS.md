@@ -205,7 +205,7 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 **Resultado medido.** En las 20 ediciones del 2 al 21 de Diciembre los rojos bajan de 26 a 6 de 641 avisos leídos. En 33 ediciones y 1.810 avisos, cero de verde a rojo y cero filas que cambien de tabla. Las 22 pruebas terminan bien. Detalle en ciclo3_tanda9/MEDICION_TANDA9.md.
 
-**Corrida real.** Pendiente, la primera después de publicar.
+**Corrida real.** 22 de Diciembre de 2026, a la primera, correo a las 5:06. Revisada con el Excel, la captura del día y los registros de Supabase. 0 rojos en 27 avisos leídos (esperados 0 a 2). 1297-2023 y 9860-2024 salieron en Ya informadas con su dirección, como se esperaba. El día repetido con el código anterior a la tanda no logra leer esos dos avisos (9860-2024 queda en rojo y 1297-2023 se cuenta como un solo remate). Ninguna causa cambió de tabla. Tanda cerrada.
 
 **Commits.** 1ac3780 (código) y b5895e8 (documentos), publicados el 21 de Diciembre a las 21:27. Carpeta ciclo3_tanda9.
 
@@ -222,14 +222,21 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 **Resultado medido.** DR1 encuentra 13 causas en 786 avisos distintos y ninguna por error. Tasación no encontrada baja de 11 a 5. Las 23 pruebas terminan bien. Detalle en ciclo3_tanda10/MEDICION_TANDA10.md.
 
-**Corrida real.** Pendiente, la del 22 de Diciembre, junto con la de la tanda 9. Diego decidió publicarla la misma noche que la tanda 9, porque en Diciembre bajó el flujo de avisos y esperar una corrida serviría de poco. Las cifras esperadas y cómo distinguir de cuál tanda viene un problema están en la medición.
+**Corrida real.** 22 de Diciembre de 2026, junto con la de la tanda 9. El día repetido con la captura da las mismas 7 tablas que el servidor. 31 avisos cortados, cada uno con un solo rol y su propio encabezado, 3 de partidor y 1 voluntaria bien eliminados. 2 tasaciones pagadas (una por rol impreso y otra por dirección) y 0 no encontradas. Con la tanda y sin ella el día da lo mismo, porque no salió ningún aviso con los formatos que arregla. O sea, no rompió nada, pero sus tres arreglos todavía no se ven actuar en una corrida real. Se confirma cuando salga un remate de derechos, un aviso después de "Secretaría.-" o una causa con torre. Diego decidió publicarla la misma noche que la tanda 9, porque en Diciembre bajó el flujo de avisos y esperar una corrida serviría de poco. Las cifras esperadas y cómo distinguir de cuál tanda viene un problema están en la medición.
 
-**Commits.** Tres de código, uno por historia (tasación, remates de derechos y avisos pegados), y uno de documentos. Los números se anotan al revisar la corrida real. Carpeta ciclo3_tanda10.
+**Commits.** Tres de código, uno por historia (tasación, remates de derechos y avisos pegados), y uno de documentos. 545a53f (tasación), 0875f56 (derechos), 919431f (avisos pegados) y 924607d (documentos), publicados el 21 de Diciembre a las 22:09. Carpeta ciclo3_tanda10.
 
 ---
 
 ## En espera
 
-Nada por ahora. F11, M1, G4 y G5 entraron a la tanda 7 por decisión de Diego del 14 de Noviembre. Texto anterior, que queda como registro.
+Tres detalles vistos el 22 de Diciembre de 2026, medidos en 813 avisos distintos de 33 ediciones. No se arreglan por ahora, por ser muy pocos y sin daño en el Excel.
+
+- "N 3 123" por N° 123 en el departamento, el diario imprimió el ° como 3 (9747-2025, 1 causa). Es la misma falla del diario de G1 y G2. Haría fallar la búsqueda en inciti si la comuna se tasara, y Las Condes no se tasa.
+- Una calle que se llama "Oficina" (Oficina Lastenia, 10393-2025, y Oficina Lina, 5158 del 6 de Octubre, 2 causas) hace que la causa se tome por oficina. Las dos son de Antofagasta, fuera de la RM.
+- El diario escribió el rol de avalúo en lugar del número del departamento (1297-2023, "departamento 5755-133" es el 1003, 1 causa).
+- 784-2024 es una casa en condominio y se tasó como departamento (1 de 21 tasaciones pagadas en Diciembre). El valor lo calcula inciti, pero el tipo se lo manda el programa (tipo_sii en motor/tasacion.py, sin m² de terreno manda "departamento"). inciti exige los m² de terreno para tasar una casa y el SII no los trae para esta. Diego no quiere abrir este tema (22 de Diciembre), se deja como está.
+
+Nota anterior. Nada por ahora. F11, M1, G4 y G5 entraron a la tanda 7 por decisión de Diego del 14 de Noviembre. Texto anterior, que queda como registro.
 
 Inscripción toda en palabras (F11, 7170-2026). Dos mínimos de 28-2025, con la causa raíz ya encontrada el 13 de Noviembre (los lotes van con "I.-" y "II.-" y números en palabras, y el código solo asigna un mínimo a un inmueble con número en cifras). Dos formas del tribunal que el código no lee, "JUZGADO DE CIVIL" (3127-2024) y "DÉCIMO SÉPTIMO CIVIL" sin la palabra Juzgado (1455-2023). La tercera, el tribunal nombrado solo al final (6458-2022), salió de la espera y va en la tanda 6.
