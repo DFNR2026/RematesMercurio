@@ -244,7 +244,7 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 **Resultado medido.** En 33 ediciones, 1.787 avisos (819 textos distintos), cambian solo los casos buscados. 0 direcciones, carátulas o colores distintos. U1 encuentra 1 causa y ninguna por error. RM2 no mueve ninguna fila en las 22 ediciones de Diciembre. Las 25 pruebas terminan bien. Detalle en ciclo3_tanda11/MEDICION_TANDA11.md.
 
-**Corrida real.** Pendiente, la del 24 de Diciembre a las 5:03. Estrena también ed7e5ed.
+**Corrida real.** 24, 25 y 26 de Diciembre, tres días al primer intento (correos a las 5:05, 5:04 y 5:05, vistos en Supabase y Gmail, sin log). El conteo de tasaciones del mes pasó a 26, las 21 pagadas más las 5 del ensayo, como se esperaba. El 27 falló por otra causa, que ya existía antes de la auditoría (ver la ficha de la falla del 27 de Diciembre).
 
 **Commits.** e5ae48f (lectura), e1276e0 (corrida diaria, segunda parte de continuidad) y fe4f904 (documentos), publicados el 23 de Diciembre de 2026 en la tarde. Antes de unir a main se leyó el diario real del día desde la rama tanda11, sin IA ni cobro (ejecución 51429042839).
 
@@ -261,9 +261,36 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 **Resultado medido.** En 33 ediciones, 1.787 avisos, DO1 cambia 1 causa, SP1 cambia 3 y CO3 ninguna. 0 cambios fuera de lo buscado. Las 26 pruebas terminan bien. Detalle en ciclo3_tanda12/MEDICION_TANDA12.md.
 
-**Corrida real.** Pendiente, la del 24 de Diciembre a las 5:03, junto con la tanda 11.
+**Corrida real.** 24, 25 y 26 de Diciembre, igual que la tanda 11. No se revisó con el log si salió alguno de sus casos.
+
+**Commits.** afe1911 (lectura) y 9816775 (documentos), publicados el 23 de Diciembre de 2026 en la noche.
+
+---
+
+## Falla del 27 de Diciembre de 2026. Una noticia tomada por flecha de clasificados
+
+**Qué pasó.** Los 7 intentos del domingo 27 terminaron en código 1 y no hubo informe. La página B6 traía una entrevista que empieza con "Viene de página B 4". La navegación tomó esa frase por la flecha "AVISOS ECONÓMICOS CLASIFICADOS VIENEN DE PÁGINA", armó un bloque B4-B6 y el programa se cayó con KeyError 'B4', porque el lector solo guardaba las páginas con cornisa o con flecha y B4 no tiene ninguna. El error está completo al final del correo de las 7:06, y la noticia se vio en el sitio del diario.
+
+**Desde cuándo.** El defecto venía del motor original (7996493). El código de antes de la auditoría (e83d6f6) se cae igual. En 33 ediciones guardadas no había salido. La auditoría del 22 y 23 de Diciembre no lo vio, porque partió de capturas ya guardadas, y prueba_entrada.yml terminaba antes de abrir la captura.
+
+**Cambios.**
+- (N1) La flecha de entrada cuenta solo pegada a "AVISOS ECONÓMICOS CLASIFICADOS" o justo antes de la cornisa 1616. Las flechas verdaderas guardadas lo cumplen. Una noticia que comparte página con los remates tampoco cuenta.
+- (N2) El lector guarda toda página que quede en un bloque.
+- (N3) Si aun así falta una página, el programa sigue con las demás y el informe sale como incompleto, en vez de no salir.
+- (N4) prueba_entrada.yml ahora también abre la captura y corta los avisos, sin IA y sin cobro.
+- (N6) Los caracteres invisibles o rotos del diario se quitan. Uno solo en una carátula habría cortado el Excel (0 casos en 33 ediciones).
+- (N5) El correo de falla a Diego empieza con "Qué pasó", con la etapa, el error y el lugar.
+- De paso se corrigió una consecuencia de la tanda 11. Una noticia con "Viene de página A 1" habría marcado el informe como incompleto toda la mañana. No alcanzó a pasar.
+
+**Resultado medido.** En 33 ediciones, 1.787 avisos, 0 diferencias en bloques, avisos, colores, alarmas y filas. 400 ediciones al azar con noticias y flechas, ninguna se cae ni pierde una página de remates. 27 pruebas bien. Prueba nueva test_noticia_flecha. Con el domingo 20 real más la noticia, main.py publicado se cae con KeyError B4 y el arreglado da el Excel con 9 causas. Un revisor independiente corrió 4.379 ediciones deformadas sobre la primera versión del arreglo, con 0 caídas.
+
+**Corrida real.** Pendiente.
 
 **Commits.** Pendiente.
+
+**Quedó anotado, sin casos vistos.** Una página de remates que llega vacía en medio de un bloque solo deja una nota ("Hueco") y el informe sale como completo. Si es la única página, sale el código 5. En 33 ediciones no hay ninguna. También dos páginas con el mismo número en un cuerpo, donde se lee solo la última. Van a la próxima tanda, medidas.
+
+**Agendar_Remates.** Tiene la misma navegación y busca la página igual (motor/procesar_edicion.py, línea 471). También falló el 27. No se modificó desde aquí.
 
 ---
 
