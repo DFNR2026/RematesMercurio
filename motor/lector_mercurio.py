@@ -157,6 +157,24 @@ async def _activar_hd(page: Page, url_pagina: str) -> None:
     raise RuntimeError("No se pudo activar el modo HD del visor. Sin HD el diario solo entrega imágenes y no hay texto que leer")
 
 
+def guardar_paginas(carpeta: Path, paginas: list, rollos: list) -> list:
+    """Guarda el texto de las páginas con remates o flechas, y de TODA página que haya quedado en un bloque. Antes una página que
+    entraba solo porque otra la nombraba no se guardaba, y el programa se caía al ir a buscarla (27 de Diciembre de 2026)."""
+    en_bloque = {id(p) for r in rollos for p in r}
+    resumen = []
+    for p in paginas:
+        if p.cornisas or p.salidas or p.entradas or id(p) in en_bloque:
+            nombre = f"{p.cuerpo}{p.numero:02d}_{p.id_pagina}.txt"
+            p.texto = p.texto.encode("utf-8", "replace").decode("utf-8")      # un carácter roto no impide guardar la página
+            (carpeta / nombre).write_text(p.texto, encoding="utf-8", newline="")
+            (carpeta / nombre.replace(".txt", ".geo.json")).write_text(json.dumps(getattr(p, "geo", None), ensure_ascii=False), encoding="utf-8", errors="replace")
+            resumen.append({"pagina": p.nombre, "id": p.id_pagina, "archivo": nombre,
+                            "cornisas": p.cornisas, "salidas": p.salidas, "entradas": p.entradas,
+                            "caracteres": len(p.texto),
+                            "sha256": hashlib.sha256(p.texto.encode("utf-8")).hexdigest()})
+    return resumen
+
+
 async def leer_edicion(fecha: date, visible: bool = False, union: str = "salto", paralelo: int = 4) -> dict:
     global _LOG
     d = f"{fecha.year}/{fecha.month:02d}/{fecha.day:02d}"
@@ -233,16 +251,7 @@ async def leer_edicion(fecha: date, visible: bool = False, union: str = "salto",
     resultado = ordenar(paginas, sin_leer=CUERPOS_SIN_LECTURA)
     carpeta = CAPTURAS / fecha.isoformat()
     carpeta.mkdir(parents=True, exist_ok=True)
-    resumen_paginas = []
-    for p in paginas:
-        if p.cornisas or p.salidas or p.entradas:
-            nombre = f"{p.cuerpo}{p.numero:02d}_{p.id_pagina}.txt"
-            (carpeta / nombre).write_text(p.texto, encoding="utf-8", newline="")
-            (carpeta / nombre.replace(".txt", ".geo.json")).write_text(json.dumps(getattr(p, "geo", None), ensure_ascii=False), encoding="utf-8")
-            resumen_paginas.append({"pagina": p.nombre, "id": p.id_pagina, "archivo": nombre,
-                                    "cornisas": p.cornisas, "salidas": p.salidas, "entradas": p.entradas,
-                                    "caracteres": len(p.texto),
-                                    "sha256": hashlib.sha256(p.texto.encode("utf-8")).hexdigest()})
+    resumen_paginas = guardar_paginas(carpeta, paginas, resultado.rollos)
     informe = {
         "fecha": fecha.isoformat(), "leida_en": inicio.isoformat(timespec="seconds"),
         "segundos": round((datetime.now() - inicio).total_seconds()),

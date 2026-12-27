@@ -130,14 +130,22 @@ def alarma_cuadre(roles_texto: set, avisos: list) -> str | None:
 
 
 # --- Entrada desde capturas ----------------------------------------------------------------------------------------
+# Caracteres invisibles que Excel no acepta. Uno solo en una carátula cortaba el informe del día.
+_INVISIBLES = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
+
+
 def paginas_desde_captura(carpeta: Path) -> tuple[list, list]:
     """Lee la carpeta que guarda el lector (navegacion.json y el texto de cada página). Devuelve (rollos, alarmas del
     lector). Cada rollo es [(nombre, texto ordenado por la posición impresa)]."""
     carpeta = Path(carpeta)
     nav = json.loads((carpeta / "navegacion.json").read_text(encoding="utf-8"))
     por_nombre = {p["pagina"]: p for p in nav["paginas_con_remates"]}
-    rollos = [[(n, leer_pagina(carpeta / por_nombre[n]["archivo"])) for n in r] for r in nav["rollos"]]
-    return rollos, list(nav.get("alarmas") or [])
+    alarmas, rollos = list(nav.get("alarmas") or []), []
+    for r in nav["rollos"]:
+        # Una página que falta no bota el informe del día. Se sigue con las demás y se avisa (27 de Diciembre de 2026).
+        alarmas += [f"No se pudo leer {n} (no quedó guardada en la captura)" for n in r if n not in por_nombre]
+        rollos.append([(n, _INVISIBLES.sub("", leer_pagina(carpeta / por_nombre[n]["archivo"]))) for n in r if n in por_nombre])
+    return [r for r in rollos if r], alarmas
 
 
 # --- Proceso de una edición ------------------------------------------------------------------------------------------

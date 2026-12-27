@@ -482,6 +482,30 @@ def aviso_correo_pendiente(detalle: str) -> None:
            f"Corrida en GitHub\n{link_corrida()}\n\n{detalle}\n")
 
 
+ASUNTO_FALLA = {1: "Error del programa", 2: "El diario no mostró la edición", 3: "No se pudo leer el diario",
+                4: "Lectura incompleta", 5: "No apareció la sección 1616"}
+
+
+def que_paso(codigo: int, salida: str) -> str:
+    """Explicación para Diego, en palabras, al comienzo del aviso de falla. Antes el correo solo decía "Código 1" y el error
+    quedaba al final, entre 60 líneas (27 de Diciembre de 2026)."""
+    if codigo != 1:
+        return motivo_simple(codigo)
+    if "se cortó. Algún servicio dejó de responder" in salida:
+        return f"El programa pasó de {LIMITE_MAIN // 60} minutos y se cortó. Algún servicio dejó de responder."
+    leidas = re.search(r"Navegador cerrado\. (\d+) páginas leídas", salida)
+    etapa = (f"El diario se leyó bien ({leidas.group(1)} páginas). El programa se cayó después, al procesar los avisos."
+             if leidas else "El programa se cayó mientras leía el diario." if "Iniciando Playwright" in salida
+             else "La falla no fue al leer el diario. Fue al preparar la corrida, guardar en Supabase o mandar el correo.")
+    errores = re.findall(r"(?m)^((?:[\w.]*(?:Error|Exception|Interrupt))\b.*)$", salida)
+    lugares = re.findall(r'File "[^"]*?([\w-]+[/\\][\w.-]+\.py|main\.py)", line (\d+), in (\w+)', salida)
+    if errores:
+        etapa += f"\nError. {errores[-1][:200]}"
+    if lugares:
+        etapa += f"\nLugar. {lugares[-1][0]}, línea {lugares[-1][1]}, en {lugares[-1][2]}"
+    return etapa + "\nPara arreglarlo, pásale este correo completo a Claude. Al final van las últimas líneas del programa."
+
+
 def avisos_de_falla(codigo: int, salida: str, solo_diego: bool = False, intentos: int = 0) -> None:
     ft = fecha_texto()
     simple = motivo_simple(codigo)
@@ -503,8 +527,8 @@ def avisos_de_falla(codigo: int, salida: str, solo_diego: bool = False, intentos
     if abogado and not solo_diego:
         enviar(abogado, f"{pref}Remates El Mercurio, {ft}. Hoy no hay informe", f"Buenos días.\n\n{simple}\n\n{PIE}")
     cola = "\n".join(salida.strip().splitlines()[-60:])
-    enviar([os.environ["CORREO_DIEGO"]], f"{pref}AVISO Mercurio {FECHA}. Código {codigo}",
-           f"Falló la corrida del {ft} (modo {MODO}). Código de salida {codigo}.\n"
+    enviar([os.environ["CORREO_DIEGO"]], f"{pref}AVISO Mercurio {FECHA}. Código {codigo}. {ASUNTO_FALLA.get(codigo, 'Falla')}",
+           f"Falló la corrida del {ft} (modo {MODO}). Código de salida {codigo}.\n\nQué pasó\n{que_paso(codigo, salida)}\n\n"
            f"No se subió el historial a Supabase.\n\nLo que vio el abogado\n{simple}\n\n"
            f"Corrida en GitHub\n{link_corrida()}\n\nÚltimas líneas del programa\n{cola}\n")
     log("Avisos de falla enviados")

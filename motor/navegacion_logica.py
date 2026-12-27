@@ -16,7 +16,10 @@ CORNISA = re.compile(r"1616\s*Remates\s*de\s*propiedades", re.I)
 FLECHA_SALIDA = re.compile(
     r"M[AÁ]S\s+AVISOS\s+ECON[OÓ]MICOS\s+CLASIFICADOS\s+EN\s+P[AÁ]G(?:INA|\.)?\s*([A-Z])\s*(\d{1,3})(?!\d)", re.I)
 FLECHA_ENTRADA = re.compile(
-    r"(?:AVISOS\s+ECON[OÓ]MICOS\s+CLASIFICADOS\s+)?VIENEN?\s+DE\s+(?:LA\s+)?P[AÁ]G(?:INA|\.)?\s*([A-Z])\s*(\d{1,3})(?!\d)", re.I)
+    r"(CLASIFICADOS\s+)?VIENEN?\s+DE\s+(?:LA\s+)?P[AÁ]G(?:INA|\.)?\s*([A-Z])\s*(\d{1,3})(?!\d)(?=(.{0,40}))", re.I)
+# Una noticia también dice "Viene de página B 4". El 27 de Diciembre de 2026 una entrevista de la página B6 armó un bloque falso
+# (B4-B6) y ese día no salió el informe. La flecha de entrada cuenta solo pegada a "AVISOS ECONÓMICOS CLASIFICADOS", como en todas
+# las guardadas, o justo antes de la cornisa. Así tampoco cuenta una noticia que comparte página con los remates.
 
 
 def normalizar(texto: str) -> str:
@@ -48,7 +51,7 @@ def analizar_pagina(p: Pagina) -> Pagina:
     t = normalizar(p.texto)
     p.cornisas = len(CORNISA.findall(t))
     p.salidas = [(c.upper(), int(n)) for c, n in FLECHA_SALIDA.findall(t)]
-    p.entradas = [(c.upper(), int(n)) for c, n in FLECHA_ENTRADA.findall(t)]
+    p.entradas = [(c.upper(), int(n)) for antes, c, n, despues in FLECHA_ENTRADA.findall(t) if antes or "1616" in despues]
     return p
 
 
