@@ -1,6 +1,6 @@
 # Estado del proyecto Mercurio
 
-Actualizado el 27 de Diciembre de 2026 a las 12:00. En git desde el 23 de Diciembre, por decisión de Diego (antes quedaba fuera porque el repositorio es público). Por eso aquí nunca va una clave.
+Actualizado el 28 de Diciembre de 2026 a las 21:00. En git desde el 23 de Diciembre, por decisión de Diego (antes quedaba fuera porque el repositorio es público). Por eso aquí nunca va una clave.
 
 Para saber en qué estamos basta el "Resumen vigente", que va justo después de este encabezado. Es el único vigente. Desde "## En qué estamos" en adelante todo es registro por fecha, salvo "Cómo opera", "Decisiones de Diego" y "Carpetas".
 
@@ -10,20 +10,32 @@ Regla del prompt de apertura (pedida por Diego el 10 de Noviembre de 2026). Cada
 
 Regla del cierre de cada mensaje (pedida por Diego el 10 de Noviembre de 2026). Cada mensaje de Claude termina con el punteo "Dónde estamos y orden de lo que viene", con lo hecho, lo que sigue en orden y los pendientes de la línea de trabajo, según el estado real comprobado.
 
-### Resumen vigente al 27 de Diciembre de 2026, 12:00 (falla del 27, arreglo por publicar)
+### Resumen vigente al 28 de Diciembre de 2026, 21:00 (falla del 27 cerrada, tanda 13 y ronda de romper a propósito)
 
-- Qué pasó. El domingo 27 los 7 intentos terminaron en código 1. Una noticia de la página B6 que empieza con "Viene de página B 4" se tomó por la flecha de los clasificados (KeyError 'B4'). El defecto venía del motor original. Detalle en la ficha "Falla del 27 de Diciembre" de HISTORIAL_TANDAS.
-- Git. Antes del arreglo, main en 9816775, igual a origin/main. El arreglo se publica desde la rama noticia_flecha, y este archivo va en ese commit. git log dice si quedó publicado.
-- Los días 24, 25 y 26 salieron al primer intento (Supabase y Gmail, sin log). Tandas 11 y 12 e instalación rápida, bien. El conteo de tasaciones del mes quedó en 26, como se esperaba.
-- El informe del 27 se recupera a mano con diario.yml, modo real y fecha 2026-12-27, después de publicar. Esa corrida le manda el correo al abogado y puede pagar tasaciones (UF 0,0348 cada una).
-- Cifras esperadas del 28 de Diciembre. Código 0 y correo al primer intento. En el log, los bloques sin ninguna página de noticias.
-- Lo que sigue, en orden. 1) Publicar y recuperar el informe del 27. 2) Revisar el 28. 3) Próxima tanda, página de remates vacía en medio de un bloque y número de página repetido. 4) Agendar_Remates tiene la misma falla y se arregla en su propio chat.
-- Lección. prueba_entrada.yml terminaba antes de abrir la captura, y la auditoría partió de capturas guardadas. Ahora la prueba también abre la captura y corta los avisos, sin IA ni cobro.
+- Corrida del 28. Primera automática con el arreglo de la falla del 27. Primer intento, correo con Excel a las 5:05 (Supabase, Gmail y el Excel, sin log). 10 causas, 1 nueva (13484-2024, tasada), 2 ya informadas, 4 excluidas por dominio y 3 descartadas. 1 tasación pagada, 27 en Diciembre. Sin nada raro.
+- Falla del 27. Cerrada. Una noticia con "Viene de página B 4" se tomó por la flecha de los clasificados. Arreglo 6c33a9b, informe recuperado ese mismo día. Ficha en HISTORIAL_TANDAS.
+- Tanda 13. Una página de remates vacía, sin su título o con el número repetido ya no se pierde sin aviso. Se escribió y probó el 27 y Diego la publica con Claude Code desde la rama tanda13. Este archivo va en su segundo commit, así que git log dice si quedó publicada. Antes de ella, main estaba en e69027d. Los commits y la corrida real se completan en HISTORIAL_TANDAS.
+- Cifras esperadas de la primera corrida con la tanda 13 (29 de Diciembre a las 5:03 si se publica el 28). Código 0 y correo al primer intento. El log no dice "parece cortada". Si hay terrenos sin calle, ahora sale su rol.
+- Lo que sigue, en orden. 1) Comprobar la publicación de la tanda 13 y su primera corrida. 2) Ronda de romper a propósito, aprobada por Diego, según Mejora_continua/ronda_romper/PLAN.md. 3) Agendar_Remates tiene la misma falla del 27 y se arregla en su propio chat.
+- Lección del 27. Una auditoría con ediciones que funcionaron no muestra qué pasa con lo raro. Hay que dañar a propósito y contar lo que se pierde sin aviso.
 - Decisiones pendientes. Los Excel del PJUD en el repositorio, la rama prueba-ojv-nube, el worktree D:\Mercurio_prueba_ojv, prueba_nube, las copias v5 y v6 de las instrucciones y el escrito de ejemplo del vale vista que está suelto en la raíz.
 - PJUD. Pospuesto sin fecha. Al retomarlo, probar pjud_pagina.js versión 6.
 - No se toca. Derechos de agua, el vigilante, la fila equivocada de la memoria de 21355-2023, las lecturas de la IA que se contradicen (D4c, D4d y D11), la carátula pegada al tribunal (C2a) y la tasación de casas en condominio. Agendar_Remates y Matriz_Causas_Activas, solo lectura.
 
 ## En qué estamos
+
+### Resumen anterior, del 27 de Diciembre de 2026, 12:45 (falla del 27 publicada, tanda 13 por publicar)
+
+- Qué pasó. El domingo 27 los 7 intentos terminaron en código 1. Una noticia de la página B6 que empieza con "Viene de página B 4" se tomó por la flecha de los clasificados (KeyError 'B4'). El defecto venía del motor original. Detalle en la ficha "Falla del 27 de Diciembre" de HISTORIAL_TANDAS.
+- Git. main en e69027d, igual a origin/main. Lo último es 6c33a9b (arreglo) y e69027d (documentos). En el disco, sin publicar, la tanda 13 (motor/edicion.py, motor/navegacion_logica.py, modulo1_mercurio.py, pruebas/test_pagina_perdida.py y test_noticia_flecha.py), el prompt maestro 5.16, HISTORIAL_TANDAS, ciclo3_tanda13 y este archivo. Se publica después de que la corrida del 28 salga bien. Si git log la muestra, ya quedó publicada.
+- Los días 24, 25 y 26 salieron al primer intento (Supabase y Gmail, sin log). Tandas 11 y 12 e instalación rápida, bien. El conteo de tasaciones del mes quedó en 26, como se esperaba.
+- El informe del 27 se recuperó a mano a las 11:51. Código 0, 16 causas, 0 nuevas, 0 tasaciones. El abogado recibió ese día 3 correos (6:05, 7:06 y 11:51).
+- Cifras esperadas del 28 de Diciembre. Código 0 y correo al primer intento. En el log, los bloques sin ninguna página de noticias.
+- Lo que sigue, en orden. 1) Revisar el 28. 2) Publicar la tanda 13 desde la rama tanda13 y revisar su primera corrida. 3) Ronda de romper a propósito, aprobada por Diego el 27 de Diciembre, en un chat nuevo y con prompt de apertura. Corte de avisos, respuesta de la IA, filtros y Excel, en copias y sin cobro, buscando causas que se pierdan sin aviso y no solo caídas. Mismo método que ciclo3_tanda13/danar_paginas.py. 4) Agendar_Remates tiene la misma falla y se arregla en su propio chat.
+- Lección. prueba_entrada.yml terminaba antes de abrir la captura, y la auditoría partió de capturas guardadas. Ahora la prueba también abre la captura y corta los avisos, sin IA ni cobro.
+- Decisiones pendientes. Los Excel del PJUD en el repositorio, la rama prueba-ojv-nube, el worktree D:\Mercurio_prueba_ojv, prueba_nube, las copias v5 y v6 de las instrucciones y el escrito de ejemplo del vale vista que está suelto en la raíz.
+- PJUD. Pospuesto sin fecha. Al retomarlo, probar pjud_pagina.js versión 6.
+- No se toca. Derechos de agua, el vigilante, la fila equivocada de la memoria de 21355-2023, las lecturas de la IA que se contradicen (D4c, D4d y D11), la carátula pegada al tribunal (C2a) y la tasación de casas en condominio. Agendar_Remates y Matriz_Causas_Activas, solo lectura.
 
 ### Resumen anterior, del 23 de Diciembre de 2026, 19:45 (auditoría, instalación y tandas 11 y 12)
 

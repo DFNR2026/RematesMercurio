@@ -284,13 +284,32 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 **Resultado medido.** En 33 ediciones, 1.787 avisos, 0 diferencias en bloques, avisos, colores, alarmas y filas. 400 ediciones al azar con noticias y flechas, ninguna se cae ni pierde una página de remates. 27 pruebas bien. Prueba nueva test_noticia_flecha. Con el domingo 20 real más la noticia, main.py publicado se cae con KeyError B4 y el arreglado da el Excel con 9 causas. Un revisor independiente corrió 4.379 ediciones deformadas sobre la primera versión del arreglo, con 0 caídas.
 
+**Corrida real.** 27 de Diciembre a las 11:49, a mano, para recuperar el día (ejecución 52125359781, log_2026-12-27_recuperado.txt). Código 0. Un solo bloque F6-F7-F8, 26 avisos cortados, 9 partidores, 1 voluntaria y 16 causas, todas con la dirección en verde. 0 nuevas, 7 excluidas por dominio (2020 a 2024), 2 fuera de la RM, 3 ya informadas y 4 terrenos sin calle eliminados. 0 tasaciones. 14 lecturas nuevas de Haiku, USD 0,0057. Correo "sin causas nuevas" a las 11:51. La primera automática fue la del 28 de Diciembre, al primer intento, correo a las 5:05, 10 causas, 1 nueva y 1 tasación (vista en Supabase, Gmail y el Excel, sin log). El log del 27 no dice los roles de los 4 terrenos eliminados.
+
+**Commits.** 6c33a9b (código y prueba) y e69027d (documentos), publicados el 27 de Diciembre de 2026 desde la rama noticia_flecha, después de la prueba de lectura con la edición del día (26 avisos, 16 causas).
+
+**Quedó anotado, sin casos vistos.** Una página de remates que llega vacía en medio de un bloque solo deja una nota ("Hueco") y el informe sale como completo. Si es la única página, sale el código 5. En 33 ediciones no hay ninguna. También dos páginas con el mismo número en un cuerpo, donde se lee solo la última. Van a la próxima tanda, medidas, junto con que el log diga los roles de los terrenos que elimina.
+
+**Agendar_Remates.** Tiene la misma navegación y busca la página igual (motor/procesar_edicion.py, línea 471). También falló el 27. No se modificó desde aquí.
+
+---
+
+## Ciclo 3, tanda 13. Páginas de remates que se pierden en silencio (27 de Diciembre de 2026)
+
+**Qué busca arreglar.** Los dos huecos que vio el revisor de la falla del 27, aprobados por Diego ese día. No hay casos reales, se cierran por prevención.
+
+**Cambios.**
+- (PP1) Antes, una página de remates que llegaba vacía o sin su título se perdía y el informe salía como completo. Ahora, si al bloque le falta el comienzo, el final o una hoja del medio, el robot reintenta y en el último intento manda el informe marcado como incompleto.
+- (PP2) Antes, con dos páginas del mismo número en un cuerpo se leía solo una. Ahora se leen las dos.
+- (PP3) El log dice el rol de cada terreno sin calle que elimina. Antes decía solo cuántos.
+
+**Resultado medido.** Con 75 ediciones y una página dañada a la vez, las pérdidas sin aviso bajan de 221 a 0 (vacía), de 215 a 0 (sin título) y de 157 a 0 (número repetido). 0 ediciones sanas marcadas por error. 0 diferencias en 1.787 avisos. 28 pruebas bien. Prueba nueva test_pagina_perdida. Detalle en ciclo3_tanda13/MEDICION_TANDA13.md.
+
+**Queda sin cubrir.** Una edición con una sola página de remates que llega vacía sale con código 5. Los cuerpos A, E, R y T no se leen.
+
 **Corrida real.** Pendiente.
 
 **Commits.** Pendiente.
-
-**Quedó anotado, sin casos vistos.** Una página de remates que llega vacía en medio de un bloque solo deja una nota ("Hueco") y el informe sale como completo. Si es la única página, sale el código 5. En 33 ediciones no hay ninguna. También dos páginas con el mismo número en un cuerpo, donde se lee solo la última. Van a la próxima tanda, medidas.
-
-**Agendar_Remates.** Tiene la misma navegación y busca la página igual (motor/procesar_edicion.py, línea 471). También falló el 27. No se modificó desde aquí.
 
 ---
 

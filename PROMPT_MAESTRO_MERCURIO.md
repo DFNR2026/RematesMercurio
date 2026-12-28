@@ -1,5 +1,5 @@
 # Prompt Maestro. Extractor El Mercurio Digital (RM)
-# Versión 5.15 (27 de Diciembre de 2026). Versión 4.0 aprobada por Diego el 21 de Octubre de 2026
+# Versión 5.16 (27 de Diciembre de 2026). Versión 4.0 aprobada por Diego el 21 de Octubre de 2026
 
 > Uno de los dos documentos base del proyecto. Este dice cómo funciona el programa y sus reglas, y cambia poco. ESTADO_PROYECTO.md (en git desde el 23 de Diciembre de 2026) dice en qué estamos, las decisiones y los pendientes. Reemplaza a PROMPT_MAESTRO_MERCURIO_v3_1.md (de Julio, borrado el 6 de Noviembre de 2026 con el resto de documentos/historia, queda en el historial de git). La experiencia para mejorar la lectura de dirección y carátula está en Mejora_continua/GUIA_MEJORA_LECTURA.md. Todo proceso de mejora continua (Kaizen) se anota tanda por tanda en Mejora_continua/HISTORIAL_TANDAS.md, al publicar y al revisar su corrida real. Ante cualquier diferencia con el código, el árbitro es el código.
 
@@ -70,7 +70,7 @@ A mano (Run workflow) corre por defecto en modo ensayo. El correo va solo a CORR
 Motor traído de Agendar_Remates el 17 de Octubre (etapas A a F del traspaso).
 
 1. motor/lector_mercurio.py. Entra al diario con la cuenta del Mercurio, activa el modo HD (canvas de más de 1800 de ancho) con la primera página del cuerpo A, lista todos los cuerpos del día y lee el texto de cada página. No lee los cuerpos A, E, R y T (decisión de Diego del 18 de Octubre, 0 remates en 11 ediciones guardadas). Los remates han salido en B (días hábiles), C, D (sábados), F (domingos) y G (viernes).
-2. motor/navegacion_logica.py. Elige las páginas con la cornisa "1616 Remates de propiedades", las encadena y sigue las flechas "MÁS AVISOS... EN PÁG.". Una flecha hacia un cuerpo que no se lee levanta una alarma clara. "Viene de página" cuenta solo en una página de clasificados, porque las noticias también lo dicen (27 de Diciembre).
+2. motor/navegacion_logica.py. Elige las páginas con la cornisa "1616 Remates de propiedades", las encadena y sigue las flechas "MÁS AVISOS... EN PÁG.". Una flecha hacia un cuerpo que no se lee levanta una alarma clara. "Viene de página" cuenta solo en una página de clasificados, porque las noticias también lo dicen (27 de Diciembre). Desde la tanda 13, si al bloque le falta el comienzo, el final o una hoja del medio, el informe cuenta como incompleto (motor/edicion.py, seccion_cortada), y dos páginas con el mismo número se leen las dos.
 3. motor/edicion.py, cortador.py, orden_columnas.py, extraccion.py, partidor.py, direccion.py. Une las páginas en un solo rollo, ordena las columnas por posición, corta por aviso con código, elimina los remates de partidor, extrae tribunal, inscripción y carátula por código, y pide a Haiku solo la dirección y la comuna, con dos lecturas y cita exacta verificada.
    - La cita perdona solo espacios y la diferencia entre comillas rectas y curvas.
    - Cuando las dos lecturas difieren solo en un número de acceso de más o en una unidad que una no trae, el código se queda con la parte común comprobada (ciclo 2 de mejora, 8 de Noviembre, detalle en Mejora_continua/GUIA_MEJORA_LECTURA.md).
@@ -160,7 +160,7 @@ Memoria (hoja CAUSAS). Se anota una fila por causa y por edición en que salió,
 
 ## Pruebas del código
 
-Son 27 archivos pruebas/test_*.py. Se corren uno por uno desde la raíz de una copia, con Python 3.14 y las librerías de requirements.txt, con `python pruebas/test_X.py`. Cada uno termina con código 0. En una copia sin config.py hay que copiar antes config_template.py como config.py. No usan internet ni cobran. Ningún flujo de GitHub las corre solo, así que se corren todas antes de cada commit de código.
+Son 28 archivos pruebas/test_*.py. Se corren uno por uno desde la raíz de una copia, con Python 3.14 y las librerías de requirements.txt, con `python pruebas/test_X.py`. Cada uno termina con código 0. En una copia sin config.py hay que copiar antes config_template.py como config.py. No usan internet ni cobran. Ningún flujo de GitHub las corre solo, así que se corren todas antes de cada commit de código.
 
 ## Si algo sale mal
 
@@ -172,6 +172,7 @@ Son 27 archivos pruebas/test_*.py. Se corren uno por uno desde la raíz de una c
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| 5.16 | 27 de Diciembre de 2026 | Ciclo 3, tanda 13. Página de remates vacía o con número repetido, y roles de los terrenos eliminados en el log (motor/edicion.py, motor/navegacion_logica.py, modulo1_mercurio.py) |
 | 5.15 | 27 de Diciembre de 2026 | Una noticia con "Viene de página B 4" botaba el programa. Navegación, lector, captura y correo de falla (motor/navegacion_logica.py, motor/lector_mercurio.py, motor/edicion.py, modulo1_mercurio.py, servidor/diario.py) |
 | 5.14 | 23 de Diciembre de 2026 | Ciclo 3, tanda 12. Dominio con dos años, sitios de una población a la tabla aparte y Corte de Colina (motor/filtros.py) |
 | 5.13 | 23 de Diciembre de 2026 | La instalación en GitHub baja las librerías del sistema solo si el navegador no abre (diario.yml y prueba_entrada.yml) |
