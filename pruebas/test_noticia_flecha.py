@@ -46,7 +46,7 @@ def edicion(paginas, carpeta):
     return inf
 
 
-F = [("F", 6, AVISO.format(n=6)), ("F", 7, AVISO.format(n=7)), ("F", 8, AVISO.format(n=8))]
+F = [("F", 6, "1612\nRemates\nVehículos.\n" + AVISO.format(n=6)), ("F", 7, AVISO.format(n=7)), ("F", 8, AVISO.format(n=8))]
 # 1. El caso real
 with tempfile.TemporaryDirectory() as d:
     inf = edicion([("B", 4, "Otra noticia"), ("B", 5, "Texto"), ("B", 6, NOTICIA.format("B 4"))] + F, d)

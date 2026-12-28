@@ -102,6 +102,37 @@ def unir_continuaciones(rollos: list) -> tuple:
     return out, notas
 
 
+# Tanda 13 (27 de Diciembre de 2026). En 75 ediciones (86 bloques) la sección 1616 viene siempre después de otra ("1611 Judiciales",
+# "1612 Remates") y termina en otra ("1630 Propuestas", "1635 Personas buscadas"), salvo que se acabe en la última hoja del cuerpo.
+_CORNISA_1616 = re.compile(r"1616\s*Remates\s*de\s*propiedades", re.I)
+_SECCION_ANTES = re.compile(r"(?m)^\s*16(?:0\d|1[0-5])\s*\n?\s*[A-ZÁÉÍÓÚ][a-záéíóúñ]+")
+_SECCION_DESPUES = re.compile(r"(?m)^\s*16(?:1[7-9]|[2-9]\d)\s*\n?\s*[A-ZÁÉÍÓÚ][a-záéíóúñ]+")
+
+
+def seccion_cortada(rollos: list, cuerpos: dict) -> list:
+    """Páginas donde la sección parece cortada, porque a un bloque le falta el comienzo o el final y en ese cuerpo hay una hoja
+    más hacia ese lado. Es lo que queda si una página de remates llega vacía o sin su cornisa. rollos = salida de
+    paginas_desde_captura. cuerpos = {"B": "2026/12/22 n=12"} de navegacion.json. Un bloque sin final y otro sin comienzo son la
+    misma sección que sigue en otro cuerpo sin flecha (13 de Noviembre), y no se avisa. Ese salto sale siempre de la penúltima hoja
+    (4 de 4). Si sale de antes, se perdió la página de entremedio."""
+    sin_comienzo, sin_final, sin_titulo, salta = [], [], [], True
+    for r in rollos:         # antes de unir_continuaciones, que puede juntar por casualidad dos páginas con una perdida entremedio
+        (n1, t1), (n2, t2) = r[0], r[-1]
+        # Una página que está en el bloque solo por una flecha verdadera y llegó vacía o sin el título (B15 a C8, 1 de Septiembre)
+        sin_titulo += [n for n, t in r if not _CORNISA_1616.search(t)]
+        marcas = list(_CORNISA_1616.finditer(t1))
+        if marcas and int(n1[1:]) > 1 and not _SECCION_ANTES.search(t1[:marcas[0].start()]):
+            sin_comienzo.append(n1)
+        marcas = list(_CORNISA_1616.finditer(t2))
+        hojas = re.search(r"n=(\d+)", str((cuerpos or {}).get(n2[0]) or ""))
+        if marcas and hojas and int(n2[1:]) < int(hojas.group(1)) and not _SECCION_DESPUES.search(t2[marcas[-1].end():]):
+            sin_final.append(n2)
+            salta = salta and int(n2[1:]) >= int(hojas.group(1)) - 1
+    otro_cuerpo = {x[0] for x in sin_comienzo}.isdisjoint(x[0] for x in sin_final)
+    pares = min(len(sin_comienzo), len(sin_final)) if otro_cuerpo and salta else 0
+    return sin_titulo + sin_final[pares:] + sin_comienzo[pares:]
+
+
 def _n_remates(ex: dict) -> int:
     mi = ex.get("minimo") or {}
     return len(mi["lista"]) if mi.get("lista") else 1

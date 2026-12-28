@@ -36,7 +36,7 @@ import openpyxl
 
 from motor.clave import _clave_causa, _limpiar_tribunal, _normalizar_ordinal_tribunal  # llave de dedup, una sola fuente
 from motor import filtros as F
-from motor.edicion import procesar, paginas_desde_captura
+from motor.edicion import procesar, paginas_desde_captura, seccion_cortada
 
 try:
     from config import CAUSAS_XLSX
@@ -185,6 +185,7 @@ def _fallo_pagina(alarma: str, fp: str) -> str:
 
 # Tanda 11 (23 de Diciembre de 2026). Alarmas de la navegación que quieren decir que puede faltar una parte de los remates. Antes
 # iban al final de la hoja Resumen como "Notas de la lectura (no requieren acción)" y el informe salía como completo.
+_HUECO = re.compile(r"^Hueco en el cuerpo \w\. .* pero (.+) no trae la cornisa")     # tanda 13, antes iba a las notas
 _FALTA_PARTE = re.compile(r"^(\w+) dice que (siguen|vienen) avisos (?:en|de) (\w+),.*(?:esa página no existe|Ese cuerpo no se lee)")
 
 
@@ -247,9 +248,17 @@ def extraer_mercurio(fecha=None, *, dry_run: bool = False, usar_captura: bool = 
                 fallos.append(_fallo_pagina(al, fp))
             elif _fallo_flecha(al, fp):
                 fallos.append(_fallo_flecha(al, fp))
-            else:
+            elif not _HUECO.match(al):               # el hueco se avisa más abajo, como informe incompleto
                 avisos_programa.append(f"Diario del {fp}. {al}")
         rollos, _al = paginas_desde_captura(CAPTURAS / f.isoformat())
+        # Tanda 13. Una página de remates que llegó vacía. Al comienzo o al final del bloque se nota porque falta la sección de antes
+        # o la de después, y al medio porque queda un hueco.
+        cortes = seccion_cortada(rollos, informe.get("cuerpos"))
+        huecos = [m.group(1) for m in map(_HUECO.match, map(str, informe.get("alarmas") or [])) if m]
+        if cortes or huecos:
+            log.warning("Alarma de lectura %s. La sección de remates parece cortada. Bordes %s. Huecos %s", f.isoformat(), cortes, huecos)
+            fallos.append(f"En el diario del {fp}, la sección de remates parece cortada cerca de la página "
+                          f"{', '.join(dict.fromkeys(huecos or cortes))}. Pueden faltar remates.")
         for al in _al[len(informe.get("alarmas") or []):]:      # páginas que faltan en la captura
             log.warning("Alarma de la captura %s. %s", f.isoformat(), al)
             fallos.append(f"No se pudo leer la página {al.split()[4]} del diario del {fp}. Pueden faltar remates.")
@@ -294,6 +303,8 @@ def extraer_mercurio(fecha=None, *, dry_run: bool = False, usar_captura: bool = 
     tabla = F.aplicar(resultados, historico)
     for x in tabla["descartados"]:
         log.info("  Descartado: ROL %s-%s — %s — %s", x["rol"], x["año"], x["tribunal"], x["motivo"])
+    for x in tabla.get("terrenos_eliminados") or []:
+        log.info("  Terreno sin calle eliminado: ROL %s", str(x).replace("|", " — "))
     for x in tabla["excluidas_cbr"]:
         log.info("  Excluido por dominio %s: ROL %s-%s — %s", x["cbr_anio"], x["rol"], x["año"], x["tribunal"])
     ia = {k: sum(r["ia"][k] for r in resultados) for k in ("leidos", "sin_ia", "llamadas", "tokens_entrada", "tokens_salida", "costo_usd")}

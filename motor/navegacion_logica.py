@@ -65,8 +65,21 @@ class Resultado:
 def ordenar(paginas: list[Pagina], sin_leer: frozenset = frozenset()) -> Resultado:
     """sin_leer son las letras de los cuerpos que el lector no lee a propósito (lector_mercurio.CUERPOS_SIN_LECTURA).
     Una flecha hacia ellos no se pierde en silencio. Levanta una alarma que lo dice con claridad."""
-    por_clave = {p.clave: p for p in paginas}
     alarmas, notas = [], []
+    # Tanda 13 (27 de Diciembre de 2026). Dos páginas con el mismo número en un cuerpo. Antes la segunda tapaba a la primera y sus
+    # avisos se perdían sin decirlo. Ahora la repetida toma el número libre que sigue y se leen las dos.
+    usados = {p.clave for p in paginas}
+    vistos_num = set()
+    for p in paginas:
+        if p.clave in vistos_num:
+            n = p.numero
+            while (p.cuerpo, n) in usados:
+                n += 1
+            notas.append(f"El diario trae dos páginas {p.nombre}. La segunda se lee como {p.cuerpo}{n}")
+            p.numero = n
+            usados.add(p.clave)
+        vistos_num.add(p.clave)
+    por_clave = {p.clave: p for p in paginas}
     con_cornisa = {p.clave for p in paginas if p.cornisas > 0}
 
     # Enlaces siguiente -> anterior
