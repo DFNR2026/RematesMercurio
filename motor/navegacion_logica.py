@@ -22,6 +22,27 @@ FLECHA_ENTRADA = re.compile(
 # las guardadas, o justo antes de la cornisa. Así tampoco cuenta una noticia que comparte página con los remates.
 
 
+# Tanda 15 (29 de Diciembre de 2026). B13 decía "MÁS AVISOS EN PÁGINA B14", y B14 traía solo la sección 1611 Judiciales. El programa la
+# leyó entera como si fuera de remates, y una notificación de demanda (9000-2026) salió en el Excel como un remate que no existe.
+# Son los nombres de las demás secciones que aparecen junto a la 1616 en las 75 ediciones guardadas.
+_OTRA_SECCION = re.compile(r"\b(16(?:0\d|1[0-57-9]|[2-9]\d))\s+(Judiciales|Remates|Propuestas|Personas\s+buscadas|Citan\s+a\s+reuni[oó]n)")
+# Con cualquiera de estas huellas la página puede traer remates con el título dañado. Se lee entera y se avisa, como antes. La segunda
+# lista no se busca en la sección 1612, que remata autos y muebles y siempre habla de postores.
+_HUELLA_REMATES = re.compile(r"1616|Remates\s+de\s+prop|\bREMATE\b[^a-z]{0,40}(?:JUZ|JUEZ|TRIBUNAL|[AÁ]RBITR|PARTIDOR)"
+                             r"|\bse\s+(?:rematar[aá]|subastar[aá])|\brem[aá]tese", re.I)
+_HUELLA_FUERA_1612 = re.compile(r"\bpostor|\bpostura|\brematar[aá]|\bsubastar[aá]|\bremate\s+judicial", re.I)
+_ZONA_1612 = re.compile(r"\b1612\s+Remates\b.*?(?=\b16(?:1[013-9]|0\d|[2-9]\d)\s+[A-ZÁÉÍÓÚ][a-záéíóúñ]+|$)")
+
+
+def otra_seccion(texto: str) -> str | None:
+    """Nombre de la sección ("1611 Judiciales") si la página trae solo secciones que no son la de remates de propiedades."""
+    t = normalizar(texto)
+    m = _OTRA_SECCION.search(t)
+    if not m or CORNISA.search(t) or _HUELLA_REMATES.search(t) or _HUELLA_FUERA_1612.search(_ZONA_1612.sub(" ", t)):
+        return None
+    return f"{m.group(1)} {m.group(2)}"
+
+
 def normalizar(texto: str) -> str:
     """Une palabras cortadas por guion al final de línea y compacta espacios."""
     texto = re.sub(r"-\s*\n\s*", "", texto)
@@ -81,6 +102,9 @@ def ordenar(paginas: list[Pagina], sin_leer: frozenset = frozenset()) -> Resulta
         vistos_num.add(p.clave)
     por_clave = {p.clave: p for p in paginas}
     con_cornisa = {p.clave for p in paginas if p.cornisas > 0}
+    ajenas = {p.clave: s for p in paginas if (p.salidas or p.entradas) and (s := otra_seccion(p.texto))}   # tanda 15
+    for k in sorted(ajenas):
+        notas.append(f"{por_clave[k].nombre} trae solo la sección {ajenas[k]}. No es de remates de propiedades y no se lee")
 
     # Enlaces siguiente -> anterior
     siguiente = {}
@@ -95,6 +119,8 @@ def ordenar(paginas: list[Pagina], sin_leer: frozenset = frozenset()) -> Resulta
                     alarmas.append(f"{p.nombre} dice que siguen avisos en {destino[0]}{destino[1]}, pero esa página no existe en la edición")
                 continue
             d = por_clave[destino]
+            if p.clave in ajenas or destino in ajenas:      # tanda 15. La flecha une otras secciones, no los remates
+                continue
             if destino not in con_cornisa:
                 alarmas.append(f"{p.nombre} dice que siguen avisos en {d.nombre}, pero {d.nombre} no trae la cornisa 1616")
                 con_cornisa.add(destino)  # se lee igual, por las dudas
@@ -110,6 +136,8 @@ def ordenar(paginas: list[Pagina], sin_leer: frozenset = frozenset()) -> Resulta
                                    f"Ese cuerpo no se lee porque nunca había traído remates. Avise a Diego para volver a leerlo")
                 else:
                     alarmas.append(f"{p.nombre} dice que vienen avisos de {origen[0]}{origen[1]}, pero esa página no existe en la edición")
+                continue
+            if p.clave in ajenas or origen in ajenas:       # tanda 15
                 continue
             if siguiente.get(origen) != p.clave:
                 alarmas.append(f"{p.nombre} dice que vienen avisos de {por_clave[origen].nombre}, pero esa página no lo anuncia")

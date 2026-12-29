@@ -22,6 +22,7 @@ import re
 from pathlib import Path
 
 from motor.cortador import construir_rollo, cortar, roles_en
+from motor.navegacion_logica import otra_seccion
 from motor.orden_columnas import leer_pagina
 from motor.extraccion import tribunal as leer_tribunal, inscripcion, caratula, minimo_y_costas
 from motor.partidor import es_partidor
@@ -119,7 +120,7 @@ def seccion_cortada(rollos: list, cuerpos: dict) -> list:
     for r in rollos:         # antes de unir_continuaciones, que puede juntar por casualidad dos páginas con una perdida entremedio
         (n1, t1), (n2, t2) = r[0], r[-1]
         # Una página que está en el bloque solo por una flecha verdadera y llegó vacía o sin el título (B15 a C8, 1 de Septiembre)
-        sin_titulo += [n for n, t in r if not _CORNISA_1616.search(t)]
+        sin_titulo += [n for n, t in r if not _CORNISA_1616.search(t) and not otra_seccion(t)]      # tanda 15
         marcas = list(_CORNISA_1616.finditer(t1))
         if marcas and int(n1[1:]) > 1 and not _SECCION_ANTES.search(t1[:marcas[0].start()]):
             sin_comienzo.append(n1)

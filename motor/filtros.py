@@ -628,6 +628,23 @@ def _ya_informada(fechas_memoria, edicion: str) -> bool:
     return any(f and _dia(f) >= desde for f in fechas_memoria)
 
 
+# Tanda 15 (29 de Diciembre de 2026). Una notificación no puede salir como remate. El diario también imprime por error alguna dentro de
+# la sección 1616 (2378-2024, 6 de Octubre). En 6.956 avisos, los 9 que cumplen la regla no son remates. Se exige una señal clara
+# de que es otra publicación. Un aviso que solo venga mal leído sigue el camino de siempre.
+_PALABRA_REMATE = re.compile(r"r\s?e\s?m\s?[aá]\s?t|sub[aá]st|licitaci|martiller|\bpostor|\bpostura", re.I)
+_LLAMADO = re.compile(r"\b(?:rem[aá]t(?:ar|ese|a\b)|sub[aá]st(?:ar[aá]|ese))|\b(?:remate|subasta)\b[^.]{0,140}\b(?:\d{1,2}[:.]\d\d|horas|zoom)"
+                      r"|\b(?:d[ií]a|horas|fecha)\b[^.]{0,140}\b(?:remate|subasta)\b|m[ií]nimo", re.I)
+_OTRA_PUBLICACION = re.compile(r"notificaci[oó]n|notif[ií][cq]|posesi[oó]n\s+efectiva|interdicci[oó]n|inventario\s+solemne|audiencia\s+de\s+parientes", re.I)
+MOTIVO_NO_REMATE = "No es un remate. El aviso es una notificación u otra publicación del tribunal"
+
+
+def no_es_remate(texto: str) -> bool:
+    """True si el aviso es otra publicación del tribunal. No nombra ningún remate, o parte con NOTIFICACIÓN y no llama a uno."""
+    if not _OTRA_PUBLICACION.search(texto or ""):
+        return False
+    return not _PALABRA_REMATE.search(texto) or bool(re.match(r"\W*NOTIFICACI", texto, re.I) and not _LLAMADO.search(texto))
+
+
 def aplicar(resultados: list, historico: dict, corte_de=None) -> dict:
     """resultados = salidas de motor.edicion.procesar() (una por edición). historico = {llave: [fechas en que se informó]}
     de la hoja CAUSAS. Devuelve {principal, excluidas_cbr, descartados, sin_rol, ya_informadas, en_historial}."""
@@ -644,6 +661,10 @@ def aplicar(resultados: list, historico: dict, corte_de=None) -> dict:
     fecha_lote = min((r["fecha"] for r in resultados), default=date.today().isoformat())
     for c in causas.values():
         eds = sorted({av.get("edicion", "") for av in c["avisos"]} - {""})
+        # Tanda 15. Va a Descartadas con su motivo, para que quede a la vista.
+        if c["avisos"] and all(no_es_remate(av["texto"]) for av in c["avisos"]):
+            descartados.append({"rol": c["rol"], "año": c["año"], "tribunal": c["tribunal"], "motivo": MOTIVO_NO_REMATE, "monto": None})
+            continue
         # Tanda 10, DR1. Remates de derechos a Descartadas (Diego, 21 de Diciembre de 2026). No se anotan en la memoria. Un aviso
         # pegado a otro o con varios remates sigue el camino de siempre, para no perder lo que venga con él.
         _dr = [remate_de_derechos(av["texto"]) if (av.get("n_remates") or 1) == 1 else None for av in c["avisos"]]
