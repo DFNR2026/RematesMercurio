@@ -307,6 +307,46 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 **Queda sin cubrir.** Una edición con una sola página de remates que llega vacía sale con código 5. Los cuerpos A, E, R y T no se leen.
 
+**Corrida real.** 29 de Diciembre (Supabase, Gmail y Excel, sin log). No pasó. Se esperaba correo al primer intento y el informe salió a las 7:06 como "Puede estar incompleto", por una falsa alarma en la página B14. Esa página traía solo la sección 1611 Judiciales y no le faltaba nada. Peor aún, el programa la leyó como remates (eso viene de la tanda 11) y puso en la principal la 9000-2026, que es una notificación de demanda. Se corrige en la tanda 15.
+
+**Commits.** 32fdeeb (código y pruebas) y 728300b (documentos), publicados el 28 de Diciembre de 2026 en la noche. Antes de unir a main se leyó la edición del día desde la rama tanda13 (ejecución 52411843734, un bloque B7, 13 avisos y 11 causas, sin marcarse como incompleta).
+
+---
+
+## Ciclo 3, tanda 14. Avisos pegados que se perdían sin que nadie se enterara (28 de Diciembre de 2026)
+
+**Qué busca arreglar.** Lo que encontró la ronda de romper a propósito. Un aviso que empieza sin que el programa lo note queda pegado al anterior, y si el anterior se elimina, la causa buena se va con él. Pasó de verdad en Noviembre con 574-2025 (27, 29 y 30) y 10-2025 (2, 4 y 5). Ninguna le servía al abogado.
+
+**Cambios.**
+- (R1) Antes, el corte exigía un punto antes del encabezado, y muchos avisos terminan en un correo electrónico. Ahora también reconoce el comienzo por las primeras letras en mayúsculas que imprime el diario.
+- (R2) Antes, un partidor, una voluntaria o un aviso de Policía Local, Cobranza, Familia o Trabajo se eliminaba con todo lo que trajera pegado. Ahora, si trae otro remate de un juzgado civil, va a la principal con su Observación.
+- (R3) Antes, la regla de los dos roles corría después de los derechos, los terrenos, la tabla aparte y las ya informadas. Ahora corre primero.
+- (R5) Antes, "C-11901-24" se leía como el rol 1-1901. Ahora no se lee como otro rol, y cuenta para saber si hay dos avisos pegados.
+
+**Decisión de Diego (28 de Diciembre).** El lote se sigue eliminando, aunque sea de una población. No interesa. Con eso el arreglo R4 de la ronda queda descartado, y 6355-2025 se elimina por regla y no por error.
+
+**Resultado medido.** En 75 ediciones cambian solo 10 causas (la primera versión de esta ficha decía 9, corregido el 29 de Diciembre), todas para bien, y ningún aviso sano se parte. Un partidor que termina en correo pasa de 290 causas perdidas calladas a 6 en unos 1.540 avisos dañados a propósito. 29 pruebas bien. Prueba nueva test_tanda14. Un revisor independiente hizo dos vueltas. En la primera encontró dos daños nuevos y callados del arreglo (un teléfono que se volvía el número del juzgado, y R5 apagando la regla de los dos roles), que se corrigieron. En la segunda, ninguna causa quedó peor que con el código publicado. Detalle en ciclo3_tanda14/MEDICION_TANDA14.md.
+
+**Corrida real.** Pendiente.
+
+**Commits.** Pendiente. El 29 de Diciembre cedió su turno a la tanda 15, por la regla de un cambio de código por noche. Está guardada en INFORMES_REPORTES/tanda14_en_espera, ya unida con la 15.
+
+---
+
+## Ciclo 3, tanda 15. Una notificación que salió como remate (29 de Diciembre de 2026)
+
+**Qué busca arreglar.** Los abogados no encontraron en Remates la 9000-2026 (29° Civil, BCI, Lo Espejo). No es un remate. Es la notificación de una demanda, impresa en la página B14, sección 1611 Judiciales. Diego lo calificó de gravísimo, está prohibido inventar remates.
+
+**Causa raíz.** La sección Judiciales empezó en B12, siguió en B13 y B14 y terminó en C7, donde recién empieza la 1616. B13 trae la flecha "MÁS AVISOS EN PÁGINA B14", el programa la siguió y, como B14 no tenía el título 1616, la leyó entera "por las dudas" (tanda 11, 23 de Diciembre). La misma página sin título hizo saltar la alarma de la tanda 13. De B14 salieron tres avisos falsos, la 9000-2026 en la principal (y tasada), Miguel Ángel 932 en Sin rol y la 6554-2025 en Excluidas. De C7 no faltó ningún remate, comparado a mano con el diario.
+
+**Cambios.**
+- (JU1) Antes, una página a la que llevaba una flecha se leía entera aunque fuera de otra sección. Ahora, si trae solo otras secciones, no se lee y no marca el informe como incompleto. Si trae cualquier huella de un remate de propiedades, se lee y se avisa como antes.
+- (JU2) Antes, una notificación impresa por error dentro de la 1616 salía en la principal (2378-2024, edición del 6 de Octubre, anterior al robot). Ahora va a Descartadas con el motivo "No es un remate".
+
+**Resultado medido.** En 75 ediciones (321 páginas) no había ningún caso como el de hoy. Cambia una sola causa, la 2378-2024. Con el título 1616 borrado a propósito en cada página, 0 pérdidas sin aviso. 29 pruebas bien. La prueba nueva test_tanda15 nota los 11 cambios que se le hicieron al código para engañarla. La primera versión del arreglo habría fallado con la B14 real, porque tomaba un "EXTRACTO. 28° JUZGADO" por huella de remate. Se vio al comprobarla contra el diario y se corrigió. Detalle en ciclo3_tanda15/MEDICION_TANDA15.md.
+
+**Queda sin cubrir.** En 19 de 66 zonas de Judiciales guardadas hay palabras de remate. Si una página así queda sola tras una flecha, se lee y el informe sale como incompleto. Sus notificaciones van a Descartadas, pero una que hable de un remate con fecha podría pasar.
+
 **Corrida real.** Pendiente.
 
 **Commits.** Pendiente.

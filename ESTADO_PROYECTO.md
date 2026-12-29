@@ -1,6 +1,6 @@
 # Estado del proyecto Mercurio
 
-Actualizado el 28 de Diciembre de 2026 a las 21:00. En git desde el 23 de Diciembre, por decisión de Diego (antes quedaba fuera porque el repositorio es público). Por eso aquí nunca va una clave.
+Actualizado el 28 de Diciembre de 2026 a las 23:59. En git desde el 23 de Diciembre, por decisión de Diego (antes quedaba fuera porque el repositorio es público). Por eso aquí nunca va una clave.
 
 Para saber en qué estamos basta el "Resumen vigente", que va justo después de este encabezado. Es el único vigente. Desde "## En qué estamos" en adelante todo es registro por fecha, salvo "Cómo opera", "Decisiones de Diego" y "Carpetas".
 
@@ -10,19 +10,33 @@ Regla del prompt de apertura (pedida por Diego el 10 de Noviembre de 2026). Cada
 
 Regla del cierre de cada mensaje (pedida por Diego el 10 de Noviembre de 2026). Cada mensaje de Claude termina con el punteo "Dónde estamos y orden de lo que viene", con lo hecho, lo que sigue en orden y los pendientes de la línea de trabajo, según el estado real comprobado.
 
-### Resumen vigente al 28 de Diciembre de 2026, 21:00 (falla del 27 cerrada, tanda 13 y ronda de romper a propósito)
+### Resumen vigente al 29 de Diciembre de 2026, 11:01 (una notificación salió como remate, tanda 15 lista sin publicar)
 
-- Corrida del 28. Primera automática con el arreglo de la falla del 27. Primer intento, correo con Excel a las 5:05 (Supabase, Gmail y el Excel, sin log). 10 causas, 1 nueva (13484-2024, tasada), 2 ya informadas, 4 excluidas por dominio y 3 descartadas. 1 tasación pagada, 27 en Diciembre. Sin nada raro.
+- Corrida del 29. Primera con la tanda 13 (Supabase, Gmail y Excel, sin log). Salió a las 7:06 como "Puede estar incompleto". Falsa alarma, no faltó ningún remate. La 9000-2026 de la principal no es un remate. Es una notificación de la sección 1611 Judiciales, página B14. También son de ahí Miguel Ángel 932 (Sin rol) y la 6554-2025 (Excluidas). De las 2 nuevas, solo la 548-2025 es un remate. 28 tasaciones en Diciembre, una pagada por la 9000-2026.
+- Git. main en 728300b, igual a origin/main.
+- Tanda 15. Escrita y probada, sin publicar. Una página de Judiciales no se lee como remates y una notificación va a Descartadas. Prompt maestro 5.17, ficha en HISTORIAL_TANDAS y medición en ciclo3_tanda15. Se publica con Claude Code desde la rama tanda15. Si git log la muestra, ya quedó publicada.
+- Prueba antes de unir a main. prueba_entrada.yml desde la rama con la fecha 2026-12-29. Se espera "Bloques C7. 13 avisos cortados, 12 causas", una nota de que B14 trae solo la sección 1611 Judiciales y ningún "parece cortada". No cobra.
+- Cifras esperadas del 30 de Diciembre a las 5:03. Código 0 y correo al primer intento. La 9000-2026 no aparece en ninguna tabla. La memoria de causas conserva su fila del 29, porque solo agrega.
+- Tanda 14. Lista y probada, espera su turno (un cambio por noche). Está en INFORMES_REPORTES/tanda14_en_espera, con motor ya unido a la 15, su prueba y el prompt maestro que le corresponde (hay que renumerarlo a 5.18). En el disco no está puesta.
+- Lo que sigue, en orden. 1) Publicar la tanda 15. 2) Revisar la corrida del 30 y completar su ficha. 3) Publicar la tanda 14. 4) Agendar_Remates, en su propio chat. Comparte la falla del 27 y el corte, y hay que mirar si también lee páginas de otra sección.
+
+## En qué estamos
+
+### Resumen anterior, del 28 de Diciembre de 2026, 23:59 (falla del 27 cerrada, tanda 13 publicada y tanda 14 lista sin publicar)
+
+- Corrida del 28. Primera automática con el arreglo de la falla del 27. Primer intento, correo con Excel a las 5:05 (Supabase, Gmail y el Excel, sin log). 11 causas, 10 en el Excel y 1 que por descarte es un terreno sin calle eliminado (el log de ese día no decía el rol). 1 nueva (13484-2024, tasada), 2 ya informadas, 4 excluidas por dominio y 3 descartadas. 1 tasación pagada, 27 en Diciembre. Sin nada raro.
 - Falla del 27. Cerrada. Una noticia con "Viene de página B 4" se tomó por la flecha de los clasificados. Arreglo 6c33a9b, informe recuperado ese mismo día. Ficha en HISTORIAL_TANDAS.
-- Tanda 13. Una página de remates vacía, sin su título o con el número repetido ya no se pierde sin aviso. Se escribió y probó el 27 y Diego la publica con Claude Code desde la rama tanda13. Este archivo va en su segundo commit, así que git log dice si quedó publicada. Antes de ella, main estaba en e69027d. Los commits y la corrida real se completan en HISTORIAL_TANDAS.
-- Cifras esperadas de la primera corrida con la tanda 13 (29 de Diciembre a las 5:03 si se publica el 28). Código 0 y correo al primer intento. El log no dice "parece cortada". Si hay terrenos sin calle, ahora sale su rol.
-- Lo que sigue, en orden. 1) Comprobar la publicación de la tanda 13 y su primera corrida. 2) Ronda de romper a propósito, aprobada por Diego, según Mejora_continua/ronda_romper/PLAN.md. 3) Agendar_Remates tiene la misma falla del 27 y se arregla en su propio chat.
+- Tanda 13. Una página de remates vacía, sin su título o con el número repetido ya no se pierde sin aviso. Publicada el 28 de Diciembre en la noche, 32fdeeb (código) y 728300b (documentos). main en 728300b, igual a origin/main. Falta su primera corrida real.
+- Cifras esperadas de la primera corrida con la tanda 13 (29 de Diciembre a las 5:03). Código 0 y correo al primer intento. El log no dice "parece cortada". Si hay terrenos sin calle, ahora sale su rol.
+- Lo que sigue, en orden. 1) Revisar la primera corrida de la tanda 13 (29 de Diciembre, 5:03) y completar su ficha. 2) Publicar la tanda 14 desde la rama tanda14 y revisar su primera corrida. 3) Agendar_Remates tiene la misma falla del 27 y se arregla en su propio chat. También comparte el corte de avisos, así que conviene compararle la tanda 14.
+- Ronda de romper a propósito. Terminada el 28 de Diciembre en la noche, en copias y sin cobro. Resultado en Mejora_continua/ronda_romper/PLAN.md.
+- Tanda 14. Escrita y probada, sin publicar. Avisos pegados que se perdían sin aviso (motor/cortador.py, edicion.py, filtros.py y partidor.py, y pruebas/test_tanda14.py). Prompt maestro 5.17, ficha en HISTORIAL_TANDAS y medición en ciclo3_tanda14. Diego la publica con Claude Code desde la rama tanda14, después de revisar la corrida de la 13. Si git log la muestra, ya quedó publicada.
+- Cifras esperadas de la primera corrida con la tanda 14. Código 0 y correo al primer intento. Un aviso o dos más de lo normal en "avisos cortados" los días con partidores. Ningún partidor en la principal. Puede repetirse unos días una causa con la Observación "venía pegado a otro".
+- Decisión de Diego del 28 de Diciembre. El lote no interesa y se sigue eliminando, aunque sea de una población (6355-2025).
 - Lección del 27. Una auditoría con ediciones que funcionaron no muestra qué pasa con lo raro. Hay que dañar a propósito y contar lo que se pierde sin aviso.
 - Decisiones pendientes. Los Excel del PJUD en el repositorio, la rama prueba-ojv-nube, el worktree D:\Mercurio_prueba_ojv, prueba_nube, las copias v5 y v6 de las instrucciones y el escrito de ejemplo del vale vista que está suelto en la raíz.
 - PJUD. Pospuesto sin fecha. Al retomarlo, probar pjud_pagina.js versión 6.
 - No se toca. Derechos de agua, el vigilante, la fila equivocada de la memoria de 21355-2023, las lecturas de la IA que se contradicen (D4c, D4d y D11), la carátula pegada al tribunal (C2a) y la tasación de casas en condominio. Agendar_Remates y Matriz_Causas_Activas, solo lectura.
-
-## En qué estamos
 
 ### Resumen anterior, del 27 de Diciembre de 2026, 12:45 (falla del 27 publicada, tanda 13 por publicar)
 

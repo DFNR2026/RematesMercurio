@@ -1,5 +1,5 @@
 # Prompt Maestro. Extractor El Mercurio Digital (RM)
-# Versión 5.16 (27 de Diciembre de 2026). Versión 4.0 aprobada por Diego el 21 de Octubre de 2026
+# Versión 5.17 (29 de Diciembre de 2026). Versión 4.0 aprobada por Diego el 21 de Octubre de 2026
 
 > Uno de los dos documentos base del proyecto. Este dice cómo funciona el programa y sus reglas, y cambia poco. ESTADO_PROYECTO.md (en git desde el 23 de Diciembre de 2026) dice en qué estamos, las decisiones y los pendientes. Reemplaza a PROMPT_MAESTRO_MERCURIO_v3_1.md (de Julio, borrado el 6 de Noviembre de 2026 con el resto de documentos/historia, queda en el historial de git). La experiencia para mejorar la lectura de dirección y carátula está en Mejora_continua/GUIA_MEJORA_LECTURA.md. Todo proceso de mejora continua (Kaizen) se anota tanda por tanda en Mejora_continua/HISTORIAL_TANDAS.md, al publicar y al revisar su corrida real. Ante cualquier diferencia con el código, el árbitro es el código.
 
@@ -70,7 +70,7 @@ A mano (Run workflow) corre por defecto en modo ensayo. El correo va solo a CORR
 Motor traído de Agendar_Remates el 17 de Octubre (etapas A a F del traspaso).
 
 1. motor/lector_mercurio.py. Entra al diario con la cuenta del Mercurio, activa el modo HD (canvas de más de 1800 de ancho) con la primera página del cuerpo A, lista todos los cuerpos del día y lee el texto de cada página. No lee los cuerpos A, E, R y T (decisión de Diego del 18 de Octubre, 0 remates en 11 ediciones guardadas). Los remates han salido en B (días hábiles), C, D (sábados), F (domingos) y G (viernes).
-2. motor/navegacion_logica.py. Elige las páginas con la cornisa "1616 Remates de propiedades", las encadena y sigue las flechas "MÁS AVISOS... EN PÁG.". Una flecha hacia un cuerpo que no se lee levanta una alarma clara. "Viene de página" cuenta solo en una página de clasificados, porque las noticias también lo dicen (27 de Diciembre). Desde la tanda 13, si al bloque le falta el comienzo, el final o una hoja del medio, el informe cuenta como incompleto (motor/edicion.py, seccion_cortada), y dos páginas con el mismo número se leen las dos.
+2. motor/navegacion_logica.py. Elige las páginas con la cornisa "1616 Remates de propiedades", las encadena y sigue las flechas "MÁS AVISOS... EN PÁG.". Una flecha hacia un cuerpo que no se lee levanta una alarma clara. "Viene de página" cuenta solo en una página de clasificados, porque las noticias también lo dicen (27 de Diciembre). Desde la tanda 13, si al bloque le falta el comienzo, el final o una hoja del medio, el informe cuenta como incompleto (motor/edicion.py, seccion_cortada), y dos páginas con el mismo número se leen las dos. Desde la tanda 15 una página que trae solo otras secciones (1611 Judiciales) no se lee aunque una flecha lleve a ella, y no marca el informe como incompleto (otra_seccion). Si trae cualquier huella de un remate de propiedades, se lee entera y se avisa.
 3. motor/edicion.py, cortador.py, orden_columnas.py, extraccion.py, partidor.py, direccion.py. Une las páginas en un solo rollo, ordena las columnas por posición, corta por aviso con código, elimina los remates de partidor, extrae tribunal, inscripción y carátula por código, y pide a Haiku solo la dirección y la comuna, con dos lecturas y cita exacta verificada.
    - La cita perdona solo espacios y la diferencia entre comillas rectas y curvas.
    - Cuando las dos lecturas difieren solo en un número de acceso de más o en una unidad que una no trae, el código se queda con la parte común comprobada (ciclo 2 de mejora, 8 de Noviembre, detalle en Mejora_continua/GUIA_MEJORA_LECTURA.md).
@@ -104,6 +104,7 @@ Motor traído de Agendar_Remates el 17 de Octubre (etapas A a F del traspaso).
 - Los avisos sin rol y de año ilegible van en su propia tabla.
 - Un trozo con dos roles que el cortador no pudo separar (aviso pegado) va a la principal sin filtros para no perder el segundo aviso, salvo desde la tanda 8 cuando todas sus propiedades traen una comuna comprobada fuera de la RM, que va a Descartadas.
 - Los partidores no aparecen en ninguna tabla. Desde la tanda 6 tampoco las causas voluntarias (rol con letra V), desde la tanda 7 los remates de Juzgados de Policía Local, y desde la tanda 8 los de Cobranza Laboral, Familia y Letras del Trabajo (decisión de Diego del 16 de Noviembre, "Juzgado de Letras" a secas y "de Letras y Garantía" siguen porque tienen competencia civil), ni las causas cuyas propiedades en verde son todas terrenos sin calle (decisión de Diego del 13 de Noviembre, y desde la tanda 12 el sitio de una población de la RM no se elimina, va a la tabla aparte), salvo que la frase del terreno diga casa o vivienda. No se anotan en la memoria.
+- Está prohibido presentar como remate algo que no lo es. Desde la tanda 15 (29 de Diciembre) una notificación u otra publicación del tribunal que no llama a un remate va a Descartadas con el motivo "No es un remate", aunque el diario la imprima en la sección 1616.
 - Desde la tanda 10 (decisión de Diego del 21 de Diciembre) la causa que remata solo derechos sobre la propiedad ("el 6,25% de los derechos") va a Descartadas con el motivo "Remate de derechos", no se tasa y no se anota en la memoria. No cuentan los derechos en los bienes comunes ni la totalidad, y un aviso pegado a otro o con varios remates sigue el camino de siempre.
 - Las causas cuyas propiedades en verde son todas oficinas, sitios sin casa o terrenos con calle van a una tabla aparte al final del Excel, solo por si acaso, sin pasar por los demás filtros ni anotarse en la memoria.
 - "Lote" no se usa para filtrar. Una causa que trae además una casa o un departamento sigue con esa propiedad y una Observación.
@@ -160,7 +161,7 @@ Memoria (hoja CAUSAS). Se anota una fila por causa y por edición en que salió,
 
 ## Pruebas del código
 
-Son 28 archivos pruebas/test_*.py. Se corren uno por uno desde la raíz de una copia, con Python 3.14 y las librerías de requirements.txt, con `python pruebas/test_X.py`. Cada uno termina con código 0. En una copia sin config.py hay que copiar antes config_template.py como config.py. No usan internet ni cobran. Ningún flujo de GitHub las corre solo, así que se corren todas antes de cada commit de código.
+Son 29 archivos pruebas/test_*.py. Se corren uno por uno desde la raíz de una copia, con Python 3.14 y las librerías de requirements.txt, con `python pruebas/test_X.py`. Cada uno termina con código 0. En una copia sin config.py hay que copiar antes config_template.py como config.py. No usan internet ni cobran. Ningún flujo de GitHub las corre solo, así que se corren todas antes de cada commit de código.
 
 ## Si algo sale mal
 
@@ -172,6 +173,7 @@ Son 28 archivos pruebas/test_*.py. Se corren uno por uno desde la raíz de una c
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| 5.17 | 29 de Diciembre de 2026 | Ciclo 3, tanda 15. Una página de Judiciales ya no se lee como remates y una notificación va a Descartadas (motor/navegacion_logica.py, cortador.py, edicion.py y filtros.py, y pruebas/test_tanda15.py) |
 | 5.16 | 27 de Diciembre de 2026 | Ciclo 3, tanda 13. Página de remates vacía o con número repetido, y roles de los terrenos eliminados en el log (motor/edicion.py, motor/navegacion_logica.py, modulo1_mercurio.py) |
 | 5.15 | 27 de Diciembre de 2026 | Una noticia con "Viene de página B 4" botaba el programa. Navegación, lector, captura y correo de falla (motor/navegacion_logica.py, motor/lector_mercurio.py, motor/edicion.py, modulo1_mercurio.py, servidor/diario.py) |
 | 5.14 | 23 de Diciembre de 2026 | Ciclo 3, tanda 12. Dominio con dos años, sitios de una población a la tabla aparte y Corte de Colina (motor/filtros.py) |
