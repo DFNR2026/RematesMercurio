@@ -325,11 +325,11 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 **Decisión de Diego (28 de Diciembre).** El lote se sigue eliminando, aunque sea de una población. No interesa. Con eso el arreglo R4 de la ronda queda descartado, y 6355-2025 se elimina por regla y no por error.
 
-**Resultado medido.** En 75 ediciones cambian solo 10 causas (la primera versión de esta ficha decía 9, corregido el 29 de Diciembre), todas para bien, y ningún aviso sano se parte. Un partidor que termina en correo pasa de 290 causas perdidas calladas a 6 en unos 1.540 avisos dañados a propósito. 29 pruebas bien. Prueba nueva test_tanda14. Un revisor independiente hizo dos vueltas. En la primera encontró dos daños nuevos y callados del arreglo (un teléfono que se volvía el número del juzgado, y R5 apagando la regla de los dos roles), que se corrigieron. En la segunda, ninguna causa quedó peor que con el código publicado. Detalle en ciclo3_tanda14/MEDICION_TANDA14.md.
+**Resultado medido.** En 75 ediciones cambian solo 9 causas (el 29 de Diciembre se anotó 10 por error, contando dos veces la 10-2025. Recontado el 31, son 9), todas para bien, y ningún aviso sano se parte. Un partidor que termina en correo pasa de 290 causas perdidas calladas a 6 en unos 1.540 avisos dañados a propósito. 29 pruebas bien. Prueba nueva test_tanda14. Un revisor independiente hizo dos vueltas. En la primera encontró dos daños nuevos y callados del arreglo (un teléfono que se volvía el número del juzgado, y R5 apagando la regla de los dos roles), que se corrigieron. En la segunda, ninguna causa quedó peor que con el código publicado. Detalle en ciclo3_tanda14/MEDICION_TANDA14.md.
 
 **Corrida real.** Pendiente.
 
-**Commits.** Pendiente. El 29 de Diciembre cedió su turno a la tanda 15, por la regla de un cambio de código por noche. Está guardada en INFORMES_REPORTES/tanda14_en_espera, ya unida con la 15.
+**Commits.** Pendiente. El 29 de Diciembre cedió su turno a la tanda 15, por la regla de un cambio de código por noche. El 31 se puso en el disco sobre la tanda 15 y se midió de nuevo. Las mismas 9 causas y 30 pruebas bien.
 
 ---
 
@@ -347,13 +347,15 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 **Queda sin cubrir.** En 19 de 66 zonas de Judiciales guardadas hay palabras de remate. Si una página así queda sola tras una flecha, se lee y el informe sale como incompleto. Sus notificaciones van a Descartadas, pero una que hable de un remate con fecha podría pasar.
 
-**Corrida real.** Pendiente.
+**Corrida real.** 30 y 31 de Diciembre. Pasó. Las dos salieron al primer intento, a las 5:05 (Supabase, Gmail y Excel, sin log), sin "Puede estar incompleto" y sin la 9000-2026 en ninguna tabla. Se compararon con el diario leído en el visor, un solo bloque B11 cada día. Todos los roles impresos están en el Excel o tienen su regla. Los dos que no aparecen el 31 son terrenos rurales eliminados (9818-2021 de Gorbea y 14916-2023 de La Serena). Ninguna fila es un remate falso. La regla "No es un remate" todavía no se ha usado en una corrida real.
 
-**Commits.** Pendiente.
+**Commits.** 85eb895 (código y prueba) y 46366da (documentos), publicados el 29 de Diciembre de 2026. Antes de unir a main se leyó la edición real de ese día desde la rama tanda15 (ejecución 52538226439). Bloque C7, 13 avisos, 12 causas, B14 anotada como 1611 Judiciales y no leída, sin marcarse como incompleta. Por decisión de Diego los archivos van sin el nombre ni el domicilio de la persona demandada.
 
 ---
 
 ## En espera
+
+- (31 de Diciembre de 2026) "REMATE TRIBUNAL ARBITRAL Marcelo Chandia Peña" sale en Sin rol (Olivero con Oliveros, 30 y 31 de Diciembre, y 5 días desde el 22 de Octubre). Es un remate real ante árbitro. Los de juez árbitro se eliminan por decisión de Diego del 17 de Octubre, y este se escapa porque no dice "juez árbitro". Falta que Diego decida si también se elimina.
 
 Cuatro detalles vistos el 22 de Diciembre de 2026, medidos en 813 avisos distintos de 33 ediciones. No se arreglan por ahora, por ser muy pocos y sin daño en el Excel.
 

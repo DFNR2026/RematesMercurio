@@ -10,17 +10,30 @@ Regla del prompt de apertura (pedida por Diego el 10 de Noviembre de 2026). Cada
 
 Regla del cierre de cada mensaje (pedida por Diego el 10 de Noviembre de 2026). Cada mensaje de Claude termina con el punteo "Dónde estamos y orden de lo que viene", con lo hecho, lo que sigue en orden y los pendientes de la línea de trabajo, según el estado real comprobado.
 
-### Resumen vigente al 29 de Diciembre de 2026, 11:01 (una notificación salió como remate, tanda 15 lista sin publicar)
+### Resumen vigente al 31 de Diciembre de 2026, 12:26 (tanda 15 pasó su corrida real, tanda 14 en el disco sin publicar)
 
-- Corrida del 29. Primera con la tanda 13 (Supabase, Gmail y Excel, sin log). Salió a las 7:06 como "Puede estar incompleto". Falsa alarma, no faltó ningún remate. La 9000-2026 de la principal no es un remate. Es una notificación de la sección 1611 Judiciales, página B14. También son de ahí Miguel Ángel 932 (Sin rol) y la 6554-2025 (Excluidas). De las 2 nuevas, solo la 548-2025 es un remate. 28 tasaciones en Diciembre, una pagada por la 9000-2026.
-- Git. main en 728300b, igual a origin/main.
-- Tanda 15. Escrita y probada, sin publicar. Una página de Judiciales no se lee como remates y una notificación va a Descartadas. Prompt maestro 5.17, ficha en HISTORIAL_TANDAS y medición en ciclo3_tanda15. Se publica con Claude Code desde la rama tanda15. Si git log la muestra, ya quedó publicada.
-- Prueba antes de unir a main. prueba_entrada.yml desde la rama con la fecha 2026-12-29. Se espera "Bloques C7. 13 avisos cortados, 12 causas", una nota de que B14 trae solo la sección 1611 Judiciales y ningún "parece cortada". No cobra.
-- Cifras esperadas del 30 de Diciembre a las 5:03. Código 0 y correo al primer intento. La 9000-2026 no aparece en ninguna tabla. La memoria de causas conserva su fila del 29, porque solo agrega.
-- Tanda 14. Lista y probada, espera su turno (un cambio por noche). Está en INFORMES_REPORTES/tanda14_en_espera, con motor ya unido a la 15, su prueba y el prompt maestro que le corresponde (hay que renumerarlo a 5.18). En el disco no está puesta.
-- Lo que sigue, en orden. 1) Publicar la tanda 15. 2) Revisar la corrida del 30 y completar su ficha. 3) Publicar la tanda 14. 4) Agendar_Remates, en su propio chat. Comparte la falla del 27 y el corte, y hay que mirar si también lee páginas de otra sección.
+- Corridas del 30 y del 31. Primer intento, correo a las 5:05 (Supabase, Gmail y Excel, sin log). Comparadas con el diario leído en el visor, un solo bloque B11 cada día. Todo lo impreso está en el Excel o tiene su regla, y ninguna fila es un remate falso. El 30, 2 nuevas (11737-2024 y 10851-2025) y 1 tasación, 29 en Diciembre. El 31, 0 nuevas y 0 tasaciones.
+- 11737-2024 (2° Civil). Salió sin dirección porque el diario imprimió "ubicado en N° 1617 del 16 piso", sin la palabra departamento. Leído a mano en el aviso, es el N° 1617 del Edificio Independencia Park, Leonor Cepeda 952, Independencia. Inmobiliaria Caleuche Limitada con Cima Consultores Ltda.
+- Git. main en 46366da, igual a origin/main. En el disco, sin publicar, la tanda 14 con sus documentos y lo de la ronda de romper.
+- Tanda 15. Pasó. Ficha completa en HISTORIAL_TANDAS.
+- Tanda 14. En el disco sobre la 15 (motor/cortador.py, edicion.py, filtros.py y partidor.py, y pruebas/test_tanda14.py). Medida de nuevo, cambian las mismas 9 causas en 75 ediciones y pasan las 30 pruebas. Prompt maestro 5.18. Se publica con Claude Code desde la rama tanda14. Si git log la muestra, ya quedó publicada.
+- Prueba antes de unir a main. prueba_entrada.yml desde la rama con la fecha 2026-12-31. Se espera "Bloques B11. 21 avisos cortados, 20 causas". No cobra.
+- Cifras esperadas de la primera corrida con la tanda 14. Código 0 y correo al primer intento. Un aviso o dos más de lo normal en "avisos cortados" los días con partidores. Ningún partidor en la principal. Puede repetirse unos días una causa con la Observación "venía pegado a otro".
+- Cambio de año. Revisado el 31 de Diciembre. El código no tiene el 2026 fijo, las fechas de Ya informadas cruzan bien el año y el tope del año de dominio se mueve solo.
+- Lo que sigue, en orden. 1) Publicar la tanda 14. 2) Revisar su primera corrida y completar su ficha. 3) Agendar_Remates, en su propio chat. Comparte la falla del 27 y el corte, y hay que mirar si también lee páginas de otra sección.
+- Decisión pendiente. Si el "Tribunal Arbitral" (Olivero con Oliveros) también se elimina, como los de juez árbitro. Hoy sale en Sin rol. Detalle en "En espera" de HISTORIAL_TANDAS.
 
 ## En qué estamos
+
+### Resumen anterior, del 29 de Diciembre de 2026, 11:01 (una notificación salió como remate, tanda 15 publicada)
+
+- Corrida del 29. Primera con la tanda 13 (Supabase, Gmail y Excel, sin log). Salió a las 7:06 como "Puede estar incompleto". Falsa alarma, no faltó ningún remate. La 9000-2026 de la principal no es un remate. Es una notificación de la sección 1611 Judiciales, página B14. También son de ahí Miguel Ángel 932 (Sin rol) y la 6554-2025 (Excluidas). De las 2 nuevas, solo la 548-2025 es un remate. 28 tasaciones en Diciembre, una pagada por la 9000-2026.
+- Git. main en 46366da, igual a origin/main (comprobado en el disco el 29 de Diciembre). Sin publicar solo quedan los retoques de este archivo y de HISTORIAL_TANDAS, y lo de la ronda de romper y ciclo3_tanda14, que van con la tanda 14.
+- Tanda 15. Publicada el 29 de Diciembre, 85eb895 (código) y 46366da (documentos). Falta su primera corrida real. Una página de Judiciales no se lee como remates y una notificación va a Descartadas. Prompt maestro 5.17, ficha en HISTORIAL_TANDAS y medición en ciclo3_tanda15.
+- Prueba antes de unir a main (ejecución 52538226439). Leyó la edición real del 29 y dio lo esperado. Bloque C7, 13 avisos, 12 causas, B14 anotada como Judiciales y sin "parece cortada". No cobró.
+- Cifras esperadas del 30 de Diciembre a las 5:03. Código 0 y correo al primer intento. La 9000-2026 no aparece en ninguna tabla. La memoria de causas conserva su fila del 29, porque solo agrega.
+- Tanda 14. Lista y probada, espera su turno (un cambio por noche). Está en INFORMES_REPORTES/tanda14_en_espera, con motor ya unido a la 15, su prueba y el prompt maestro que le corresponde (hay que renumerarlo a 5.18). En el disco no está puesta.
+- Lo que sigue, en orden. 1) Revisar la corrida del 30 y completar la ficha de la tanda 15. 2) Publicar la tanda 14. 3) Agendar_Remates, en su propio chat. Comparte la falla del 27 y el corte, y hay que mirar si también lee páginas de otra sección.
 
 ### Resumen anterior, del 28 de Diciembre de 2026, 23:59 (falla del 27 cerrada, tanda 13 publicada y tanda 14 lista sin publicar)
 
