@@ -1,0 +1,247 @@
+Only in pub: Mejora_continua
+diff -ru '--exclude=__pycache__' '--exclude=logs' '--exclude=config.py' '--exclude=Informe final' pub/motor/cortador.py t14/motor/cortador.py
+--- pub/motor/cortador.py	2026-12-28 23:51:15.000000000 +0000
++++ t14/motor/cortador.py	2026-12-29 02:35:55.202425662 +0000
+@@ -62,8 +62,9 @@
+ PATRONES_ROL = [
+     # Rol C-1234-2025, Rol N° C-1.301-2026, rol c- 21629-2024, Rol N.° C-21650-2024, Rol: C-5107-2022, Rol N° 2087/2024, CC-936-2026
+     ("ROL", re.compile(r"\bRol(?!\s+de\s+aval)\s*(?:N\.?\s*[°º]\.?)?\s*:?\s*(?:C{1,2}\s*-?\s*)?" + _NUM + r"\s*[-/]\s*" + _ANIO, re.I)),
+-    # Rol C-39902025 (sin guion entre número y año)
+-    ("ROL", re.compile(r"\bRol(?!\s+de\s+aval)\s*(?:N\.?\s*[°º]\.?)?\s*:?\s*C{1,2}\s*-?\s*(\d{1,5})" + _ANIO, re.I)),
++    # Rol C-39902025 (sin guion entre número y año). Tanda 14, si después viene otro guion con número no es esto
++    # ("C-11901-24" no es el 1-1901)
++    ("ROL", re.compile(r"\bRol(?!\s+de\s+aval)\s*(?:N\.?\s*[°º]\.?)?\s*:?\s*C{1,2}\s*-?\s*(\d{1,5})" + _ANIO + r"(?!(?:\s?[-/]\s?|\.)(?:20)?\d{2}(?![\d:]|\s*[°º]|\s+de\b))(?!-\d[Oo])", re.I)),
+     # Rol V 310-2025 o V-310-2025 (causas voluntarias), visto el 01-09
+     ("ROL", re.compile(r"\bRol\s*(?:N\.?\s*[°º]\.?)?\s*:?\s*V\s*-?\s*" + _NUM + r"\s*-\s*" + _ANIO, re.I)),
+     # Rol C-1113 7-2023 (espacio dentro del número), visto el 01-09
+@@ -158,8 +159,61 @@
+ TRIBUNAL_MAYUSCULAS = re.compile(r"(?<=\s)(?:JUZGADO|TRIBUNAL)\s+(?:DE\s+)?[A-ZÁÉÍÓÚÑ]{3,}\b")   # sin re.I a propósito
+ 
+ 
++# Tanda 14, R1. El diario imprime en mayúsculas los primeros 20 caracteres de cada aviso, aunque corte una palabra
++# ("JUZGADO LETRAS PEÑAflor", "JUEZ ÁRBITRO JUAN MANUEL VAlenzuela"). Eso marca un comienzo aunque el aviso anterior termine en un
++# correo electrónico y sin punto. Solo cuenta si el tramo nombra un juzgado, un juez o un remate.
++_ENCABEZADO = re.compile(r"(?<=\s)[^a-záéíóúñ\s][^a-záéíóúñ]{12,80}(?=[a-záéíóúñ])")
++_ENCABEZADO_PALABRA = re.compile(
++    r"\b(?:(?:JUZGADO|TRIBUNAL|JUEZA?|[ÁA]RBITR[OA]|PARTIDORA?|REMATE|EXTRACTO|LLAMADO|NOTIFICACI[ÓO]N|PARTICI[ÓO]N|PARTICIONAL|CAUSA\s+ROL)\b"
++    r"|JUZ(?:G(?:A(?:DO?)?)?)?$)")                                          # "ANTE EL DÉCIMO TERCER JUZgado", cortado en la misma palabra
++_ORDINAL_CIFRA = re.compile(r"\d{1,2}\s*[°º]$")
++# Una palabra que deja la frase a medias. "caratulado BANCO DE CHILE CON JUEZ PÉREZ" no es otro aviso.
++_A_MEDIAS = re.compile(r"(?:(?<!\.cl)(?<!\.com)(?<!\.net),|\b(?:caratulad[oa]s?|causa|contra|con|de|del|la|el|los|las|en|por|para|y|e|a|al|ante|don|doña|denominad[oa]|edificio|condominio))\s$", re.I)
++
++
++def _inicio_encabezado(s: str) -> int | None:
++    """Dónde empieza el aviso dentro del tramo en mayúsculas. Lo que tenga un número y no sea el ordinal del juzgado (un teléfono, el
++    rol, "780.") y el "(S)" de la secretaria son del aviso anterior. None si el tramo no nombra un juzgado, un juez o un remate."""
++    k = _ENCABEZADO_PALABRA.search(s)
++    if not k:
++        return None
++    ini = 0
++    for m in re.finditer(r"\d{1,2}\s*[°º]|\S+", s[:k.start()]):
++        if not _ORDINAL_CIFRA.match(m.group(0)) and (re.search(r"\d", m.group(0)) or not re.search(r"[A-ZÁÉÍÓÚÑ]{2}", m.group(0))):
++            if not re.fullmatch(r"[A-ZÁÉÍÓÚÑ]", m.group(0)):
++                ini = m.end()
++    return ini + len(s[ini:]) - len(s[ini:].lstrip())
++
++
++def _encabezados(rollo: str, cortes: set) -> set:
++    """Comienzos de aviso que INICIO no vio, por su encabezado en mayúsculas. No cuenta uno a menos de 45 letras de un corte."""
++    out = set()
++    for m in _ENCABEZADO.finditer(rollo):
++        k = _inicio_encabezado(m.group(0))
++        if k is None:
++            continue
++        s, ini = m.group(0)[k:], m.start() + k
++        if not 13 <= len(s) <= 36 or len(re.findall(r"[A-ZÁÉÍÓÚÑ]", s)) < 11 or _A_MEDIAS.search(rollo[max(0, ini - 20):ini]):
++            continue
++        if any(abs(ini - c) < 45 for c in cortes):          # el 0 siempre está en cortes
++            continue
++        out.add(ini)
++    return out
++
++
++# Tanda 14, R5. Un rol con el año a medias ("C-11901-24", "C-11901-2O24"). No se adivina el año, pero cuenta como otro rol para
++# saber si un trozo trae dos avisos pegados.
++_ROL_A_MEDIAS = re.compile(r"\b(?:rol|rit|causa|autos|expediente)\b\W{0,4}(?:N\W{0,4})?C{1,2}\s*-?\s*(\d{1,2}\.\d{3}|\d{3,6})\s*[-/.]\s*"
++                           r"(?:(?:20\s?)?\d{2}(?![\d:]|\.\d)|\dO\d\d)(?!\s*[°º])", re.I)
++
++
++def _rol_a_medias(texto: str, rol: str) -> bool:
++    return any(m.group(1).replace(".", "").lstrip("0") != rol for m in _ROL_A_MEDIAS.finditer(texto))
++
++
+ def cortar(rollo: str, marcas) -> list[Aviso]:
+-    cortes = sorted({0} | {m.start() for m in INICIO.finditer(rollo)})
++    cortes = {0} | {m.start() for m in INICIO.finditer(rollo)}
++    cortes = sorted(cortes | _encabezados(rollo, cortes))
+     trozos = [(a, b) for a, b in zip(cortes, cortes[1:] + [len(rollo)])]
+     # Unir fragmentos mínimos ("REMATE." suelto) con el trozo siguiente
+     unidos = []
+@@ -207,6 +261,8 @@
+             continue
+         rs = roles_en(t)
+         dist = _distintos(rs)
++        if not motivo and len(dist) == 1 and _rol_a_medias(t, dist[0][1]):
++            motivo = "dos roles distintos en un mismo trozo, uno de ellos mal impreso"
+         if not motivo and re.search(r"[a-záéíóúñ]-$", t):
+             motivo = "el aviso termina con una palabra cortada. Puede faltarle su continuación (columnas desordenadas)"
+         if not motivo and re.match(r"[a-záéíóúñ]", t):
+diff -ru '--exclude=__pycache__' '--exclude=logs' '--exclude=config.py' '--exclude=Informe final' pub/motor/edicion.py t14/motor/edicion.py
+--- pub/motor/edicion.py	2026-12-28 23:51:15.000000000 +0000
++++ t14/motor/edicion.py	2026-12-29 02:35:55.203425662 +0000
+@@ -229,6 +229,31 @@
+     return None, "rojo", [DR.texto_rojo(res)]
+ 
+ 
++# Tanda 14, R2. Aviso que se elimina (partidor, voluntaria, Policía Local, Cobranza, Familia o Trabajo) y trae pegado otro remate de
++# un juzgado civil. Después del primer mínimo aparece un juzgado civil o de letras con su rol, un verbo de remate y otro mínimo.
++# Antes la causa civil se eliminaba con él (574-2025 y 10-2025, Noviembre de 2026). Ahora va a la principal con su Observación.
++_OTRO_CIVIL = re.compile(r"\b(?:juz(?:gado)?\.?|tribunal)\s+(?:de\s+)?(?:letras\s+)?(?:en\s+lo\s+)?(?:civil|letras)\b(?!\s+(?:de\s+)?(?:cobranza|del\s+trabajo))", re.I)
++
++
++# "participar en la subasta" no cuenta. Lo dice también un partidor que nombra al juzgado que lo designó.
++_REMATARA = re.compile(r"\b(?:rem[aá]t\w*|sub[aá]st(?!a\b)\w*|(?:se|p[uú]blica)\s+subasta\b)", re.I)
++
++
++def trae_otro_civil(texto: str) -> bool:
++    """True si el aviso trae, después de su primer mínimo, otro remate de un juzgado civil o de letras."""
++    mi = re.search(r"m[ií]nim[oa]", texto, re.I)
++    if not mi:
++        return False
++    for t in _OTRO_CIVIL.finditer(texto, mi.end()):
++        cola = texto[t.start():]
++        if (_REMATARA.search(cola[:700]) and re.search(r"m[ií]nim[oa]", cola, re.I)
++                and any(not _VOL_ROL.search(r[4]) for r in roles_en(cola))):
++            return True
++    return False
++
++
++# Con esta frase motor/filtros.py lo trata como los demás avisos pegados. "Eliminado" le dice que la comuna puede ser del otro.
++PEGADO_A_ELIMINADO = "Corte del aviso dudoso. Dos roles distintos en un mismo trozo, pegado a un aviso que se elimina."
+ _VOL_ROL = re.compile(r"\bV\s*-?\s*\d")
+ _VOL_TEXTO = re.compile(r"(?<![A-Za-z\d-])V\s*-\s*\d{1,6}\s*-\s*(?:19|20)\d\d(?!\d)")
+ 
+@@ -268,23 +293,28 @@
+     for a in avisos:
+         ex = _extraer(a.texto, fecha)
+         tribunal = (ex.get("tribunal") or {}).get("valor")
+-        if es_partidor(tribunal, a.texto):
++        pegado = trae_otro_civil(a.texto)
++        if not pegado and es_partidor(tribunal, a.texto):
+             partidores.append(a.orden)
+             continue
+-        if es_voluntaria(a.rol, a.rol_impreso, a.texto):
++        if not pegado and es_voluntaria(a.rol, a.rol_impreso, a.texto):
+             voluntarias.append(a.orden)
+             continue
+         # Ciclo 2, tanda 7, PL1. Juzgado de Policía Local, se elimina del todo (decisión de Diego del 14 de Noviembre de 2026).
+-        if tribunal and re.search(r"(?i)polic[ií]a\s+local", tribunal):
++        if not pegado and tribunal and re.search(r"(?i)polic[ií]a\s+local", tribunal):
+             policia_local.append(a.orden)
+             continue
+         # Ciclo 2, tanda 8, NC1. Cobranza Laboral, Familia y Letras del Trabajo, se eliminan del todo (Diego, 16 de Noviembre).
+-        if tribunal and re.search(r"(?i)cobranza\s+laboral|juzgado\s+de\s+familia|letras\s+del\s+trabajo", tribunal):
++        if not pegado and tribunal and re.search(r"(?i)cobranza\s+laboral|juzgado\s+de\s+familia|letras\s+del\s+trabajo", tribunal):
+             no_civiles.append(a.orden)
+             continue
+         alertas = [t for _, t in ex.get("alertas") or []]
+         alertas += [t for _, t in alertas_union.get(a.orden, [])]
+-        if a.revisar:
++        elimina = es_partidor(tribunal, a.texto) or es_voluntaria(a.rol, a.rol_impreso, a.texto) or bool(
++            tribunal and re.search(r"(?i)polic[ií]a\s+local|cobranza\s+laboral|juzgado\s+de\s+familia|letras\s+del\s+trabajo", tribunal))
++        if pegado and elimina:
++            alertas.append(PEGADO_A_ELIMINADO)
++        elif a.revisar:
+             alertas.append(f"Corte del aviso dudoso. {a.revisar[:1].upper()}{a.revisar[1:]}.")
+         rs = roles_del_aviso(a.texto)
+         if len(rs) > 1:
+diff -ru '--exclude=__pycache__' '--exclude=logs' '--exclude=config.py' '--exclude=Informe final' pub/motor/filtros.py t14/motor/filtros.py
+--- pub/motor/filtros.py	2026-12-28 23:51:15.000000000 +0000
++++ t14/motor/filtros.py	2026-12-29 02:07:10.893284195 +0000
+@@ -644,6 +644,33 @@
+     fecha_lote = min((r["fecha"] for r in resultados), default=date.today().isoformat())
+     for c in causas.values():
+         eds = sorted({av.get("edicion", "") for av in c["avisos"]} - {""})
++        rol, anio, tribunal = c["rol"], c["año"], c["tribunal"]
++        base = {"rol": rol, "año": anio, "tribunal": tribunal}
++        # 0. Salvaguarda (17 de Octubre). Desde la tanda 14 va antes de los derechos, los terrenos, la tabla aparte y las ya
++        #    informadas. Antes, si el primero de los dos avisos era uno de esos, el segundo se perdía sin aviso.
++        #    Un trozo con dos roles que el cortador no pudo separar puede traer DOS avisos
++        #    pegados. Nunca se descarta, porque el segundo aviso se perdería en silencio (16-10, el 1442-2024 de Buin
++        #    llevaba pegado el 1177-2025 de Viña del Mar). Va a la tabla principal con todas sus direcciones, para revisar.
++        if any("roles distintos en un mismo trozo" in a for a in c["alertas"]):
++            roles = sorted({f"{r[0]}-{r[1]}" for av in c["avisos"] for r in _roles_impresos(av["texto"])})
++            props = propiedades(c)
++            # Ciclo 2, tanda 8, PG1. Pegado con todas sus comunas comprobadas fuera de la RM, a Descartadas.
++            _cs = [(p.get("comuna") or "").strip() for p in props]
++            #  No vale si va pegado a un aviso que se elimina, porque la comuna puede ser la del otro (tanda 14).
++            _otro = any("pegado a un aviso que se elimina" in a for a in c["alertas"])
++            if not _otro and _cs and all(_cs) and not any(_normalizar_comuna(x) in _COMUNAS_RM_NORM for x in _cs):
++                descartados.append({**base, "motivo": "Propiedad fuera de RM: " + _unir(_cs)
++                                    + f". Aviso pegado a otro (roles {' y '.join(roles)})", "monto": None})
++                continue
++            dem, ddo = partir_caratula(c.get("caratula") or "")
++            principal.append({**base, "corte": (corte_de(tribunal) or "") if tribunal else "", "demandante": dem, "demandado": ddo,
++                              "direccion": _unir(p["direccion"] for p in props), "comuna": _unir(p["comuna"] for p in props),
++                              "fojas": _unir(f for p in props for f in p["fojas"]),
++                              "observaciones": f"Este aviso venía pegado a otro ({'roles' if len(roles) > 1 else 'rol'} {' y '.join(roles)}) y el programa no pudo "
++                                               "separarlos. Revisar ambos en el diario. No se le aplicaron los filtros.",
++                              "revisar": True, "region_rm": True, "n_propiedades": len(props), "cbr_anio": None,
++                              "ediciones": sorted({av.get("edicion", "") for av in c["avisos"]} - {""})})
++            continue
+         # Tanda 10, DR1. Remates de derechos a Descartadas (Diego, 21 de Diciembre de 2026). No se anotan en la memoria. Un aviso
+         # pegado a otro o con varios remates sigue el camino de siempre, para no perder lo que venga con él.
+         _dr = [remate_de_derechos(av["texto"]) if (av.get("n_remates") or 1) == 1 else None for av in c["avisos"]]
+@@ -678,35 +705,12 @@
+                                   "ediciones": eds})
+             log.debug("  Ya informada en los últimos %d días: ROL %s-%s — %s", DIAS_YA_INFORMADA, c["rol"], c["año"], c["tribunal"])
+             continue
+-        rol, anio, tribunal = c["rol"], c["año"], c["tribunal"]
+-        base = {"rol": rol, "año": anio, "tribunal": tribunal}
+         obs, revisar = [], False
+         for a in c["alertas"]:
+             t, r = traducir_alerta(a)
+             if t and t not in obs:
+                 obs.append(t)
+             revisar = revisar or (r and t is not None)
+-        # 0. Salvaguarda (17 de Octubre). Un trozo con dos roles que el cortador no pudo separar puede traer DOS avisos
+-        #    pegados. Nunca se descarta, porque el segundo aviso se perdería en silencio (16-10, el 1442-2024 de Buin
+-        #    llevaba pegado el 1177-2025 de Viña del Mar). Va a la tabla principal con todas sus direcciones, para revisar.
+-        if any("roles distintos en un mismo trozo" in a for a in c["alertas"]):
+-            roles = sorted({f"{r[0]}-{r[1]}" for av in c["avisos"] for r in _roles_impresos(av["texto"])})
+-            props = propiedades(c)
+-            # Ciclo 2, tanda 8, PG1. Pegado con todas sus comunas comprobadas fuera de la RM, a Descartadas.
+-            _cs = [(p.get("comuna") or "").strip() for p in props]
+-            if _cs and all(_cs) and not any(_normalizar_comuna(x) in _COMUNAS_RM_NORM for x in _cs):
+-                descartados.append({**base, "motivo": "Propiedad fuera de RM: " + _unir(_cs)
+-                                    + f". Aviso pegado a otro (roles {' y '.join(roles)})", "monto": None})
+-                continue
+-            dem, ddo = partir_caratula(c.get("caratula") or "")
+-            principal.append({**base, "corte": (corte_de(tribunal) or "") if tribunal else "", "demandante": dem, "demandado": ddo,
+-                              "direccion": _unir(p["direccion"] for p in props), "comuna": _unir(p["comuna"] for p in props),
+-                              "fojas": _unir(f for p in props for f in p["fojas"]),
+-                              "observaciones": f"Este aviso venía pegado a otro (roles {' y '.join(roles)}) y el programa no pudo "
+-                                               "separarlos. Revisar ambos en el diario. No se le aplicaron los filtros.",
+-                              "revisar": True, "region_rm": True, "n_propiedades": len(props), "cbr_anio": None,
+-                              "ediciones": sorted({av.get("edicion", "") for av in c["avisos"]} - {""})})
+-            continue
+         # 1. Corte (solo RM). Tribunal no leído o corte desconocida, la causa se queda con su observación.
+         corte = ""
+         if not tribunal:
+diff -ru '--exclude=__pycache__' '--exclude=logs' '--exclude=config.py' '--exclude=Informe final' pub/motor/partidor.py t14/motor/partidor.py
+--- pub/motor/partidor.py	2026-12-28 23:51:15.000000000 +0000
++++ t14/motor/partidor.py	2026-12-29 02:07:10.893284195 +0000
+@@ -16,6 +16,11 @@
+ PARTICION = re.compile(r"\bJUEZA?\s+(?:[ÁA]RBITRO|PARTIDORA?)\b|\bANTE\s+(?:EL\s+|LA\s+)?[ÁA]RBITRO\b|\bPARTICI[OÓ]N\b|\bPARTICIONAL\b", re.I)
+ 
+ 
++# Tanda 14. "PARTIDOR EDUARDO ESPINOSA G. rematará", sin la palabra juez, al comienzo del aviso (13 de Noviembre de 2026).
++_PARTIDOR_SOLO = re.compile(r"\W*(?:(?:EXTRACTO|REMATE)\W+)?PARTIDORA?\s+[A-ZÁÉÍÓÚÑ]")
++
++
+ def es_partidor(tribunal: str | None, texto: str) -> bool:
+     t = normalizar(tribunal)
+-    return t.startswith(("juez partidor", "jueza partidora", "juez arbitro", "jueza arbitro")) or bool(PARTICION.search(texto[:300]))
++    return t.startswith(("juez partidor", "jueza partidora", "juez arbitro", "jueza arbitro")) or bool(PARTICION.search(texto[:300])) \
++        or bool(_PARTIDOR_SOLO.match(texto))
+Only in t14/pruebas: test_tanda14.py
