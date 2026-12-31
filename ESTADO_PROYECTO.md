@@ -10,18 +10,17 @@ Regla del prompt de apertura (pedida por Diego el 10 de Noviembre de 2026). Cada
 
 Regla del cierre de cada mensaje (pedida por Diego el 10 de Noviembre de 2026). Cada mensaje de Claude termina con el punteo "Dónde estamos y orden de lo que viene", con lo hecho, lo que sigue en orden y los pendientes de la línea de trabajo, según el estado real comprobado.
 
-### Resumen vigente al 31 de Diciembre de 2026, 12:26 (tanda 15 pasó su corrida real, tanda 14 en el disco sin publicar)
+### Resumen vigente al 31 de Diciembre de 2026, 12:55 (tandas 15 y 14 publicadas, tanda 16 en el disco)
 
 - Corridas del 30 y del 31. Primer intento, correo a las 5:05 (Supabase, Gmail y Excel, sin log). Comparadas con el diario leído en el visor, un solo bloque B11 cada día. Todo lo impreso está en el Excel o tiene su regla, y ninguna fila es un remate falso. El 30, 2 nuevas (11737-2024 y 10851-2025) y 1 tasación, 29 en Diciembre. El 31, 0 nuevas y 0 tasaciones.
 - 11737-2024 (2° Civil). Salió sin dirección porque el diario imprimió "ubicado en N° 1617 del 16 piso", sin la palabra departamento. Leído a mano en el aviso, es el N° 1617 del Edificio Independencia Park, Leonor Cepeda 952, Independencia. Inmobiliaria Caleuche Limitada con Cima Consultores Ltda.
-- Git. main en 46366da, igual a origin/main. En el disco, sin publicar, la tanda 14 con sus documentos y lo de la ronda de romper.
+- Git. main en 1dc52e5, igual a origin/main. En el disco, sin publicar, la tanda 16 (motor/partidor.py y pruebas/test_tanda16.py) y sus documentos.
 - Tanda 15. Pasó. Ficha completa en HISTORIAL_TANDAS.
-- Tanda 14. En el disco sobre la 15 (motor/cortador.py, edicion.py, filtros.py y partidor.py, y pruebas/test_tanda14.py). Medida de nuevo, cambian las mismas 9 causas en 75 ediciones y pasan las 30 pruebas. Prompt maestro 5.18. Se publica con Claude Code desde la rama tanda14. Si git log la muestra, ya quedó publicada.
-- Prueba antes de unir a main. prueba_entrada.yml desde la rama con la fecha 2026-12-31. Se espera "Bloques B11. 21 avisos cortados, 20 causas". No cobra.
+- Tanda 14. Publicada el 31 de Diciembre, f6084ef (código), 5607703 (ronda de romper) y 1dc52e5 (documentos). La edición real del 31 se leyó bien desde la rama (ejecución 52992695328). Falta su primera corrida real.
+- Tanda 16. Nada ante un árbitro sale en el Excel (decisión de Diego del 31 de Diciembre). En el disco, probada, 31 pruebas bien, prompt maestro 5.19. Se publica con Claude Code desde la rama tanda16. Si git log la muestra, ya quedó publicada. En la primera corrida con ella, Olivero con Oliveros no aparece en ninguna tabla.
 - Cifras esperadas de la primera corrida con la tanda 14. Código 0 y correo al primer intento. Un aviso o dos más de lo normal en "avisos cortados" los días con partidores. Ningún partidor en la principal. Puede repetirse unos días una causa con la Observación "venía pegado a otro".
 - Cambio de año. Revisado el 31 de Diciembre. El código no tiene el 2026 fijo, las fechas de Ya informadas cruzan bien el año y el tope del año de dominio se mueve solo.
-- Lo que sigue, en orden. 1) Publicar la tanda 14. 2) Revisar su primera corrida y completar su ficha. 3) Agendar_Remates, en su propio chat. Comparte la falla del 27 y el corte, y hay que mirar si también lee páginas de otra sección.
-- Decisión pendiente. Si el "Tribunal Arbitral" (Olivero con Oliveros) también se elimina, como los de juez árbitro. Hoy sale en Sin rol. Detalle en "En espera" de HISTORIAL_TANDAS.
+- Lo que sigue, en orden. 1) Publicar la tanda 16. 2) Revisar la primera corrida de las tandas 14 y 16 y completar sus fichas. 3) Agendar_Remates, en su propio chat. Comparte la falla del 27 y el corte, y hay que mirar si también lee páginas de otra sección.
 
 ## En qué estamos
 

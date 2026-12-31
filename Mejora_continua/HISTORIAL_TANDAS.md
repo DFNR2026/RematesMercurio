@@ -329,7 +329,7 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 **Corrida real.** Pendiente.
 
-**Commits.** Pendiente. El 29 de Diciembre cedió su turno a la tanda 15, por la regla de un cambio de código por noche. El 31 se puso en el disco sobre la tanda 15 y se midió de nuevo. Las mismas 9 causas y 30 pruebas bien.
+**Commits.** f6084ef (código y prueba), 5607703 (ronda de romper y medición) y 1dc52e5 (documentos), publicados el 31 de Diciembre de 2026. Antes de unir a main se leyó la edición real de ese día desde la rama tanda14 (ejecución 52992695328, bloque B11, 21 avisos y 20 causas). El 29 de Diciembre cedió su turno a la tanda 15, por la regla de un cambio de código por noche. El 31 se puso en el disco sobre la tanda 15 y se midió de nuevo. Las mismas 9 causas y 30 pruebas bien.
 
 ---
 
@@ -353,9 +353,25 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 ---
 
+## Ciclo 3, tanda 16. Nada ante un árbitro sale en el Excel (31 de Diciembre de 2026)
+
+**Qué busca arreglar.** "Olivero con Oliveros", un remate ante un tribunal arbitral, salía en Sin rol. Diego decidió que no salga nada de eso. Los de "juez árbitro" ya se eliminaban desde Octubre.
+
+**Cambio.**
+- (AR1) Antes, el árbitro se buscaba solo al comienzo del aviso y no se reconocía "TRIBUNAL ARBITRAL". Ahora se busca en todo el aviso. Si nombra además un juzgado que no sea el que designó al árbitro, no se elimina por esto, porque puede ser una causa civil con otro aviso pegado detrás.
+
+**Resultado medido.** En 75 ediciones dejan de salir 3 avisos distintos, los tres ante árbitro. Olivero con Oliveros, Fuenzalida Urrejola 1077 (La Cisterna, 14 al 17 de Diciembre, en Sin rol) y 4079-2023 (18 de Octubre, en la principal). Nada más cambia. En 4.220 combinaciones de una causa civil con un aviso arbitral pegado detrás, 0 eliminadas por la regla. 31 pruebas bien. Prueba nueva test_tanda16.
+
+**Corrida real.** Pendiente.
+
+**Commits.** Pendiente.
+
+---
+
 ## En espera
 
-- (31 de Diciembre de 2026) "REMATE TRIBUNAL ARBITRAL Marcelo Chandia Peña" sale en Sin rol (Olivero con Oliveros, 30 y 31 de Diciembre, y 5 días desde el 22 de Octubre). Es un remate real ante árbitro. Los de juez árbitro se eliminan por decisión de Diego del 17 de Octubre, y este se escapa porque no dice "juez árbitro". Falta que Diego decida si también se elimina.
+- (31 de Diciembre de 2026) 11737-2024 salió sin dirección el 30. El aviso la trae, pero el diario imprimió "ubicado en N° 1617 del 16 piso, del Edificio Independencia Park, con acceso por calle Leonor Cepeda N° 952", sin la palabra departamento. Falta ver qué respondió la IA y por qué el código no lo pudo comprobar. Con la captura del 30.
+- (31 de Diciembre de 2026) "REMATE TRIBUNAL ARBITRAL Marcelo Chandia Peña" sale en Sin rol (Olivero con Oliveros, 30 y 31 de Diciembre, y 5 días desde el 22 de Octubre). Es un remate real ante árbitro. Los de juez árbitro se eliminan por decisión de Diego del 17 de Octubre, y este se escapa porque no dice "juez árbitro". Decidido el mismo día, no sale nada de árbitros. Tanda 16.
 
 Cuatro detalles vistos el 22 de Diciembre de 2026, medidos en 813 avisos distintos de 33 ediciones. No se arreglan por ahora, por ser muy pocos y sin daño en el Excel.
 
