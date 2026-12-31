@@ -16,6 +16,11 @@ def normalizar(t: str | None) -> str:
 PARTICION = re.compile(r"\bJUEZA?\s+(?:[ÁA]RBITRO|PARTIDORA?)\b|\bANTE\s+(?:EL\s+|LA\s+)?[ÁA]RBITRO\b|\bPARTICI[OÓ]N\b|\bPARTICIONAL\b", re.I)
 
 
+# Tanda 14. "PARTIDOR EDUARDO ESPINOSA G. rematará", sin la palabra juez, al comienzo del aviso (13 de Noviembre de 2026).
+_PARTIDOR_SOLO = re.compile(r"\W*(?:(?:EXTRACTO|REMATE)\W+)?PARTIDORA?\s+[A-ZÁÉÍÓÚÑ]")
+
+
 def es_partidor(tribunal: str | None, texto: str) -> bool:
     t = normalizar(tribunal)
-    return t.startswith(("juez partidor", "jueza partidora", "juez arbitro", "jueza arbitro")) or bool(PARTICION.search(texto[:300]))
+    return t.startswith(("juez partidor", "jueza partidora", "juez arbitro", "jueza arbitro")) or bool(PARTICION.search(texto[:300])) \
+        or bool(_PARTIDOR_SOLO.match(texto))

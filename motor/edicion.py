@@ -230,6 +230,31 @@ def _direccion(texto: str, n: int, cliente, ia: dict) -> tuple:
     return None, "rojo", [DR.texto_rojo(res)]
 
 
+# Tanda 14, R2. Aviso que se elimina (partidor, voluntaria, Policía Local, Cobranza, Familia o Trabajo) y trae pegado otro remate de
+# un juzgado civil. Después del primer mínimo aparece un juzgado civil o de letras con su rol, un verbo de remate y otro mínimo.
+# Antes la causa civil se eliminaba con él (574-2025 y 10-2025, Noviembre de 2026). Ahora va a la principal con su Observación.
+_OTRO_CIVIL = re.compile(r"\b(?:juz(?:gado)?\.?|tribunal)\s+(?:de\s+)?(?:letras\s+)?(?:en\s+lo\s+)?(?:civil|letras)\b(?!\s+(?:de\s+)?(?:cobranza|del\s+trabajo))", re.I)
+
+
+# "participar en la subasta" no cuenta. Lo dice también un partidor que nombra al juzgado que lo designó.
+_REMATARA = re.compile(r"\b(?:rem[aá]t\w*|sub[aá]st(?!a\b)\w*|(?:se|p[uú]blica)\s+subasta\b)", re.I)
+
+
+def trae_otro_civil(texto: str) -> bool:
+    """True si el aviso trae, después de su primer mínimo, otro remate de un juzgado civil o de letras."""
+    mi = re.search(r"m[ií]nim[oa]", texto, re.I)
+    if not mi:
+        return False
+    for t in _OTRO_CIVIL.finditer(texto, mi.end()):
+        cola = texto[t.start():]
+        if (_REMATARA.search(cola[:700]) and re.search(r"m[ií]nim[oa]", cola, re.I)
+                and any(not _VOL_ROL.search(r[4]) for r in roles_en(cola))):
+            return True
+    return False
+
+
+# Con esta frase motor/filtros.py lo trata como los demás avisos pegados. "Eliminado" le dice que la comuna puede ser del otro.
+PEGADO_A_ELIMINADO = "Corte del aviso dudoso. Dos roles distintos en un mismo trozo, pegado a un aviso que se elimina."
 _VOL_ROL = re.compile(r"\bV\s*-?\s*\d")
 _VOL_TEXTO = re.compile(r"(?<![A-Za-z\d-])V\s*-\s*\d{1,6}\s*-\s*(?:19|20)\d\d(?!\d)")
 
@@ -269,23 +294,28 @@ def procesar(rollos: list, fecha: str, cliente=None, usar_ia: bool = True) -> di
     for a in avisos:
         ex = _extraer(a.texto, fecha)
         tribunal = (ex.get("tribunal") or {}).get("valor")
-        if es_partidor(tribunal, a.texto):
+        pegado = trae_otro_civil(a.texto)
+        if not pegado and es_partidor(tribunal, a.texto):
             partidores.append(a.orden)
             continue
-        if es_voluntaria(a.rol, a.rol_impreso, a.texto):
+        if not pegado and es_voluntaria(a.rol, a.rol_impreso, a.texto):
             voluntarias.append(a.orden)
             continue
         # Ciclo 2, tanda 7, PL1. Juzgado de Policía Local, se elimina del todo (decisión de Diego del 14 de Noviembre de 2026).
-        if tribunal and re.search(r"(?i)polic[ií]a\s+local", tribunal):
+        if not pegado and tribunal and re.search(r"(?i)polic[ií]a\s+local", tribunal):
             policia_local.append(a.orden)
             continue
         # Ciclo 2, tanda 8, NC1. Cobranza Laboral, Familia y Letras del Trabajo, se eliminan del todo (Diego, 16 de Noviembre).
-        if tribunal and re.search(r"(?i)cobranza\s+laboral|juzgado\s+de\s+familia|letras\s+del\s+trabajo", tribunal):
+        if not pegado and tribunal and re.search(r"(?i)cobranza\s+laboral|juzgado\s+de\s+familia|letras\s+del\s+trabajo", tribunal):
             no_civiles.append(a.orden)
             continue
         alertas = [t for _, t in ex.get("alertas") or []]
         alertas += [t for _, t in alertas_union.get(a.orden, [])]
-        if a.revisar:
+        elimina = es_partidor(tribunal, a.texto) or es_voluntaria(a.rol, a.rol_impreso, a.texto) or bool(
+            tribunal and re.search(r"(?i)polic[ií]a\s+local|cobranza\s+laboral|juzgado\s+de\s+familia|letras\s+del\s+trabajo", tribunal))
+        if pegado and elimina:
+            alertas.append(PEGADO_A_ELIMINADO)
+        elif a.revisar:
             alertas.append(f"Corte del aviso dudoso. {a.revisar[:1].upper()}{a.revisar[1:]}.")
         rs = roles_del_aviso(a.texto)
         if len(rs) > 1:

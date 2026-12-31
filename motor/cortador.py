@@ -66,8 +66,9 @@ _ANIO = r"((?:19|20)\d\d)(?!\d)"
 PATRONES_ROL = [
     # Rol C-1234-2025, Rol N° C-1.301-2026, rol c- 21629-2024, Rol N.° C-21650-2024, Rol: C-5107-2022, Rol N° 2087/2024, CC-936-2026
     ("ROL", re.compile(r"\bRol(?!\s+de\s+aval)\s*(?:N\.?\s*[°º]\.?)?\s*:?\s*(?:C{1,2}\s*-?\s*)?" + _NUM + r"\s*[-/]\s*" + _ANIO, re.I)),
-    # Rol C-39902025 (sin guion entre número y año)
-    ("ROL", re.compile(r"\bRol(?!\s+de\s+aval)\s*(?:N\.?\s*[°º]\.?)?\s*:?\s*C{1,2}\s*-?\s*(\d{1,5})" + _ANIO, re.I)),
+    # Rol C-39902025 (sin guion entre número y año). Tanda 14, si después viene otro guion con número no es esto
+    # ("C-11901-24" no es el 1-1901)
+    ("ROL", re.compile(r"\bRol(?!\s+de\s+aval)\s*(?:N\.?\s*[°º]\.?)?\s*:?\s*C{1,2}\s*-?\s*(\d{1,5})" + _ANIO + r"(?!(?:\s?[-/]\s?|\.)(?:20)?\d{2}(?![\d:]|\s*[°º]|\s+de\b))(?!-\d[Oo])", re.I)),
     # Rol V 310-2025 o V-310-2025 (causas voluntarias), visto el 01-09
     ("ROL", re.compile(r"\bRol\s*(?:N\.?\s*[°º]\.?)?\s*:?\s*V\s*-?\s*" + _NUM + r"\s*-\s*" + _ANIO, re.I)),
     # Rol C-1113 7-2023 (espacio dentro del número), visto el 01-09
@@ -162,8 +163,61 @@ def _paginas_de(a: int, b: int, marcas) -> list[str]:
 TRIBUNAL_MAYUSCULAS = re.compile(r"(?<=\s)(?:JUZGADO|TRIBUNAL)\s+(?:DE\s+)?[A-ZÁÉÍÓÚÑ]{3,}\b")   # sin re.I a propósito
 
 
+# Tanda 14, R1. El diario imprime en mayúsculas los primeros 20 caracteres de cada aviso, aunque corte una palabra
+# ("JUZGADO LETRAS PEÑAflor", "JUEZ ÁRBITRO JUAN MANUEL VAlenzuela"). Eso marca un comienzo aunque el aviso anterior termine en un
+# correo electrónico y sin punto. Solo cuenta si el tramo nombra un juzgado, un juez o un remate.
+_ENCABEZADO = re.compile(r"(?<=\s)[^a-záéíóúñ\s][^a-záéíóúñ]{12,80}(?=[a-záéíóúñ])")
+_ENCABEZADO_PALABRA = re.compile(
+    r"\b(?:(?:JUZGADO|TRIBUNAL|JUEZA?|[ÁA]RBITR[OA]|PARTIDORA?|REMATE|EXTRACTO|LLAMADO|NOTIFICACI[ÓO]N|PARTICI[ÓO]N|PARTICIONAL|CAUSA\s+ROL)\b"
+    r"|JUZ(?:G(?:A(?:DO?)?)?)?$)")                                          # "ANTE EL DÉCIMO TERCER JUZgado", cortado en la misma palabra
+_ORDINAL_CIFRA = re.compile(r"\d{1,2}\s*[°º]$")
+# Una palabra que deja la frase a medias. "caratulado BANCO DE CHILE CON JUEZ PÉREZ" no es otro aviso.
+_A_MEDIAS = re.compile(r"(?:(?<!\.cl)(?<!\.com)(?<!\.net),|\b(?:caratulad[oa]s?|causa|contra|con|de|del|la|el|los|las|en|por|para|y|e|a|al|ante|don|doña|denominad[oa]|edificio|condominio))\s$", re.I)
+
+
+def _inicio_encabezado(s: str) -> int | None:
+    """Dónde empieza el aviso dentro del tramo en mayúsculas. Lo que tenga un número y no sea el ordinal del juzgado (un teléfono, el
+    rol, "780.") y el "(S)" de la secretaria son del aviso anterior. None si el tramo no nombra un juzgado, un juez o un remate."""
+    k = _ENCABEZADO_PALABRA.search(s)
+    if not k:
+        return None
+    ini = 0
+    for m in re.finditer(r"\d{1,2}\s*[°º]|\S+", s[:k.start()]):
+        if not _ORDINAL_CIFRA.match(m.group(0)) and (re.search(r"\d", m.group(0)) or not re.search(r"[A-ZÁÉÍÓÚÑ]{2}", m.group(0))):
+            if not re.fullmatch(r"[A-ZÁÉÍÓÚÑ]", m.group(0)):
+                ini = m.end()
+    return ini + len(s[ini:]) - len(s[ini:].lstrip())
+
+
+def _encabezados(rollo: str, cortes: set) -> set:
+    """Comienzos de aviso que INICIO no vio, por su encabezado en mayúsculas. No cuenta uno a menos de 45 letras de un corte."""
+    out = set()
+    for m in _ENCABEZADO.finditer(rollo):
+        k = _inicio_encabezado(m.group(0))
+        if k is None:
+            continue
+        s, ini = m.group(0)[k:], m.start() + k
+        if not 13 <= len(s) <= 36 or len(re.findall(r"[A-ZÁÉÍÓÚÑ]", s)) < 11 or _A_MEDIAS.search(rollo[max(0, ini - 20):ini]):
+            continue
+        if any(abs(ini - c) < 45 for c in cortes):          # el 0 siempre está en cortes
+            continue
+        out.add(ini)
+    return out
+
+
+# Tanda 14, R5. Un rol con el año a medias ("C-11901-24", "C-11901-2O24"). No se adivina el año, pero cuenta como otro rol para
+# saber si un trozo trae dos avisos pegados.
+_ROL_A_MEDIAS = re.compile(r"\b(?:rol|rit|causa|autos|expediente)\b\W{0,4}(?:N\W{0,4})?C{1,2}\s*-?\s*(\d{1,2}\.\d{3}|\d{3,6})\s*[-/.]\s*"
+                           r"(?:(?:20\s?)?\d{2}(?![\d:]|\.\d)|\dO\d\d)(?!\s*[°º])", re.I)
+
+
+def _rol_a_medias(texto: str, rol: str) -> bool:
+    return any(m.group(1).replace(".", "").lstrip("0") != rol for m in _ROL_A_MEDIAS.finditer(texto))
+
+
 def cortar(rollo: str, marcas) -> list[Aviso]:
-    cortes = sorted({0} | {m.start() for m in INICIO.finditer(rollo)})
+    cortes = {0} | {m.start() for m in INICIO.finditer(rollo)}
+    cortes = sorted(cortes | _encabezados(rollo, cortes))
     trozos = [(a, b) for a, b in zip(cortes, cortes[1:] + [len(rollo)])]
     # Unir fragmentos mínimos ("REMATE." suelto) con el trozo siguiente
     unidos = []
@@ -211,6 +265,8 @@ def cortar(rollo: str, marcas) -> list[Aviso]:
             continue
         rs = roles_en(t)
         dist = _distintos(rs)
+        if not motivo and len(dist) == 1 and _rol_a_medias(t, dist[0][1]):
+            motivo = "dos roles distintos en un mismo trozo, uno de ellos mal impreso"
         if not motivo and re.search(r"[a-záéíóúñ]-$", t):
             motivo = "el aviso termina con una palabra cortada. Puede faltarle su continuación (columnas desordenadas)"
         if not motivo and re.match(r"[a-záéíóúñ]", t):

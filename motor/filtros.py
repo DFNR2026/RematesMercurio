@@ -661,9 +661,36 @@ def aplicar(resultados: list, historico: dict, corte_de=None) -> dict:
     fecha_lote = min((r["fecha"] for r in resultados), default=date.today().isoformat())
     for c in causas.values():
         eds = sorted({av.get("edicion", "") for av in c["avisos"]} - {""})
+        rol, anio, tribunal = c["rol"], c["año"], c["tribunal"]
+        base = {"rol": rol, "año": anio, "tribunal": tribunal}
+        # 0. Salvaguarda (17 de Octubre). Desde la tanda 14 va antes de los derechos, los terrenos, la tabla aparte y las ya
+        #    informadas. Antes, si el primero de los dos avisos era uno de esos, el segundo se perdía sin aviso.
+        #    Un trozo con dos roles que el cortador no pudo separar puede traer DOS avisos
+        #    pegados. Nunca se descarta, porque el segundo aviso se perdería en silencio (16-10, el 1442-2024 de Buin
+        #    llevaba pegado el 1177-2025 de Viña del Mar). Va a la tabla principal con todas sus direcciones, para revisar.
+        if any("roles distintos en un mismo trozo" in a for a in c["alertas"]):
+            roles = sorted({f"{r[0]}-{r[1]}" for av in c["avisos"] for r in _roles_impresos(av["texto"])})
+            props = propiedades(c)
+            # Ciclo 2, tanda 8, PG1. Pegado con todas sus comunas comprobadas fuera de la RM, a Descartadas.
+            _cs = [(p.get("comuna") or "").strip() for p in props]
+            #  No vale si va pegado a un aviso que se elimina, porque la comuna puede ser la del otro (tanda 14).
+            _otro = any("pegado a un aviso que se elimina" in a for a in c["alertas"])
+            if not _otro and _cs and all(_cs) and not any(_normalizar_comuna(x) in _COMUNAS_RM_NORM for x in _cs):
+                descartados.append({**base, "motivo": "Propiedad fuera de RM: " + _unir(_cs)
+                                    + f". Aviso pegado a otro (roles {' y '.join(roles)})", "monto": None})
+                continue
+            dem, ddo = partir_caratula(c.get("caratula") or "")
+            principal.append({**base, "corte": (corte_de(tribunal) or "") if tribunal else "", "demandante": dem, "demandado": ddo,
+                              "direccion": _unir(p["direccion"] for p in props), "comuna": _unir(p["comuna"] for p in props),
+                              "fojas": _unir(f for p in props for f in p["fojas"]),
+                              "observaciones": f"Este aviso venía pegado a otro ({'roles' if len(roles) > 1 else 'rol'} {' y '.join(roles)}) y el programa no pudo "
+                                               "separarlos. Revisar ambos en el diario. No se le aplicaron los filtros.",
+                              "revisar": True, "region_rm": True, "n_propiedades": len(props), "cbr_anio": None,
+                              "ediciones": sorted({av.get("edicion", "") for av in c["avisos"]} - {""})})
+            continue
         # Tanda 15. Va a Descartadas con su motivo, para que quede a la vista.
         if c["avisos"] and all(no_es_remate(av["texto"]) for av in c["avisos"]):
-            descartados.append({"rol": c["rol"], "año": c["año"], "tribunal": c["tribunal"], "motivo": MOTIVO_NO_REMATE, "monto": None})
+            descartados.append({**base, "motivo": MOTIVO_NO_REMATE, "monto": None})
             continue
         # Tanda 10, DR1. Remates de derechos a Descartadas (Diego, 21 de Diciembre de 2026). No se anotan en la memoria. Un aviso
         # pegado a otro o con varios remates sigue el camino de siempre, para no perder lo que venga con él.
@@ -699,35 +726,12 @@ def aplicar(resultados: list, historico: dict, corte_de=None) -> dict:
                                   "ediciones": eds})
             log.debug("  Ya informada en los últimos %d días: ROL %s-%s — %s", DIAS_YA_INFORMADA, c["rol"], c["año"], c["tribunal"])
             continue
-        rol, anio, tribunal = c["rol"], c["año"], c["tribunal"]
-        base = {"rol": rol, "año": anio, "tribunal": tribunal}
         obs, revisar = [], False
         for a in c["alertas"]:
             t, r = traducir_alerta(a)
             if t and t not in obs:
                 obs.append(t)
             revisar = revisar or (r and t is not None)
-        # 0. Salvaguarda (17 de Octubre). Un trozo con dos roles que el cortador no pudo separar puede traer DOS avisos
-        #    pegados. Nunca se descarta, porque el segundo aviso se perdería en silencio (16-10, el 1442-2024 de Buin
-        #    llevaba pegado el 1177-2025 de Viña del Mar). Va a la tabla principal con todas sus direcciones, para revisar.
-        if any("roles distintos en un mismo trozo" in a for a in c["alertas"]):
-            roles = sorted({f"{r[0]}-{r[1]}" for av in c["avisos"] for r in _roles_impresos(av["texto"])})
-            props = propiedades(c)
-            # Ciclo 2, tanda 8, PG1. Pegado con todas sus comunas comprobadas fuera de la RM, a Descartadas.
-            _cs = [(p.get("comuna") or "").strip() for p in props]
-            if _cs and all(_cs) and not any(_normalizar_comuna(x) in _COMUNAS_RM_NORM for x in _cs):
-                descartados.append({**base, "motivo": "Propiedad fuera de RM: " + _unir(_cs)
-                                    + f". Aviso pegado a otro (roles {' y '.join(roles)})", "monto": None})
-                continue
-            dem, ddo = partir_caratula(c.get("caratula") or "")
-            principal.append({**base, "corte": (corte_de(tribunal) or "") if tribunal else "", "demandante": dem, "demandado": ddo,
-                              "direccion": _unir(p["direccion"] for p in props), "comuna": _unir(p["comuna"] for p in props),
-                              "fojas": _unir(f for p in props for f in p["fojas"]),
-                              "observaciones": f"Este aviso venía pegado a otro (roles {' y '.join(roles)}) y el programa no pudo "
-                                               "separarlos. Revisar ambos en el diario. No se le aplicaron los filtros.",
-                              "revisar": True, "region_rm": True, "n_propiedades": len(props), "cbr_anio": None,
-                              "ediciones": sorted({av.get("edicion", "") for av in c["avisos"]} - {""})})
-            continue
         # 1. Corte (solo RM). Tribunal no leído o corte desconocida, la causa se queda con su observación.
         corte = ""
         if not tribunal:
