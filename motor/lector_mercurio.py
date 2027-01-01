@@ -137,17 +137,29 @@ async def _abrir(page: Page, url: str) -> None:
     await _esperar_texto(page)
 
 
+async def _apretar(boton) -> None:
+    """Aprieta un botón del diario. Si una ventana cualquiera lo tapa, lo aprieta directo, sin tocar la ventana (1 de Enero de 2027).
+    Primero prueba sin apretar (trial), para no apretar nunca dos veces."""
+    try:
+        await boton.click(trial=True, timeout=5_000)
+    except PlaywrightTimeout:
+        avance("Algo tapa un botón del diario. Se aprieta directo")
+        await boton.dispatch_event("click", timeout=10_000)
+        return
+    await boton.click()
+
+
 async def _login(page: Page) -> None:
     if not config.MERCURIO_USER or not config.MERCURIO_PASS:
         raise RuntimeError("Faltan MERCURIO_USER y MERCURIO_PASS en config.py")
-    await page.locator("#openPram > span").click()
+    await _apretar(page.locator("#openPram > span"))
     await page.wait_for_timeout(1000)
     await page.locator("#txtUsername").fill(config.MERCURIO_USER)
     await page.locator("#txtPassword").fill(config.MERCURIO_PASS)
     # Falla del 31 de Diciembre de 2026. Aquí se esperaba que la página cargara por completo, con fotos, publicidad y letras de otros
     # sitios, y una de esas piezas no llegó a tiempo. Ahora basta con que el diario responda y llegue el texto de la página.
     async with page.expect_navigation(timeout=30_000, wait_until="commit"):
-        await page.locator("#gopram").click()
+        await _apretar(page.locator("#gopram"))
     await _esperar_texto(page)
     await page.wait_for_timeout(1500)
     for _ in range(2):
@@ -176,7 +188,7 @@ async def _activar_hd(page: Page, url_pagina: str) -> None:
             boton = page.locator(selector).first
             try:
                 if await boton.is_visible(timeout=4000):
-                    await boton.click()
+                    await _apretar(boton)
                     avance(f"Botón HD presionado (intento {intento}, selector {selector})")
                     break
             except Exception:
