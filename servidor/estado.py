@@ -4,7 +4,7 @@ La dirección y la clave vienen de las variables de entorno SUPABASE_URL y SUPAB
 (secretos de GitHub). Nunca se imprimen.
 """
 from __future__ import annotations
-import http.client, os, time, urllib.error, urllib.parse, urllib.request
+import http.client, json, os, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 BUCKET = "mercurio"
@@ -65,6 +65,21 @@ def subir(local: Path, remoto: str, tipo: str = "application/octet-stream") -> N
             raise RuntimeError(f"Supabase no guardó {remoto} (respuesta {respuesta})")
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"Supabase no guardó {remoto} (respuesta {e.code}). {e.read()[:300]!r}") from None
+
+
+def enlace(remoto: str, segundos: int, nombre: str) -> str:
+    """Enlace firmado para descargar un archivo del bucket privado sin clave, por el tiempo pedido (1 de Enero de 2027, columna
+    Carta del Excel). Solo abre ese archivo."""
+    base = os.environ["SUPABASE_URL"].strip().rstrip("/")
+    req = urllib.request.Request(f"{base}/storage/v1/object/sign/{BUCKET}/{urllib.parse.quote(remoto)}",
+                                 data=json.dumps({"expiresIn": segundos}).encode(), method="POST",
+                                 headers=_cabeceras() | {"Content-Type": "application/json"})
+    try:
+        firmado = json.loads(_abrir(req, 60)[1])["signedURL"]
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"Supabase no dio el enlace de {remoto} (respuesta {e.code})") from None
+    firmado = urllib.parse.quote(firmado, safe="/?=&%.-_~+")          # Supabase devuelve la ruta con sus espacios
+    return f"{base}/storage/v1{firmado}&download={urllib.parse.quote(nombre)}"
 
 
 def subir_texto(texto: str, remoto: str) -> None:

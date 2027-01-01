@@ -217,6 +217,13 @@ def main() -> None:
             tasar_causas(causas, metricas)
         except Exception as e:
             print(f"  Tasación omitida por un error ({type(e).__name__}). El informe sale igual.")
+        # Carta ANTES del remate para el demandado (1 de Enero de 2027). Sin Supabase no hace nada. Nunca detiene el informe.
+        try:
+            from motor.carta import preparar
+            k = preparar(causas)
+            print(f"  Cartas creadas {k['cartas']}. Causas sin carta {k['sin_carta']}. Fallas {k['fallas']}.")
+        except Exception as e:
+            print(f"  Cartas omitidas por un error ({type(e).__name__}). El informe sale igual.")
         ruta = generar_reporte(causas, metricas=metricas)
         print(f"  Informe: {ruta}")
         print(f"  Tiempo total: {int(time.time() - t0)} s")

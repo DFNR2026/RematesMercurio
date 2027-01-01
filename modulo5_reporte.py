@@ -145,6 +145,8 @@ _COLUMNAS_TASACION = [
     ("Valor CLP",       "tas_clp",            15,  '#,##0'),
     ("Informe",         "tas_link",           12,  None),
 ]
+# Carta ANTES del remate (motor/carta.py, 1 de Enero de 2027). Va justo antes de Observaciones, solo si se crearon cartas.
+_COLUMNAS_CARTA = [("Carta", "carta_texto", 16, None)]
 _FILL_AMARILLO = PatternFill("solid", fgColor="FFFF00")
 _FONT_LINK     = Font(size=10, color="0563C1", underline="single")
 
@@ -328,9 +330,9 @@ def _reubicar_tablas_de_abajo(ws, inicio_sr: int, fin_sr: int) -> None:
 
 
 def _columnas_para(causas: list[dict]) -> list:
-    if not any("tas_uf" in c for c in causas):
-        return _COLUMNAS
-    return _COLUMNAS[:-1] + _COLUMNAS_TASACION + _COLUMNAS[-1:]
+    tasacion = _COLUMNAS_TASACION if any("tas_uf" in c for c in causas) else []
+    carta = _COLUMNAS_CARTA if any(c.get("carta_texto") for c in causas) else []
+    return _COLUMNAS[:-1] + tasacion + carta + _COLUMNAS[-1:]
 
 
 # ─────────────────────────────────────────────────────────────────
@@ -398,6 +400,9 @@ def _escribir_hoja_datos(wb: openpyxl.Workbook, causas: list[dict], nombre: str,
             if campo == "tas_link" and valor:
                 cell.value = "Ver informe"
                 cell.hyperlink = valor
+                cell.font = _FONT_LINK
+            if campo == "carta_texto" and causa.get("carta_link"):
+                cell.hyperlink = causa["carta_link"]
                 cell.font = _FONT_LINK
 
         ws.row_dimensions[row_idx].height = 16
