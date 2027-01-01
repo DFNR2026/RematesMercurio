@@ -245,7 +245,7 @@ def verificar_inmueble(x: dict, texto: str) -> dict:
             if not _UNIDAD.search(norm(unidad)) or ((unidad_clave(unidad) or ("",))[0] not in tipos_frase
                                                     and not _unidad_impresa(unidad, texto)):
                 # el tipo de la unidad (departamento, casa, oficina) debe ser el que dice su frase, no otro
-                motivos.append("La unidad que dio la IA no trae su tipo (departamento, casa, oficina) en la frase.")
+                motivos.append(_SIN_TIPO)
             nums = {f.lstrip("0") or "0" for f in numeros_en(fu)}
             for n in re.findall(r"\d+", unidad):
                 if (n.lstrip("0") or "0") not in nums:
@@ -303,6 +303,43 @@ def _nums(x: dict) -> list:
     return [(n.lstrip("0") or "0") for n in re.findall(r"\d+", _MILES.sub("", x.get("numero") or ""))]
 
 
+# Tanda 17 (31 de Diciembre de 2026). Las dos lecturas daban la misma calle, número, comuna y número de unidad, y solo cambiaba la
+# palabra ("departamento 1617" y "N° 1617 del 16 piso", rol 11737-2024, "casa 51" y "unidad 51", 15663-2025). Quedaba sin dirección.
+_TIPO_GENERICO = ("", "unidad", "vivienda")
+_SIN_TIPO = "La unidad que dio la IA no trae su tipo (departamento, casa, oficina) en la frase."
+
+
+_TERRENO = ("lote", "sitio", "parcela")
+
+
+def _con_letra(unidad: str | None) -> tuple:
+    """El número de la unidad con la letra que lleve pegada, para no juntar "302 A" con "302 B" ni "A13" con "B13"."""
+    m = re.search(r"([A-Za-z]?)\s?-?\s?(?<!\d)0*(\d+)(?:\s?-?\s?([A-Z])(?![A-Za-zÁÉÍÓÚÑáéíóúñ]))?", re.sub(r"(?i)\bn(?:[°º]|ro\.?)|[a-záéíóúñ]{2,}", " ", unidad_en_cifras(unidad) or ""))
+    return ((m.group(1) or "").upper(), m.group(2), m.group(3) or "") if m else ()
+
+
+def _misma_unidad(x: dict, y: dict, kx: tuple, ky: tuple) -> bool:
+    """Dos lecturas de calle iguales en todo salvo la palabra de la unidad, y al menos una es genérica o no trae palabra."""
+    if kx[0] != "calle" or ky[0] != "calle" or kx[1:3] != ky[1:3] or kx[4] != ky[4] or not kx[1] or not kx[3] or not ky[3]:
+        return False
+    (tx, nx), (ty, ny) = kx[3], ky[3]
+    return nx == ny and _con_letra(x.get("unidad")) == _con_letra(y.get("unidad")) and nx[0].isdigit() and (tx in _TIPO_GENERICO or ty in _TIPO_GENERICO)
+
+
+def _solo_el_numero(x: dict, texto: str) -> dict | None:
+    """La unidad como "N° 1617", cuando el aviso imprime el número con su marca y no dice si es casa o departamento."""
+    k = unidad_clave(x.get("unidad"))
+    fu = buscar_frase(x.get("frase_unidad"), texto)
+    if not k or not k[1][0].isdigit() or not fu or k[1][0] in _nums(x) or any(_con_letra(x.get("unidad"))[::2]):
+        return None
+    if not re.search(rf"(?:\bn\s*[°º]|\bn[uú]mero|\bnro\.?)\s*0*{k[1][0]}(?!\d)", unidad_en_cifras(fu) or "", re.I):
+        return None
+    v = verificar_inmueble(dict(x, unidad=None, frase_unidad=None), texto)
+    if v["ok"]:
+        v = dict(v, direccion=f"{v['direccion']}, N° {k[1][0]}", citas_extra=[c for c in v["citas_extra"] if c != fu] + ([fu] if fu != v["cita"] else []))
+    return v if v["ok"] else None
+
+
 def _par(x: dict, y: dict):
     """Ciclo 2 de mejora (decisiones de Diego del 8 de Noviembre de 2026). Une dos lecturas de un mismo inmueble.
     Devuelve (principal, otra, modo) o None si no coinciden. La principal es la que se guarda si las dos se comprueban.
@@ -310,7 +347,8 @@ def _par(x: dict, y: dict):
     - D4a. Misma calle, unidad y comuna, y una lectura trae números de acceso de más ("Carmen 660" y "Carmen 660 y 650").
       Vale solo si los números de una están todos en la otra y el primero es el mismo. Queda la que trae menos.
     - D4b. Todo igual salvo que una lectura trae unidad y la otra no. Queda la que trae unidad si su unidad se comprueba,
-      si no, la dirección sin unidad (lo decide resolver)."""
+      si no, la dirección sin unidad (lo decide resolver).
+    - Tanda 17. Todo igual salvo la palabra de la unidad. Queda la más precisa que se compruebe (lo decide resolver)."""
     if clave_inmueble(x) == clave_inmueble(y):
         return (x, y, "iguales")
     kx, ky = clave_inmueble(x), clave_inmueble(y)
@@ -332,6 +370,9 @@ def _par(x: dict, y: dict):
         sin_u = lambda k: k[:3] + k[4:] if k[0] == "calle" else (k[0], k[2])
         if sin_u(kx) == sin_u(ky):
             return (x, y, "unidad") if x.get("unidad") else (y, x, "unidad")
+    if _misma_unidad(x, y, kx, ky):
+        orden = lambda k: 0 if k[3][0] not in _TIPO_GENERICO + _TERRENO else 2 if k[3][0] in _TERRENO else 1 if k[3][0] else 3
+        return (y, x, "palabra") if orden(ky) < orden(kx) else (x, y, "palabra")
     return None
 
 
@@ -361,6 +402,14 @@ def resolver(lecturas: list, texto: str, n_remates: int) -> dict:
         if modo == "unidad" and not v["ok"] and v2["ok"]:
             # D4b. La unidad de la lectura que la trae no se comprobó. Queda la dirección sin unidad de la otra lectura.
             v = v2
+        if modo == "palabra":        # tanda 17. Primero la palabra precisa, después la genérica
+            z, v = (x, v) if v["ok"] else (y, v2)
+            v2, (tipo, num) = v, unidad_clave(z.get("unidad"))
+            if v["ok"] and tipo and not re.fullmatch(r"\w+ (?:n[°º]?\s*)?\d+(?:\s?-?\s?[A-Z])?", unidad_en_cifras(z["unidad"]).strip(), re.I) and not any(_con_letra(z["unidad"])[::2]):
+                sin = verificar_inmueble(dict(z, unidad=None, frase_unidad=None), texto)       # "vivienda o unidad número 71" queda "vivienda 71"
+                v = v2 = dict(v, direccion=f"{sin['direccion']}, {tipo} {num[0]}") if sin["ok"] else v
+        if x.get("tipo") == "calle" and v["motivos"] == v2["motivos"] == [_SIN_TIPO] and _con_letra(x.get("unidad")) == _con_letra(y.get("unidad")):
+            v = v2 = _solo_el_numero(x, texto) or _solo_el_numero(y, texto) or v
         if not v["ok"]:
             base["motivos"] += [pre + m for m in v["motivos"]]
         elif not v2["ok"]:
