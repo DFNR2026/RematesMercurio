@@ -1,6 +1,6 @@
 # Estado del proyecto Mercurio
 
-Actualizado el 28 de Diciembre de 2026 a las 23:59. En git desde el 23 de Diciembre, por decisión de Diego (antes quedaba fuera porque el repositorio es público). Por eso aquí nunca va una clave.
+Actualizado el 1 de Enero de 2027 a las 18:20. En git desde el 23 de Diciembre, por decisión de Diego (antes quedaba fuera porque el repositorio es público). Por eso aquí nunca va una clave.
 
 Para saber en qué estamos basta el "Resumen vigente", que va justo después de este encabezado. Es el único vigente. Desde "## En qué estamos" en adelante todo es registro por fecha, salvo "Cómo opera", "Decisiones de Diego" y "Carpetas".
 
@@ -10,21 +10,27 @@ Regla del prompt de apertura (pedida por Diego el 10 de Noviembre de 2026). Cada
 
 Regla del cierre de cada mensaje (pedida por Diego el 10 de Noviembre de 2026). Cada mensaje de Claude termina con el punteo "Dónde estamos y orden de lo que viene", con lo hecho, lo que sigue en orden y los pendientes de la línea de trabajo, según el estado real comprobado.
 
-### Resumen vigente al 1 de Enero de 2027, 13:35 (falla del 1 de Enero arreglada y publicada, refuerzo y tanda 17 en el disco)
+### Resumen vigente al 1 de Enero de 2027, 18:20 (columna Carta, módulo 4 y tandas 17 y 18, publicadas hoy por decisión de Diego)
+
+- Columna Carta. El Excel trae por cada causa de la principal un enlace para descargar la carta ANTES del remate, ya llenada con lo que dice el aviso (motor/carta.py). Se publica desde la rama carta junto con las tandas 17 y 18. Si git log la muestra en main, ya quedó publicada. Diego decidió publicar todo el 1 de Enero, sin esperar la corrida del 2.
+- Módulo 4 del triage, trato con el demandado. Guía en Trato Abogado - Demandado/GUIA_TRATO_DEMANDADO.md. Mandato y correo salieron del informe diario y los hace Claude si el abogado los pide. Pendiente, la cuenta de Gmail, el texto del WhatsApp y la instalación en la cuenta del abogado.
+- Inciti. No se hace una segunda consulta pagada para sacar al dueño. El nombre del demandado sale del aviso.
+- Cómo distinguir una falla en la corrida del 2. Un código 3 es del inicio de sesión. Un aviso que falta o sobra es de la tanda 14 o 16. Una dirección equivocada es de la 17 o la 18. "No se pudo crear la carta" es de la columna Carta y el resto del informe sale igual.
 
 - Corrida del 1 de Enero. Falló, 7 intentos en código 3, sin informe. Una ventana de cortesía del diario tapó el botón "Iniciar Sesión" y el robot no llegó a entrar. Arreglo publicado ese día, 14b67bf (código) y 43b0055 (documentos), y probado con la cuenta en GitHub en las ediciones del 31 y del 1. No hay informe que recuperar, la edición de ese día no trae clasificados (26 páginas revisadas en el visor). Ficha en HISTORIAL_TANDAS.
-- Refuerzo CL4. Si cualquier otra ventana tapa un botón, el robot lo aprieta directo. motor/lector_mercurio.py, pruebas/test_ventana_tapa.py y lab_carga.py, en el disco y probado. Se publica desde la rama ventana_cualquiera. Si git log lo muestra, ya quedó publicado.
+- Refuerzo CL4. Si cualquier otra ventana tapa un botón, el robot lo aprieta directo. Publicado el 1 de Enero, f661389 (código) y 68cc2d1 (documentos).
+- Cifras esperadas del 2 de Enero a las 5:03. Código 0 y correo al primer intento, o el aviso de que no aparece la sección 1616 si el diario tampoco trae clasificados. Olivero con Oliveros en ninguna tabla.
 - Corridas del 30 y del 31. Primer intento, correo a las 5:05 (Supabase, Gmail y Excel, sin log). Comparadas con el diario leído en el visor, un solo bloque B11 cada día. Todo lo impreso está en el Excel o tiene su regla, y ninguna fila es un remate falso. El 30, 2 nuevas (11737-2024 y 10851-2025) y 1 tasación, 29 en Diciembre. El 31, 0 nuevas y 0 tasaciones.
 - 11737-2024 (2° Civil). Salió sin dirección el 30. Es Leonor Cepeda 952, N° 1617, Edificio Independencia Park, Independencia. Inmobiliaria Caleuche Limitada con Cima Consultores Ltda. La IA la leyó bien y el código la botó. Se corrige en la tanda 17.
-- Git. main en 43b0055, igual a origin/main. En el disco, sin publicar, el refuerzo CL4 y la tanda 17 (motor/direccion.py y pruebas/test_tanda17.py). La fila de la tanda 17 para el prompt maestro está en su ficha de HISTORIAL_TANDAS y se agrega al publicarla.
+- Git. main en 68cc2d1 antes de la tanda 17, igual a origin/main. La rama carta trae la 17, la 18 y la columna Carta. Con ella no queda código sin publicar en el disco.
 - Tanda 15. Pasó. Ficha completa en HISTORIAL_TANDAS.
 - Tanda 14. Publicada el 31 de Diciembre, f6084ef (código), 5607703 (ronda de romper) y 1dc52e5 (documentos). La edición real del 31 se leyó bien desde la rama (ejecución 52992695328). Falta su primera corrida real.
 - Tanda 16. Nada ante un árbitro sale en el Excel (decisión de Diego del 31 de Diciembre). Publicada ese día, 0761e04 (código) y f2a49eb (documentos). En la primera corrida con ella, Olivero con Oliveros no aparece en ninguna tabla.
-- Tanda 17. Direcciones bien leídas que se botaban porque las dos lecturas usaban otra palabra para la unidad (11737-2024). En el disco, probada, 32 pruebas bien, prompt maestro 5.20. Se publica desde la rama tanda17 después de que pase la corrida de la 14 y la 16. Si git log la muestra, ya quedó publicada.
+- Tanda 17. Direcciones bien leídas que se botaban porque las dos lecturas usaban otra palabra para la unidad (11737-2024). Probada, 34 pruebas bien, prompt maestro 5.22. Diego decidió publicarla el 1 de Enero, sin esperar la corrida del 2. Se publica desde la rama tanda17. Si git log la muestra, ya quedó publicada.
 - Cifras esperadas de la primera corrida con la tanda 14. Código 0 y correo al primer intento. Un aviso o dos más de lo normal en "avisos cortados" los días con partidores. Ningún partidor en la principal. Puede repetirse unos días una causa con la Observación "venía pegado a otro".
 - Limpieza de INFORMES_REPORTES (31 de Diciembre, con permiso de Diego). Se borraron 18 carpetas de respaldos y ensayos ya publicados (tanda12 a tanda16, auditoria, falla_27dic, dic_ y ensayo_tasacion) y 3 reportes de Noviembre que están en Supabase. Queda kaizen_dic, que son las lecturas de la IA para probar sin pagar, los reportes con Deuda, prueba_ojv_nube y los logs.
 - Cambio de año. Revisado el 31 de Diciembre. El código no tiene el 2026 fijo, las fechas de Ya informadas cruzan bien el año y el tope del año de dominio se mueve solo.
-- Lo que sigue, en orden. 1) Publicar el refuerzo CL4. 2) Revisar la corrida del 2 de Enero, la primera con este arreglo y con las tandas 14 y 16. 3) Publicar la tanda 17. 4) Agendar_Remates, en su propio chat. Comparte la falla del 27, el corte de avisos y el inicio de sesión, y hay que mirar si también lee páginas de otra sección.
+- Lo que sigue, en orden. 1) Revisar la corrida del 2 de Enero, la primera con el arreglo del inicio de sesión, las tandas 14, 16, 17 y 18 y la columna Carta, y completar sus fichas. 2) Lo pendiente del módulo 4. 3) Agendar_Remates, en su propio chat. Comparte la falla del 27, el corte de avisos y el inicio de sesión, y hay que mirar si también lee páginas de otra sección.
 
 ## En qué estamos
 

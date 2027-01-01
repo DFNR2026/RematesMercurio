@@ -392,7 +392,7 @@ CL4, con el mismo diario falso. Ventana desconocida al abrir, a mitad del login 
 
 **Corrida real.** Pendiente, la del 2 de Enero a las 5:03.
 
-**Commits.** 14b67bf (CL1 a CL3 y pruebas) y 43b0055 (documentos), publicados el 1 de Enero de 2027. Antes de unir a main se leyeron con la cuenta las ediciones del 31 (53164520467, B11, 21 avisos y 20 causas) y del 1 (53164725833, 18 páginas y ningún bloque). CL4 pendiente.
+**Commits.** 14b67bf (CL1 a CL3 y pruebas) y 43b0055 (documentos), publicados el 1 de Enero de 2027. Antes de unir a main se leyeron con la cuenta las ediciones del 31 (53164520467, B11, 21 avisos y 20 causas) y del 1 (53164725833, 18 páginas y ningún bloque). CL4, f661389 (código, prueba y laboratorio) y 68cc2d1 (documentos), el mismo día. Con la cuenta y la edición del 31 dio B11, 21 avisos y 20 causas (53176481947). Ese día no salió ninguna ventana desconocida, así que apretar directo solo está probado en el diario falso.
 
 ---
 
@@ -405,13 +405,31 @@ CL4, con el mismo diario falso. Ventana desconocida al abrir, a mitad del login 
 
 **Resultado medido.** En 1.798 avisos distintos con lectura guardada, los que quedan sin dirección comprobada bajan de 52 a 44 (11266-2023, 4846-2026, 2140-2019, 19929-2024, 10355-2024, 1097-2024, 15663-2025 y 11737-2024). Los 8 revisados contra el texto del aviso. Las 1.742 direcciones que ya salían no cambian. Con cerca de 12.000 lecturas dañadas a propósito, un número de unidad distinto nunca pasa como bueno. 32 pruebas bien. Prueba nueva test_tanda17. La prueba encontró un hueco en la primera versión ("A1617" pasaba por "N° 1617"), que se cerró.
 
-**Fila para el prompt maestro** (se agrega al publicar, con el número que toque y 34 archivos de prueba). Ciclo 3, tanda 17. Dos lecturas con la misma calle, número, comuna y número de unidad valen aunque una diga "departamento" y la otra "N°" o "unidad". Si el aviso no imprime qué es, la dirección dice solo el número, "Leonor Cepeda 952, N° 1617" (motor/direccion.py y pruebas/test_tanda17.py).
-
 **Costo.** No consulta más a la IA. Cada dirección rescatada que llegue a la principal se tasa en inciti como cualquier otra.
 
 **Corrida real.** Pendiente.
 
-**Commits.** Pendiente. Espera la primera corrida real de las tandas 14 y 16.
+**Commits.** Pendiente. Diego decidió publicarla el 1 de Enero de 2027, sin esperar la corrida del 2, que así estrena juntas las tandas 14, 16 y 17 y el arreglo del inicio de sesión. Si algo sale raro, se distingue así. Un aviso que falta o sobra es de la 14 o la 16, una dirección equivocada es de la 17, y un código 3 es del inicio de sesión.
+
+---
+
+## Ciclo 3, tanda 18, y columna Carta (1 de Enero de 2027)
+
+**Qué busca.** Que la 9747-2025 deje de decir "departamento N 3 123", y que cada causa traiga la carta para el demandado lista para descargar.
+
+**Cambios.**
+- (G3) Antes "departamento N 3 123" se leía tal cual y como el departamento 3. Ahora es "departamento N° 123". Vale solo con la N sin su signo y otro número de dos o más cifras detrás.
+- (CA1) Columna Carta en el Excel, con motor/carta.py. La fecha del remate y el nombre del demandado salen del aviso por código. El lector de fechas que ya existía acertaba 214 de 230, porque a veces tomaba una fecha antigua o el plazo de la garantía.
+
+**Resultado medido.** En 33 ediciones y 1.773 avisos, todas las tablas quedan iguales salvo la dirección de la 9747-2025. Fecha del remate, 229 de 230 avisos distintos de Diciembre, y el que falta es un error de tipeo del diario (4249-2018, publicado en 2026 para el 29 de Diciembre de 2025). Nombre completo, 85 de 199 personas. 36 pruebas.
+
+**Costo.** Ninguno. No llama a la IA ni a inciti.
+
+**Si algo sale mal, el síntoma sería** "No se pudo crear la carta" en la celda, o el enlace que no abre. El informe sale igual.
+
+**Corrida real.** Pendiente, la del 2 de Enero a las 5:03.
+
+**Commits.** Rama carta, 1 de Enero de 2027. Los números están en git log.
 
 ---
 
@@ -422,7 +440,7 @@ CL4, con el mismo diario falso. Ventana desconocida al abrir, a mitad del login 
 
 Cuatro detalles vistos el 22 de Diciembre de 2026, medidos en 813 avisos distintos de 33 ediciones. No se arreglan por ahora, por ser muy pocos y sin daño en el Excel.
 
-- "N 3 123" por N° 123 en el departamento, el diario imprimió el ° como 3 (9747-2025, 1 causa). Es la misma falla del diario de G1 y G2. Haría fallar la búsqueda en inciti si la comuna se tasara, y Las Condes no se tasa.
+- Corregido el 1 de Enero de 2027, tanda 18. "N 3 123" por N° 123 en el departamento, el diario imprimió el ° como 3 (9747-2025, 1 causa). Es la misma falla del diario de G1 y G2. Haría fallar la búsqueda en inciti si la comuna se tasara, y Las Condes no se tasa.
 - Una calle que se llama "Oficina" (Oficina Lastenia, 10393-2025, y Oficina Lina, 5158 del 6 de Octubre, 2 causas) hace que la causa se tome por oficina. Las dos son de Antofagasta, fuera de la RM.
 - El diario escribió el rol de avalúo en lugar del número del departamento (1297-2023, "departamento 5755-133" es el 1003, 1 causa).
 - 784-2024 es una casa en condominio y se tasó como departamento (1 de 21 tasaciones pagadas en Diciembre). El valor lo calcula inciti, pero el tipo se lo manda el programa (tipo_sii en motor/tasacion.py, sin m² de terreno manda "departamento"). inciti exige los m² de terreno para tasar una casa y el SII no los trae para esta. Diego no quiere abrir este tema (22 de Diciembre), se deja como está.
