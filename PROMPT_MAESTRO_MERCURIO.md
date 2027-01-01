@@ -14,6 +14,7 @@ Desde el 19 de Octubre corre solo en un servidor de GitHub Actions todos los dí
 | Pieza | Dónde | Notas |
 |---|---|---|
 | Código | GitHub DFNR2026/RematesMercurio (público), rama main | Copia de trabajo en D:\Mercurio |
+| Repositorio privado | GitHub DFNR2026/RematesMercurio-privado | Desde el 1 de Enero de 2027. Guarda lo que no puede ser público, como los mandatos. Sus archivos siguen en su lugar dentro de D:\Mercurio y su historia está en D:\Mercurio_privado.git. Para guardar un cambio, git --git-dir=D:/Mercurio_privado.git add -f "ruta", commit y push. Nunca config.py ni claves |
 | Servidor | GitHub Actions, flujo .github/workflows/diario.yml | ubuntu-24.04, Python 3.14 |
 | Historial causas_ojv.xlsx | Supabase, proyecto mercurio-robot, bucket privado mercurio, estado/causas_ojv.xlsx | La copia viva. La de D: quedó como respaldo del 18 de Octubre y no se debe correr el programa en el PC |
 | Respuestas guardadas de Haiku | Supabase, estado/ia_respuestas.zip | Caché por huella. Si se pierde, solo cuesta un poco más. Si llega dañado, la corrida lo guarda en respaldos/ia_respuestas_danado_FECHA.zip y sigue sin él (desde el 13 de Noviembre) |

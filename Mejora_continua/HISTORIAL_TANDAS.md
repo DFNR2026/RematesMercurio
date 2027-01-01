@@ -409,7 +409,7 @@ CL4, con el mismo diario falso. Ventana desconocida al abrir, a mitad del login 
 
 **Corrida real.** Pendiente.
 
-**Commits.** Pendiente. Diego decidió publicarla el 1 de Enero de 2027, sin esperar la corrida del 2, que así estrena juntas las tandas 14, 16 y 17 y el arreglo del inicio de sesión. Si algo sale raro, se distingue así. Un aviso que falta o sobra es de la 14 o la 16, una dirección equivocada es de la 17, y un código 3 es del inicio de sesión.
+**Commits.** b6f7ec1, publicado el 1 de Enero de 2027. Diego decidió publicarla ese día, sin esperar la corrida del 2, que así estrena juntas las tandas 14, 16 y 17 y el arreglo del inicio de sesión. Si algo sale raro, se distingue así. Un aviso que falta o sobra es de la 14 o la 16, una dirección equivocada es de la 17, y un código 3 es del inicio de sesión.
 
 ---
 
@@ -429,7 +429,7 @@ CL4, con el mismo diario falso. Ventana desconocida al abrir, a mitad del login 
 
 **Corrida real.** Pendiente, la del 2 de Enero a las 5:03.
 
-**Commits.** Rama carta, 1 de Enero de 2027. Los números están en git log.
+**Commits.** 2817281 (tanda 18), b601c40 (columna Carta), 339ad47 (módulo 4) y 89058b1 (documentos), publicados el 1 de Enero de 2027. Ensayos 53203519417 (21 de Diciembre, 2 cartas) y 53203752206 (22 de Diciembre, 1 carta y 1 empresa), sin fallas y sin cobro. Diego descargó una carta desde el enlace.
 
 ---
 

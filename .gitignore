@@ -79,3 +79,7 @@ _tasaciones_hoy.json
 # Registro de búsquedas de inciti sin tasación. Vive en Supabase (estado/busquedas_no_encontradas.csv), 2 de Diciembre de 2026
 busquedas_no_encontradas.csv
 _busquedas_antes.csv
+
+# Mandatos (cédula del abogado y datos de clientes) y cartas de muestra. Van al repositorio privado RematesMercurio-privado, 1 de Enero de 2027
+Trato Abogado - Demandado/Plantillas base/Mandatos/
+Trato Abogado - Demandado/Prueba carta/

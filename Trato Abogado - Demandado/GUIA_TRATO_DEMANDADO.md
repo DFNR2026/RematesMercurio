@@ -43,7 +43,7 @@ Al terminar se dice qué se envió, a quién y qué quedó pendiente.
 - Los correos y teléfonos no se guardan en esta guía, en git ni en la memoria.
 
 ## Mandatos
-- Las plantillas de mandato no van a GitHub, porque traen datos personales del abogado. Están solo en el disco.
+- Las plantillas de mandato y los ejemplos traen datos personales. Se guardan en GitHub en el repositorio privado DFNR2026/RematesMercurio-privado, nunca en el público (decisión de Diego del 1 de Enero de 2027, que no se pierda nada).
 
 - Se llenan los espacios entre corchetes y no se cambia ni se agrega ninguna frase (decisión de Diego).
 - La fecha queda siempre sin completar. Se pone el día en que se juntan en la notaría.

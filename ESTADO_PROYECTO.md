@@ -1,6 +1,6 @@
 # Estado del proyecto Mercurio
 
-Actualizado el 1 de Enero de 2027 a las 18:20. En git desde el 23 de Diciembre, por decisión de Diego (antes quedaba fuera porque el repositorio es público). Por eso aquí nunca va una clave.
+Actualizado el 1 de Enero de 2027 a las 18:55. En git desde el 23 de Diciembre, por decisión de Diego (antes quedaba fuera porque el repositorio es público). Por eso aquí nunca va una clave.
 
 Para saber en qué estamos basta el "Resumen vigente", que va justo después de este encabezado. Es el único vigente. Desde "## En qué estamos" en adelante todo es registro por fecha, salvo "Cómo opera", "Decisiones de Diego" y "Carpetas".
 
@@ -10,10 +10,11 @@ Regla del prompt de apertura (pedida por Diego el 10 de Noviembre de 2026). Cada
 
 Regla del cierre de cada mensaje (pedida por Diego el 10 de Noviembre de 2026). Cada mensaje de Claude termina con el punteo "Dónde estamos y orden de lo que viene", con lo hecho, lo que sigue en orden y los pendientes de la línea de trabajo, según el estado real comprobado.
 
-### Resumen vigente al 1 de Enero de 2027, 18:20 (columna Carta, módulo 4 y tandas 17 y 18, publicadas hoy por decisión de Diego)
+### Resumen vigente al 1 de Enero de 2027, 18:55 (columna Carta, módulo 4 y tandas 17 y 18, publicadas hoy por decisión de Diego)
 
-- Columna Carta. El Excel trae por cada causa de la principal un enlace para descargar la carta ANTES del remate, ya llenada con lo que dice el aviso (motor/carta.py). Se publica desde la rama carta junto con las tandas 17 y 18. Si git log la muestra en main, ya quedó publicada. Diego decidió publicar todo el 1 de Enero, sin esperar la corrida del 2.
+- Columna Carta. El Excel trae por cada causa de la principal un enlace para descargar la carta ANTES del remate, ya llenada con lo que dice el aviso (motor/carta.py). Publicada el 1 de Enero junto con las tandas 17 y 18 (b6f7ec1, 2817281, b601c40, 339ad47 y 89058b1). Dos ensayos en GitHub bien, ediciones del 21 y del 22 (53203519417 y 53203752206), 0 tasaciones pagadas, y Diego descargó una carta desde el enlace. Diego decidió publicar todo el 1 de Enero, sin esperar la corrida del 2.
 - Módulo 4 del triage, trato con el demandado. Guía en Trato Abogado - Demandado/GUIA_TRATO_DEMANDADO.md. Mandato y correo salieron del informe diario y los hace Claude si el abogado los pide. Pendiente, la cuenta de Gmail, el texto del WhatsApp y la instalación en la cuenta del abogado.
+- Repositorio privado. RematesMercurio-privado guarda los mandatos, las cartas de muestra y los archivos sueltos que no están en el público. No se ponen RUT ni nombres reales en pruebas ni comentarios del código.
 - Inciti. No se hace una segunda consulta pagada para sacar al dueño. El nombre del demandado sale del aviso.
 - Cómo distinguir una falla en la corrida del 2. Un código 3 es del inicio de sesión. Un aviso que falta o sobra es de la tanda 14 o 16. Una dirección equivocada es de la 17 o la 18. "No se pudo crear la carta" es de la columna Carta y el resto del informe sale igual.
 
