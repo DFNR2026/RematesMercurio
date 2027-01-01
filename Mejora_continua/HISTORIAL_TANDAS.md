@@ -370,24 +370,29 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 ## Falla del 1 de Enero de 2027. Una ventana del diario tapaba el botón para iniciar sesión
 
-**Qué pasó.** Los 7 intentos terminaron en código 3, "no se pudo leer el diario". La edición estaba publicada y se abría bien desde el Chrome de Diego (cuerpos A, B y C, 26 páginas). La prueba de GitHub del 31 a las 12:57 ya había fallado igual una vez.
+**Qué pasó.** Los 7 intentos terminaron en código 3, "no se pudo leer el diario". La edición estaba publicada y se abría bien desde el Chrome de Diego (cuerpos A, B y C, 26 páginas).
 
 **No se perdió ningún remate.** La edición del 1 de Enero no trae clasificados. Se leyeron las 26 páginas en el visor y ninguna tiene la sección 1616, la 1611 ni la palabra remate. Las dos sin texto (B6 y B8) son publicidad a página completa. Con el lector sano, ese día tocaba el aviso de "no aparece la sección 1616".
 
 **Causa raíz.** El diario abrió la ventana "Cortesía para suscriptores papel" (modal_freeEdition) encima de la portada y tapó el botón "Iniciar Sesión". Los 7 registros dicen "Locator.click: Timeout 30000ms exceeded". El robot no llegó a escribir la clave. Se reprodujo el mismo día en el sitio real, sin iniciar sesión, y la ventana salía también en la edición del 31.
 
-**La otra falla, la del 31.** Ese día a las 12:57 el mensaje fue "Timeout 28869ms exceeded". Después de poner la clave, el lector esperaba que la página cargara por completo. Es distinta de la del 1 de Enero y también se arregla aquí (CL1 y CL2). La primera versión de esta ficha las daba por la misma.
+**La otra falla, la del 31.** Ese día a las 12:57 el mensaje fue "Timeout 28869ms exceeded". Después de poner la clave, el lector esperaba que la página cargara por completo. Es distinta de la del 1 de Enero y también se arregla aquí (CL1 y CL2). La primera versión de esta ficha las daba por la misma, con 90% de confianza y sin haber leído el registro. Claude Code lo comprobó antes de publicar y se detuvo.
 
 **Cambios.** (motor/lector_mercurio.py)
 - (CL3) La ventana de cortesía se oculta en cada página antes de que aparezca. No se llena ni se aprieta nada de ella. Prueba nueva test_ventana_tapa. En el sitio real, sin el cambio el clic falla, y con él se llega hasta el botón de entrar (sin escribir la clave ni apretarlo).
+- (CL4) CL3 oculta esa ventana por su nombre. En el laboratorio, otra ventana cualquiera tapaba el botón igual y el robot fallaba de nuevo. Ahora, si algo tapa "Iniciar Sesión", "Entrar" o el botón HD, el robot lo aprieta directo. Prueba antes sin apretar, para no enviar nunca la clave dos veces.
 - (CL1) Antes, el inicio de sesión exigía la carga completa. Ahora basta con que el diario responda y llegue el texto, y se espera hasta 10 segundos a que aparezca la cuenta. Una clave mala se sigue avisando.
 - (CL2) Antes, cada página del diario también esperaba la carga completa. Ahora se lee apenas está su texto.
 
 **Resultado medido.** Diario falso con Chromium de verdad. Pieza pegada en el login, en las páginas, en ambas, y un programa de publicidad que frena toda la página. El lector publicado falla a los 34 segundos, como el 31, y el nuevo lee las 4. Prueba test_carga_lenta. Con la ventana, 34 pruebas bien con todo lo que hay en el disco (tanda 17 incluida). El laboratorio está en falla_2027-01-01/lab_carga.py.
 
+CL4, con el mismo diario falso. Ventana desconocida al abrir, a mitad del login y sobre el botón HD. Lo publicado en 43b0055 falla en las tres y el nuevo lee bien, con un solo envío de la clave en cada caso. 34 pruebas bien en el disco.
+
+**Lección.** El correo de falla no trae el mensaje del error, solo el final del registro. Antes de dar una causa hay que leer el registro del mismo día, aunque otra falla parecida calce en los tiempos.
+
 **Corrida real.** Pendiente, la del 2 de Enero a las 5:03.
 
-**Commits.** Pendiente.
+**Commits.** 14b67bf (CL1 a CL3 y pruebas) y 43b0055 (documentos), publicados el 1 de Enero de 2027. Antes de unir a main se leyeron con la cuenta las ediciones del 31 (53164520467, B11, 21 avisos y 20 causas) y del 1 (53164725833, 18 páginas y ningún bloque). CL4 pendiente.
 
 ---
 
@@ -399,6 +404,8 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 - (PU1) Antes, si las dos lecturas usaban otra palabra para la unidad, no había dirección. Ahora, si coinciden la calle, el número, la comuna y el número de la unidad con su letra, y al menos una palabra es genérica (unidad, vivienda o solo N°), vale. Queda la palabra más precisa que esté impresa. Si el aviso no dice si es casa o departamento, queda solo el número. No se inventa la palabra.
 
 **Resultado medido.** En 1.798 avisos distintos con lectura guardada, los que quedan sin dirección comprobada bajan de 52 a 44 (11266-2023, 4846-2026, 2140-2019, 19929-2024, 10355-2024, 1097-2024, 15663-2025 y 11737-2024). Los 8 revisados contra el texto del aviso. Las 1.742 direcciones que ya salían no cambian. Con cerca de 12.000 lecturas dañadas a propósito, un número de unidad distinto nunca pasa como bueno. 32 pruebas bien. Prueba nueva test_tanda17. La prueba encontró un hueco en la primera versión ("A1617" pasaba por "N° 1617"), que se cerró.
+
+**Fila para el prompt maestro** (se agrega al publicar, con el número que toque y 34 archivos de prueba). Ciclo 3, tanda 17. Dos lecturas con la misma calle, número, comuna y número de unidad valen aunque una diga "departamento" y la otra "N°" o "unidad". Si el aviso no imprime qué es, la dirección dice solo el número, "Leonor Cepeda 952, N° 1617" (motor/direccion.py y pruebas/test_tanda17.py).
 
 **Costo.** No consulta más a la IA. Cada dirección rescatada que llegue a la principal se tasa en inciti como cualquier otra.
 

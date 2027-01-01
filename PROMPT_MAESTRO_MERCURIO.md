@@ -1,5 +1,5 @@
 # Prompt Maestro. Extractor El Mercurio Digital (RM)
-# Versión 5.19 (31 de Diciembre de 2026). Versión 4.0 aprobada por Diego el 21 de Octubre de 2026
+# Versión 5.21 (1 de Enero de 2027). Versión 4.0 aprobada por Diego el 21 de Octubre de 2026
 
 > Uno de los dos documentos base del proyecto. Este dice cómo funciona el programa y sus reglas, y cambia poco. ESTADO_PROYECTO.md (en git desde el 23 de Diciembre de 2026) dice en qué estamos, las decisiones y los pendientes. Reemplaza a PROMPT_MAESTRO_MERCURIO_v3_1.md (de Julio, borrado el 6 de Noviembre de 2026 con el resto de documentos/historia, queda en el historial de git). La experiencia para mejorar la lectura de dirección y carátula está en Mejora_continua/GUIA_MEJORA_LECTURA.md. Todo proceso de mejora continua (Kaizen) se anota tanda por tanda en Mejora_continua/HISTORIAL_TANDAS.md, al publicar y al revisar su corrida real. Ante cualquier diferencia con el código, el árbitro es el código.
 
@@ -162,7 +162,7 @@ Memoria (hoja CAUSAS). Se anota una fila por causa y por edición en que salió,
 
 ## Pruebas del código
 
-Son 31 archivos pruebas/test_*.py. Se corren uno por uno desde la raíz de una copia, con Python 3.14 y las librerías de requirements.txt, con `python pruebas/test_X.py`. Cada uno termina con código 0. En una copia sin config.py hay que copiar antes config_template.py como config.py. No usan internet ni cobran. Ningún flujo de GitHub las corre solo, así que se corren todas antes de cada commit de código.
+Son 33 archivos pruebas/test_*.py. Se corren uno por uno desde la raíz de una copia, con Python 3.14 y las librerías de requirements.txt, con `python pruebas/test_X.py`. Cada uno termina con código 0. En una copia sin config.py hay que copiar antes config_template.py como config.py y el causas_ojv.xlsx de la raíz, que no están en git. No usan internet ni cobran. Ningún flujo de GitHub las corre solo, así que se corren todas antes de cada commit de código.
 
 ## Si algo sale mal
 
@@ -174,6 +174,8 @@ Son 31 archivos pruebas/test_*.py. Se corren uno por uno desde la raíz de una c
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| 5.21 | 1 de Enero de 2027 | El lector oculta la ventana de cortesía del diario, que tapaba el botón para iniciar sesión. Si otra ventana tapa un botón, lo aprieta directo (motor/lector_mercurio.py y pruebas/test_ventana_tapa.py) |
+| 5.20 | 1 de Enero de 2027 | El lector ya no espera que la página del diario cargue por completo, ni al iniciar sesión ni en cada página (motor/lector_mercurio.py y pruebas/test_carga_lenta.py) |
 | 5.19 | 31 de Diciembre de 2026 | Ciclo 3, tanda 16. Nada ante un árbitro sale en el Excel (motor/partidor.py y pruebas/test_tanda16.py) |
 | 5.18 | 31 de Diciembre de 2026 | Ciclo 3, tanda 14. Avisos pegados que se perdían sin aviso (motor/cortador.py, edicion.py, filtros.py y partidor.py, y pruebas/test_tanda14.py) |
 | 5.17 | 29 de Diciembre de 2026 | Ciclo 3, tanda 15. Una página de Judiciales ya no se lee como remates y una notificación va a Descartadas (motor/navegacion_logica.py, cortador.py, edicion.py y filtros.py, y pruebas/test_tanda15.py) |
