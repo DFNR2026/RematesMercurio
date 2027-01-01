@@ -20,6 +20,7 @@ Texto que Claude muestra tal cual.
 > 1. Desarrollo y sistema. Robot, Excel, Supabase, filtros, tasación, PJUD, mini kaizen.
 > 2. Vale vista. Revisar las bases de una causa y el vale vista para un remate.
 > 3. Auditoría de causas. Buscar errores en una causa para detener o posponer su remate.
+> 4. Trato con el demandado. Carta, correo, WhatsApp y mandato de una causa.
 
 ## Módulo 1. Desarrollo y sistema
 
@@ -38,7 +39,7 @@ Lectura según el tema.
 | Revisar una corrida diaria | El log que Diego deje en INFORMES_REPORTES, Supabase y el correo del robot en Gmail |
 | Formato del Excel | modulo5_reporte.py y la sección Excel del prompt maestro |
 
-No se lee en este módulo. Vale_vista e Investigacion_causas.
+No se lee en este módulo. Vale_vista, Investigacion_causas ni Trato Abogado - Demandado, salvo para cambiar la columna Carta del Excel.
 
 Al cerrar. Lo que cambie se anota en ESTADO_PROYECTO.md, y en el prompt maestro si cambia cómo funciona el programa. El "Resumen vigente" se pone al día al cerrar cada hito.
 
@@ -75,6 +76,16 @@ Se guarda al cerrar cada causa.
 - En la guía, sin borrar nada, las lecciones nuevas con su n, los ajustes a la lista de control, a la tabla de pesos y a las normas, y la fila de la causa en "Causas investigadas".
 - Si Diego corrige un error de Claude, la corrección va como lección en la guía y en la ficha de esa causa.
 - No se escribe en ESTADO_PROYECTO.md por cada causa (confirmado por Diego el 21 de Diciembre de 2026). ESTADO es el documento vivo del programa, su código, Supabase y su arquitectura, y dura mientras dure el proyecto. Cada causa tiene principio y fin, así que va en su ficha. En ESTADO solo se anota un cambio del método o del módulo.
+
+## Módulo 4. Trato con el demandado
+
+Agregado el 1 de Enero de 2027 por pedido de Diego.
+
+Se lee "Trato Abogado - Demandado/GUIA_TRATO_DEMANDADO.md" completa y la plantilla que se vaya a llenar. Nada del robot, ni ESTADO, ni git, ni Supabase.
+
+El abogado o Diego da tribunal, rol, año y los datos de la persona, y pide la carta, el correo, el WhatsApp o el mandato. Si falta un dato se pregunta. Nunca se inventa.
+
+No se guardan correos, teléfonos ni RUT. Solo se suma a la guía una lección general cuando aparece algo nuevo.
 
 ## Cómo agregar o cambiar un módulo
 
