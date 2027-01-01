@@ -364,13 +364,53 @@ Cómo leer cada cambio. El código entre paréntesis es el tipo de fallo del cat
 
 **Corrida real.** Pendiente.
 
+**Commits.** 0761e04 (código y prueba) y f2a49eb (documentos), publicados el 31 de Diciembre de 2026. La primera prueba en GitHub falló al iniciar sesión en el diario (52994900200, no se sabe la causa) y la repetición salió bien (52996268990, bloque B11, 21 avisos y 20 causas).
+
+---
+
+## Falla del 1 de Enero de 2027. Una ventana del diario tapaba el botón para iniciar sesión
+
+**Qué pasó.** Los 7 intentos terminaron en código 3, "no se pudo leer el diario". La edición estaba publicada y se abría bien desde el Chrome de Diego (cuerpos A, B y C, 26 páginas). La prueba de GitHub del 31 a las 12:57 ya había fallado igual una vez.
+
+**No se perdió ningún remate.** La edición del 1 de Enero no trae clasificados. Se leyeron las 26 páginas en el visor y ninguna tiene la sección 1616, la 1611 ni la palabra remate. Las dos sin texto (B6 y B8) son publicidad a página completa. Con el lector sano, ese día tocaba el aviso de "no aparece la sección 1616".
+
+**Causa raíz.** El diario abrió la ventana "Cortesía para suscriptores papel" (modal_freeEdition) encima de la portada y tapó el botón "Iniciar Sesión". Los 7 registros dicen "Locator.click: Timeout 30000ms exceeded". El robot no llegó a escribir la clave. Se reprodujo el mismo día en el sitio real, sin iniciar sesión, y la ventana salía también en la edición del 31.
+
+**La otra falla, la del 31.** Ese día a las 12:57 el mensaje fue "Timeout 28869ms exceeded". Después de poner la clave, el lector esperaba que la página cargara por completo. Es distinta de la del 1 de Enero y también se arregla aquí (CL1 y CL2). La primera versión de esta ficha las daba por la misma.
+
+**Cambios.** (motor/lector_mercurio.py)
+- (CL3) La ventana de cortesía se oculta en cada página antes de que aparezca. No se llena ni se aprieta nada de ella. Prueba nueva test_ventana_tapa. En el sitio real, sin el cambio el clic falla, y con él se llega hasta el botón de entrar (sin escribir la clave ni apretarlo).
+- (CL1) Antes, el inicio de sesión exigía la carga completa. Ahora basta con que el diario responda y llegue el texto, y se espera hasta 10 segundos a que aparezca la cuenta. Una clave mala se sigue avisando.
+- (CL2) Antes, cada página del diario también esperaba la carga completa. Ahora se lee apenas está su texto.
+
+**Resultado medido.** Diario falso con Chromium de verdad. Pieza pegada en el login, en las páginas, en ambas, y un programa de publicidad que frena toda la página. El lector publicado falla a los 34 segundos, como el 31, y el nuevo lee las 4. Prueba test_carga_lenta. Con la ventana, 34 pruebas bien con todo lo que hay en el disco (tanda 17 incluida). El laboratorio está en falla_2027-01-01/lab_carga.py.
+
+**Corrida real.** Pendiente, la del 2 de Enero a las 5:03.
+
 **Commits.** Pendiente.
+
+---
+
+## Ciclo 3, tanda 17. Direcciones bien leídas que se botaban por una palabra (31 de Diciembre de 2026)
+
+**Qué busca arreglar.** La 11737-2024 salió sin dirección el 30 de Diciembre. La IA la leyó bien las dos veces. Una lectura dijo "departamento 1617" y la otra "N° 1617 del 16 piso", y el código las tomó por distintas.
+
+**Cambio.**
+- (PU1) Antes, si las dos lecturas usaban otra palabra para la unidad, no había dirección. Ahora, si coinciden la calle, el número, la comuna y el número de la unidad con su letra, y al menos una palabra es genérica (unidad, vivienda o solo N°), vale. Queda la palabra más precisa que esté impresa. Si el aviso no dice si es casa o departamento, queda solo el número. No se inventa la palabra.
+
+**Resultado medido.** En 1.798 avisos distintos con lectura guardada, los que quedan sin dirección comprobada bajan de 52 a 44 (11266-2023, 4846-2026, 2140-2019, 19929-2024, 10355-2024, 1097-2024, 15663-2025 y 11737-2024). Los 8 revisados contra el texto del aviso. Las 1.742 direcciones que ya salían no cambian. Con cerca de 12.000 lecturas dañadas a propósito, un número de unidad distinto nunca pasa como bueno. 32 pruebas bien. Prueba nueva test_tanda17. La prueba encontró un hueco en la primera versión ("A1617" pasaba por "N° 1617"), que se cerró.
+
+**Costo.** No consulta más a la IA. Cada dirección rescatada que llegue a la principal se tasa en inciti como cualquier otra.
+
+**Corrida real.** Pendiente.
+
+**Commits.** Pendiente. Espera la primera corrida real de las tandas 14 y 16.
 
 ---
 
 ## En espera
 
-- (31 de Diciembre de 2026) 11737-2024 salió sin dirección el 30. El aviso la trae, pero el diario imprimió "ubicado en N° 1617 del 16 piso, del Edificio Independencia Park, con acceso por calle Leonor Cepeda N° 952", sin la palabra departamento. Falta ver qué respondió la IA y por qué el código no lo pudo comprobar. Con la captura del 30.
+- (31 de Diciembre de 2026) 11737-2024 salió sin dirección el 30. El aviso la trae, pero el diario imprimió "ubicado en N° 1617 del 16 piso, del Edificio Independencia Park, con acceso por calle Leonor Cepeda N° 952", sin la palabra departamento. Falta ver qué respondió la IA y por qué el código no lo pudo comprobar. Con la captura del 30. Encontrado y corregido el mismo día. Tanda 17.
 - (31 de Diciembre de 2026) "REMATE TRIBUNAL ARBITRAL Marcelo Chandia Peña" sale en Sin rol (Olivero con Oliveros, 30 y 31 de Diciembre, y 5 días desde el 22 de Octubre). Es un remate real ante árbitro. Los de juez árbitro se eliminan por decisión de Diego del 17 de Octubre, y este se escapa porque no dice "juez árbitro". Decidido el mismo día, no sale nada de árbitros. Tanda 16.
 
 Cuatro detalles vistos el 22 de Diciembre de 2026, medidos en 813 avisos distintos de 33 ediciones. No se arreglan por ahora, por ser muy pocos y sin daño en el Excel.

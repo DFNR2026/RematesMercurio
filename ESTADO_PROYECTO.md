@@ -10,17 +10,21 @@ Regla del prompt de apertura (pedida por Diego el 10 de Noviembre de 2026). Cada
 
 Regla del cierre de cada mensaje (pedida por Diego el 10 de Noviembre de 2026). Cada mensaje de Claude termina con el punteo "Dónde estamos y orden de lo que viene", con lo hecho, lo que sigue en orden y los pendientes de la línea de trabajo, según el estado real comprobado.
 
-### Resumen vigente al 31 de Diciembre de 2026, 12:55 (tandas 15 y 14 publicadas, tanda 16 en el disco)
+### Resumen vigente al 1 de Enero de 2027, 12:40 (falla del 1 de Enero con arreglo en el disco, tanda 17 en espera)
+
+- Corrida del 1 de Enero. Falló, 7 intentos en código 3, sin informe. Una ventana de cortesía del diario tapó el botón "Iniciar Sesión" y el robot no llegó a entrar. Arreglo en motor/lector_mercurio.py, pruebas/test_ventana_tapa.py y pruebas/test_carga_lenta.py (este último corrige además la falla del 31, que fue otra), en el disco y probado, sin probar todavía con la cuenta en GitHub. Se publica con Claude Code desde la rama falla_1ene. No hay informe que recuperar, la edición de ese día no trae clasificados (26 páginas revisadas en el visor). Si git log lo muestra, ya quedó publicado. Ficha en HISTORIAL_TANDAS.
 
 - Corridas del 30 y del 31. Primer intento, correo a las 5:05 (Supabase, Gmail y Excel, sin log). Comparadas con el diario leído en el visor, un solo bloque B11 cada día. Todo lo impreso está en el Excel o tiene su regla, y ninguna fila es un remate falso. El 30, 2 nuevas (11737-2024 y 10851-2025) y 1 tasación, 29 en Diciembre. El 31, 0 nuevas y 0 tasaciones.
-- 11737-2024 (2° Civil). Salió sin dirección porque el diario imprimió "ubicado en N° 1617 del 16 piso", sin la palabra departamento. Leído a mano en el aviso, es el N° 1617 del Edificio Independencia Park, Leonor Cepeda 952, Independencia. Inmobiliaria Caleuche Limitada con Cima Consultores Ltda.
-- Git. main en 1dc52e5, igual a origin/main. En el disco, sin publicar, la tanda 16 (motor/partidor.py y pruebas/test_tanda16.py) y sus documentos.
+- 11737-2024 (2° Civil). Salió sin dirección el 30. Es Leonor Cepeda 952, N° 1617, Edificio Independencia Park, Independencia. Inmobiliaria Caleuche Limitada con Cima Consultores Ltda. La IA la leyó bien y el código la botó. Se corrige en la tanda 17.
+- Git. main en f2a49eb, igual a origin/main. En el disco, sin publicar, la tanda 17 (motor/direccion.py y pruebas/test_tanda17.py) y sus documentos.
 - Tanda 15. Pasó. Ficha completa en HISTORIAL_TANDAS.
 - Tanda 14. Publicada el 31 de Diciembre, f6084ef (código), 5607703 (ronda de romper) y 1dc52e5 (documentos). La edición real del 31 se leyó bien desde la rama (ejecución 52992695328). Falta su primera corrida real.
-- Tanda 16. Nada ante un árbitro sale en el Excel (decisión de Diego del 31 de Diciembre). En el disco, probada, 31 pruebas bien, prompt maestro 5.19. Se publica con Claude Code desde la rama tanda16. Si git log la muestra, ya quedó publicada. En la primera corrida con ella, Olivero con Oliveros no aparece en ninguna tabla.
+- Tanda 16. Nada ante un árbitro sale en el Excel (decisión de Diego del 31 de Diciembre). Publicada ese día, 0761e04 (código) y f2a49eb (documentos). En la primera corrida con ella, Olivero con Oliveros no aparece en ninguna tabla.
+- Tanda 17. Direcciones bien leídas que se botaban porque las dos lecturas usaban otra palabra para la unidad (11737-2024). En el disco, probada, 32 pruebas bien, prompt maestro 5.20. Se publica desde la rama tanda17 después de que pase la corrida de la 14 y la 16. Si git log la muestra, ya quedó publicada.
 - Cifras esperadas de la primera corrida con la tanda 14. Código 0 y correo al primer intento. Un aviso o dos más de lo normal en "avisos cortados" los días con partidores. Ningún partidor en la principal. Puede repetirse unos días una causa con la Observación "venía pegado a otro".
+- Limpieza de INFORMES_REPORTES (31 de Diciembre, con permiso de Diego). Se borraron 18 carpetas de respaldos y ensayos ya publicados (tanda12 a tanda16, auditoria, falla_27dic, dic_ y ensayo_tasacion) y 3 reportes de Noviembre que están en Supabase. Queda kaizen_dic, que son las lecturas de la IA para probar sin pagar, los reportes con Deuda, prueba_ojv_nube y los logs.
 - Cambio de año. Revisado el 31 de Diciembre. El código no tiene el 2026 fijo, las fechas de Ya informadas cruzan bien el año y el tope del año de dominio se mueve solo.
-- Lo que sigue, en orden. 1) Publicar la tanda 16. 2) Revisar la primera corrida de las tandas 14 y 16 y completar sus fichas. 3) Agendar_Remates, en su propio chat. Comparte la falla del 27 y el corte, y hay que mirar si también lee páginas de otra sección.
+- Lo que sigue, en orden. 1) Publicar el arreglo de la falla del 1 de Enero. 2) Revisar la corrida del 2 de Enero, que también es la primera de las tandas 14 y 16. 3) Publicar la tanda 17. 4) Agendar_Remates, en su propio chat. Comparte la falla del 27 y el corte, y hay que mirar si también lee páginas de otra sección.
 
 ## En qué estamos
 
