@@ -14,7 +14,7 @@ import argparse, asyncio, hashlib, json, sys
 from datetime import date, datetime
 from pathlib import Path
 
-from playwright.async_api import async_playwright, Page
+from playwright.async_api import async_playwright, Page, TimeoutError as PlaywrightTimeout
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
@@ -92,7 +92,8 @@ async ([rutas, paralelo, union, timeout]) => {
       if (Date.now() - t0 > timeout) { f.remove(); return res({ ruta, ok: false, err: 'tiempo agotado' }); }
       setTimeout(tick, 400);
     };
-    f.onload = () => setTimeout(tick, 300); document.body.appendChild(f);
+    // No se espera el onload, que no llega si una pieza de otro sitio se queda pegada (1 de Enero de 2027). tick ya revisa si está el texto
+    (document.body || document.documentElement).appendChild(f); setTimeout(tick, 300);
   });
   const resultados = new Array(rutas.length); let i = 0;
   async function trabajador() { while (i < rutas.length) { const k = i++; resultados[k] = await leer(rutas[k]); } }
@@ -100,6 +101,17 @@ async ([rutas, paralelo, union, timeout]) => {
   return resultados;
 }
 """
+
+
+# Falla del 1 de Enero de 2027. El diario abrió una ventana de "Cortesía para suscriptores papel" encima de la portada y tapó el botón
+# "Iniciar Sesión". Los 7 intentos se rindieron sin llegar a escribir la clave. Se oculta en cada página antes de que aparezca, porque
+# la abre el servidor del diario a destiempo. No se llena ni se aprieta nada de esa ventana.
+_SIN_VENTANA = """(() => {
+  const s = document.createElement('style');
+  s.textContent = '#modal_freeEdition, .modal-backdrop { display: none !important; }';
+  const poner = () => (document.head || document.documentElement).appendChild(s);
+  if (document.documentElement) poner(); else document.addEventListener('DOMContentLoaded', poner);
+})();"""
 
 
 async def _esta_logueado(page: Page) -> bool:
@@ -112,6 +124,19 @@ async def _esta_logueado(page: Page) -> bool:
         return False
 
 
+async def _esperar_texto(page: Page) -> None:
+    """Espera el texto de la página, sin exigirlo. Si una pieza de otro sitio (foto, publicidad) la frena, se sigue con lo que hay."""
+    try:
+        await page.wait_for_load_state("domcontentloaded", timeout=30_000)
+    except PlaywrightTimeout:
+        avance("La página no terminó de cargar en 30 segundos. Se sigue igual")
+
+
+async def _abrir(page: Page, url: str) -> None:
+    await page.goto(url, wait_until="commit", timeout=60_000)
+    await _esperar_texto(page)
+
+
 async def _login(page: Page) -> None:
     if not config.MERCURIO_USER or not config.MERCURIO_PASS:
         raise RuntimeError("Faltan MERCURIO_USER y MERCURIO_PASS en config.py")
@@ -119,12 +144,19 @@ async def _login(page: Page) -> None:
     await page.wait_for_timeout(1000)
     await page.locator("#txtUsername").fill(config.MERCURIO_USER)
     await page.locator("#txtPassword").fill(config.MERCURIO_PASS)
-    async with page.expect_navigation(timeout=30_000):
+    # Falla del 31 de Diciembre de 2026. Aquí se esperaba que la página cargara por completo, con fotos, publicidad y letras de otros
+    # sitios, y una de esas piezas no llegó a tiempo. Ahora basta con que el diario responda y llegue el texto de la página.
+    async with page.expect_navigation(timeout=30_000, wait_until="commit"):
         await page.locator("#gopram").click()
+    await _esperar_texto(page)
     await page.wait_for_timeout(1500)
     for _ in range(2):
         await page.keyboard.press("Escape")
         await page.wait_for_timeout(300)
+    for _ in range(10):        # el nombre de la cuenta puede demorar unos segundos en aparecer
+        if await _esta_logueado(page):
+            return
+        await page.wait_for_timeout(1000)
     if not await _esta_logueado(page):
         raise RuntimeError("Login fallido. Revisa MERCURIO_USER y MERCURIO_PASS en config.py")
 
@@ -133,7 +165,7 @@ async def _activar_hd(page: Page, url_pagina: str) -> None:
     """El visor muestra imágenes en modo normal. Solo en modo HD carga el documento con texto.
     Mismos selectores que usa el Mercurio (modulo1_mercurio._click_hd_btn). El modo HD queda activo para la sesión."""
     avance(f"Abriendo {url_pagina} para activar HD")
-    await page.goto(url_pagina, wait_until="domcontentloaded", timeout=60_000)
+    await _abrir(page, url_pagina)
     await page.wait_for_timeout(3000)
     listo = "() => !!(window.PDFViewerApplication && window.PDFViewerApplication.pdfDocument)"
     if await page.evaluate(listo):
@@ -186,16 +218,17 @@ async def leer_edicion(fecha: date, visible: bool = False, union: str = "salto",
     async with async_playwright() as pw:
         avance(f"Abriendo navegador con perfil {PERFIL_NAVEGADOR}")
         ctx = await pw.chromium.launch_persistent_context(str(PERFIL_NAVEGADOR), headless=not visible)
+        await ctx.add_init_script(_SIN_VENTANA)
         page = ctx.pages[0] if ctx.pages else await ctx.new_page()
         avance(f"Navegador abierto. Cargando {config.MERCURIO_BASE_URL}/{d}/A")
-        await page.goto(f"{config.MERCURIO_BASE_URL}/{d}/A", wait_until="domcontentloaded", timeout=60_000)
+        await _abrir(page, f"{config.MERCURIO_BASE_URL}/{d}/A")
         await page.wait_for_timeout(2500)
         avance(f"Portada cargada. Título '{await page.title()}'")
         if not await _esta_logueado(page):
             avance("Sin sesión. Haciendo login")
             await _login(page)
             avance("Login hecho. Recargando portada")
-            await page.goto(f"{config.MERCURIO_BASE_URL}/{d}/A", wait_until="domcontentloaded", timeout=60_000)
+            await _abrir(page, f"{config.MERCURIO_BASE_URL}/{d}/A")
             await page.wait_for_timeout(2500)
         else:
             avance("Sesión ya activa")
