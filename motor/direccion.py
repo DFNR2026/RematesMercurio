@@ -100,9 +100,14 @@ def numeros_clave(t: str | None) -> tuple:
 # Tanda 9, tipo D13 (21 de Diciembre de 2026). También "taller" ("el taller N° 5 del edificio", rol 17442-2023).
 _UNIDAD = re.compile(r"\b(departamento|depto|dpto|casa|oficina|local|taller|vivienda|unidad|bodega|estacionamiento|lote|sitio|parcela)(?:s|es)?\b", re.I)
 
+# Tanda 18 (1 de Enero de 2027). El diario a veces imprime el ° como un 3 suelto ("departamento N 3 123" es el N° 123, rol 9747-2025).
+# Vale solo con la N sin su signo y otro número de dos o más cifras detrás. Es la misma falla de la tanda 5 en la inscripción.
+_GRADO_3 = re.compile(r"\b([Nn])\s?3\s+(?=\d{2})")
+
+
 def unidad_en_cifras(t: str | None) -> str | None:
     """La unidad con los números en cifras y sin puntos de miles."""
-    t = palabras_a_cifras(t)
+    t = _GRADO_3.sub("N° ", palabras_a_cifras(t) or "") or t
     return _MILES.sub("", t) if t else t
 
 def unidad_clave(t: str | None) -> tuple | None:
