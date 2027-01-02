@@ -107,12 +107,12 @@ revisar("textos", [c["carta_texto"] for c in causas],
         ["Descargar carta", K.SIN_CARTA_EMPRESA, "Descargar carta (falta el nombre, la dirección, la comuna y la fecha del remate)",
          "Descargar carta", K.SIN_CARTA_PEGADO, "Descargar carta (hay más de una propiedad)"])
 d1 = guardados["Carta C-1-2025 28 Juzgado Civil de Santiago.docx"]
-for algo in ("Sr(a). José María Inventado Ficticio", "César Cascabel 4387, departamento 123", "Las Condes", "21 de enero del 2027", "Santiago, 22 de diciembre del 2026", "O a quien habite esta casa"):
+for algo in ("Sr(a). José María Inventado Ficticio", "César Cascabel 4387, departamento 123", "Las Condes", "21 de enero del 2027", "Santiago, 22 de diciembre del 2026", "O a quien habite esta propiedad"):
     revisar(f"carta 1 trae {algo}", algo in d1)
 revisar("no quedan llaves", "{{" in d1, False)
 d3 = guardados["Carta C-3-2025 28 Juzgado Civil de Santiago.docx"]
 revisar("sin nombre no hay Sr(a).", "Sr(a)" in d3, False)
-revisar("sin nombre", "|A quien habite esta casa" in d3)
+revisar("sin nombre", "|A quien habite esta propiedad" in d3)
 revisar("lo que falta queda con línea", d3.count(K.LINEA), 3)
 
 # Supabase caído. El Excel sale igual y no se insiste con cada causa

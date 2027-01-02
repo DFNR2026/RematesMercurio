@@ -14,7 +14,7 @@ Hay dos caminos.
 
 - La crea el robot cada mañana para cada causa de la tabla principal. No usa IA ni cobra.
 - El nombre sale del texto del aviso ("inscrito a nombre de don...") si trae el apellido de la carátula. Si no, va lo que diga la carátula. Los nombres de pila van primero.
-- Si no hay nombre, la carta dice "A quien habite esta casa".
+- Si no hay nombre, la carta dice "A quien habite esta propiedad".
 - La fecha del remate es siempre posterior al diario. Si no se puede leer, queda una línea para escribirla.
 - Las empresas no llevan carta (decisión de Diego).
 - La celda avisa qué falta, por ejemplo "Descargar carta (falta el nombre)".
@@ -39,6 +39,7 @@ Al terminar se dice qué se envió, a quién y qué quedó pendiente.
 - De a una persona por vez, cuando el abogado la pide con sus datos. No se hacen envíos masivos ni se arman listas de correos o teléfonos.
 - El correo promete que quien responda BAJA no recibe más mensajes. Antes de enviar se busca en Gmail si esa dirección respondió BAJA. Si lo hizo, no se le escribe por ningún medio y se le avisa al abogado.
 - No se consulta inciti pagado para sacar nombre, teléfono ni correo (decisión de Diego del 1 de Enero de 2027). La búsqueda gratis de inciti no trae al dueño.
+- En cartas, correos y WhatsApp siempre se dice "propiedad", nunca "casa", porque puede ser un departamento (decisión de Diego del 1 de Enero de 2027).
 - Las empresas se omiten.
 - Los correos y teléfonos no se guardan en esta guía, en git ni en la memoria.
 

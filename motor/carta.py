@@ -174,10 +174,10 @@ def llenar(plantilla, salida, *, nombre, direccion, comuna, remate, hoy):
             b = zi.read(it.filename)
             if it.filename == "word/document.xml":
                 x = b.decode("utf-8")
-                if not nombre:                            # sin nombre se quita su línea y queda "A quien habite esta casa"
+                if not nombre:                            # sin nombre se quita su línea y queda "A quien habite esta propiedad"
                     x, n = re.subn(r"<w:p [^>]*>(?:(?!</w:p>).)*\{\{nombre_completo\}\}(?:(?!</w:p>).)*</w:p>", "", x, flags=re.S)
-                    assert n == 1 and "O a quien habite esta casa" in x
-                    x = x.replace("O a quien habite esta casa", "A quien habite esta casa")
+                    assert n == 1 and "O a quien habite esta propiedad" in x
+                    x = x.replace("O a quien habite esta propiedad", "A quien habite esta propiedad")
                 for k, v in datos.items():
                     x = x.replace("{{" + k + "}}", escape(v))
                 assert "{{" not in x, "quedó un dato sin llenar"
