@@ -217,6 +217,12 @@ def main() -> None:
             tasar_causas(causas, metricas)
         except Exception as e:
             print(f"  Tasación omitida por un error ({type(e).__name__}). El informe sale igual.")
+        # La tabla principal como datos, para Ventas de Agendar_Remates (1 de Enero de 2027). Nunca detiene el informe.
+        try:
+            from motor.principal import anotar
+            anotar(causas)
+        except Exception as e:
+            print(f"  No se anotó la tabla principal para la agenda ({type(e).__name__}). El informe sale igual.")
         # Carta ANTES del remate para el demandado (1 de Enero de 2027). Sin Supabase no hace nada. Nunca detiene el informe.
         try:
             from motor.carta import preparar

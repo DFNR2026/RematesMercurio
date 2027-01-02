@@ -74,6 +74,7 @@ INFORMES = RAIZ / "Informe final"
 TASACIONES = RAIZ / "tasaciones.csv"            # memoria de tasaciones (motor/tasacion.py)
 TAS_ANTES = RAIZ / "_tasaciones_antes.csv"
 TAS_RESUMEN = RAIZ / "_tasaciones_hoy.json"
+PRINCIPAL = RAIZ / "_principal_hoy.csv"         # tabla principal del día para Agendar_Remates (1 de Enero de 2027)
 BUSQ = RAIZ / "busquedas_no_encontradas.csv"     # registro de búsquedas sin tasación (2 de Diciembre de 2026)
 BUSQ_ANTES = RAIZ / "_busquedas_antes.csv"
 CARPETA_IA = RAIZ / "ia_respuestas"
@@ -367,6 +368,29 @@ def subir_tasaciones() -> None:
         log(f"No se pudo guardar la memoria de tasaciones ({type(e).__name__}). La corrida sigue")
 
 
+def subir_principal() -> None:
+    """Suma la tabla principal de hoy a estado/principal.csv, que lee Ventas de Agendar_Remates (1 de Enero de 2027, Diego).
+    Nunca detiene la corrida."""
+    try:
+        if not PRINCIPAL.exists():
+            return
+        from motor.principal import sumar
+        destino, antes, tmp = f"{P}estado/principal.csv", "", RAIZ / "_principal_suma.csv"
+        try:
+            if E.existe(destino):
+                E.bajar(destino, tmp)
+                antes = tmp.read_text(encoding="utf-8")
+            nuevo = sumar(antes, PRINCIPAL.read_text(encoding="utf-8"))
+            if nuevo != antes:
+                tmp.write_text(nuevo, encoding="utf-8", newline="")
+                E.subir(tmp, destino, "text/csv; charset=utf-8")
+                log("Tabla principal guardada en Supabase para Agendar_Remates")
+        finally:
+            tmp.unlink(missing_ok=True)
+    except Exception as e:
+        log(f"No se pudo guardar la tabla principal para Agendar_Remates ({type(e).__name__}). La corrida sigue")
+
+
 def linea_tasaciones() -> str | None:
     """La línea con el conteo de tasaciones de inciti del día para el correo con Excel (14 de Diciembre de 2026, Diego).
     Nunca detiene el correo. Solo si el resumen es de hoy (lo escribe motor/tasacion.py con la fecha del día en que corre)."""
@@ -626,6 +650,7 @@ def main() -> int:
     if MODO != "real" and not entorno.get("TASACION_TOPE"):
         entorno["TASACION_TOPE"] = "5"          # en ensayo se pagan pocas tasaciones
 
+    PRINCIPAL.unlink(missing_ok=True)
     inicio = time.time()
     codigo, salida = correr_main(entorno)
     print(salida, flush=True)
@@ -635,6 +660,7 @@ def main() -> int:
     log(f"main.py terminó con código {codigo}. Excel {excel.name if excel else 'ninguno'}")
     guardar_captura(salida)
     subir_tasaciones()
+    subir_principal()
     subir_busquedas()
     avisar_key_inciti()
 
